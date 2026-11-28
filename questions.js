@@ -2933,6 +2933,7 @@ const QUESTIONS = [
   {"c": "Sports", "q": "What jersey number, worn by Wayne Gretzky, was retired league-wide across the entire NHL in 2000?", "opts": ["66", "87", "99", "9"], "a": 2},
   {"c": "Sports", "q": "Which NHL franchise has won the most Stanley Cup championships in league history with 24 titles?", "opts": ["Toronto Maple Leafs", "Detroit Red Wings", "Boston Bruins", "Montreal Canadiens"], "a": 3},
   {"c": "Sports", "q": "Who passed Wayne Gretzky in April 2025 to become the NHL's all-time career goals leader with his 895th goal?", "opts": ["Alex Ovechkin", "Sidney Crosby", "Mario Lemieux", "Gordie Howe"], "a": 0},
-  {"c": "Sports", "q": "Which of these franchises was NOT one of the NHL's 'Original Six' teams?", "opts": ["New York Rangers", "Philadelphia Flyers", "Chicago Blackhawks", "Detroit Red Wings"], "a": 1}
+  {"c": "Sports", "q": "Which of these franchises was NOT one of the NHL's 'Original Six' teams?", "opts": ["New York Rangers", "Philadelphia Flyers", "Chicago Blackhawks", "Detroit Red Wings"], "a": 1},
+    {"c": "Animals", "q": "What is the dominant leader of a wolf pack traditionally called?", "opts": ["Beta", "Alpha", "Omega", "Delta"], "a": 1}
 
 ];
