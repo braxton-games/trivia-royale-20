@@ -247,7 +247,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .streak-flame-badge {
+   .streak-flame-badge {
     display: inline-flex;
     align-items: center;
     gap: 2px;
@@ -261,6 +261,21 @@
     white-space: nowrap;
     flex-shrink: 0;
   }
+  .last-stand-streak-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(168, 85, 247, 0.25);
+    border: 1px solid rgba(192, 132, 252, 0.75);
+    color: #e9d5ff;
+    font-size: 0.78em;
+    font-weight: 800;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
   .vs-name-row {
     display: flex;
     align-items: center;
@@ -1491,8 +1506,14 @@ function escapeHtml(str) {
 
 function formatPlayerNameHTML(player) {
   const safeName = escapeHtml(player?.name || "Player");
+  const lsStreak = (hasPassive(player, "lastStand") && player?.lives === 1 && typeof player?.lastStandStreak === "number")
+    ? player.lastStandStreak
+    : 0;
+  if (lsStreak === 1 || lsStreak === 2) {
+    return `<span class="player-name-wrap"><span class="player-name-text">${safeName}</span><span class="last-stand-streak-badge" title="Last Stand Streak (${lsStreak}/3 at 1 ❤️)">🔥 ${lsStreak}</span></span>`;
+  }
   const streak = (!player?.isBot && typeof player?.streak === "number") ? player.streak : 0;
-  if (streak >= 3) {
+  if (streak >= 4) {
     return `<span class="player-name-wrap"><span class="player-name-text">${safeName}</span><span class="streak-flame-badge">🔥 ${streak}</span></span>`;
   }
   return `<span class="player-name-wrap"><span class="player-name-text">${safeName}</span></span>`;
