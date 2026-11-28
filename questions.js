@@ -2920,6 +2920,6 @@ const QUESTIONS = [
   {"c": "Literature", "q": "Which bestselling book by Jon Krakauer recounts the 1996 Mount Everest disaster?", "opts": ["Into the Wild", "Touching the Void", "Endurance", "Into Thin Air"], "a": 3},
   {"c": "Literature", "q": "What is the name of the strange boy who lives between Greg and Rowley in 'Diary of a Wimpy Kid'?", "opts": ["Chirag Gupta", "Fregley", "Manny Heffley", "Bryce Anderson"], "a": 1},
   {"c": "World History", "q": "Which of these landmarks was one of the Seven Wonders of the Ancient World?", "opts": ["Mausoleum at Halicarnassus", "The Colosseum", "Stonehenge", "The Parthenon"], "a": 0},
-  {"c": "Folklore", "q": "In American folklore, what machine did steel-driving hero John Henry race against before dying with his hammer in his hand?", "opts": ["A steam locomotive", "A mechanical cotton gin", "A steam-powered rock drill", "A hydraulic pile driver"], "a": 2}
-
+  {"c": "Folklore", "q": "In American folklore, what machine did steel-driving hero John Henry race against before dying with his hammer in his hand?", "opts": ["A steam locomotive", "A mechanical cotton gin", "A steam-powered rock drill", "A hydraulic pile driver"], "a": 2},
+    {"c": "NFL", "q": "After an informal ban barred Black players from the NFL, in what year did two players reintegrate the league?", "opts": ["1942", "1946", "1959", "1969"], "a": 1}
 ];
