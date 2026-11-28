@@ -2921,5 +2921,18 @@ const QUESTIONS = [
   {"c": "Literature", "q": "What is the name of the strange boy who lives between Greg and Rowley in 'Diary of a Wimpy Kid'?", "opts": ["Chirag Gupta", "Fregley", "Manny Heffley", "Bryce Anderson"], "a": 1},
   {"c": "World History", "q": "Which of these landmarks was one of the Seven Wonders of the Ancient World?", "opts": ["Mausoleum at Halicarnassus", "The Colosseum", "Stonehenge", "The Parthenon"], "a": 0},
   {"c": "Folklore", "q": "In American folklore, what machine did steel-driving hero John Henry race against before dying with his hammer in his hand?", "opts": ["A steam locomotive", "A mechanical cotton gin", "A steam-powered rock drill", "A hydraulic pile driver"], "a": 2},
-    {"c": "NFL", "q": "After an informal ban barred Black players from the NFL, in what year did two players reintegrate the league?", "opts": ["1942", "1946", "1959", "1969"], "a": 1}
+    {"c": "NFL", "q": "After an informal ban barred Black players from the NFL, in what year did two players reintegrate the league?", "opts": ["1942", "1946", "1959", "1969"], "a": 1},
+      {"c": "Sports", "q": "Which player broke Major League Baseball's modern color barrier when he debuted for the Brooklyn Dodgers in 1947?", "opts": ["Willie Mays", "Larry Doby", "Jackie Robinson", "Satchel Paige"], "a": 2},
+    {"c": "Sports", "q": "Which NBA team set the all-time regular-season wins record by finishing 73–9 during the 2015–16 season?", "opts": ["Chicago Bulls", "San Antonio Spurs", "Golden State Warriors", "Miami Heat"], "a": 2},
+  {"c": "Sports", "q": "Who holds the NBA record for the most career three-pointers made?", "opts": ["Ray Allen", "Stephen Curry", "James Harden", "Reggie Miller"], "a": 1},
+  {"c": "Sports", "q": "Which Hall of Fame center won an NBA-record 11 championships during his 13-year career with the Boston Celtics?", "opts": ["Bill Russell", "Bob Cousy", "John Havlicek", "Larry Bird"], "a": 0},
+  {"c": "Sports", "q": "Which Hall of Fame guard's silhouette inspired the official NBA logo designed in 1969?", "opts": ["Oscar Robertson", "Elgin Baylor", "Pete Maravich", "Jerry West"], "a": 3},
+  {"c": "Sports", "q": "Who broke Oscar Robertson's long-standing record to become the NBA's all-time career leader in triple-doubles?", "opts": ["Nikola Jokic", "Magic Johnson", "Russell Westbrook", "Jason Kidd"], "a": 2},
+  {"c": "Sports", "q": "Against which team did Kobe Bryant score 81 points in a single game in January 2006, the second-highest total in NBA history?", "opts": ["Toronto Raptors", "Phoenix Suns", "Dallas Mavericks", "Portland Trail Blazers"], "a": 0},
+  {"c": "Sports", "q": "Who became the youngest MVP in NBA history at age 22 when he won the award with the Chicago Bulls in 2011?", "opts": ["LeBron James", "Derrick Rose", "Giannis Antetokounmpo", "Kevin Durant"], "a": 1},
+  {"c": "Sports", "q": "What jersey number, worn by Wayne Gretzky, was retired league-wide across the entire NHL in 2000?", "opts": ["66", "87", "99", "9"], "a": 2},
+  {"c": "Sports", "q": "Which NHL franchise has won the most Stanley Cup championships in league history with 24 titles?", "opts": ["Toronto Maple Leafs", "Detroit Red Wings", "Boston Bruins", "Montreal Canadiens"], "a": 3},
+  {"c": "Sports", "q": "Who passed Wayne Gretzky in April 2025 to become the NHL's all-time career goals leader with his 895th goal?", "opts": ["Alex Ovechkin", "Sidney Crosby", "Mario Lemieux", "Gordie Howe"], "a": 0},
+  {"c": "Sports", "q": "Which of these franchises was NOT one of the NHL's 'Original Six' teams?", "opts": ["New York Rangers", "Philadelphia Flyers", "Chicago Blackhawks", "Detroit Red Wings"], "a": 1}
+
 ];
