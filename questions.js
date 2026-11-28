@@ -2906,4 +2906,20 @@ const QUESTIONS = [
   {"c": "Literature", "q": "In 'Calvin and Hobbes', what is the name of the secret club Calvin and Hobbes form with the acronym G.R.O.S.S.?", "opts": ["Grand Republic of Super Sleuths", "Get Rid Of Slimy girlS", "Guardians of the Realm of Outer Space", "Great Royal Order of Space Scouts"], "a": 1},
   {"c": "Literature", "q": "In 'Big Nate', what is the name of the middle school attended by sixth-grader Nate Wright?", "opts": ["Westside Middle School", "Oak Creek Junior High", "P.S. 38", "Jefferson Prep"], "a": 2},
   {"c": "Literature", "q": "In 'Big Nate', which teacher repeatedly gives Nate Wright detention slips and serves as his longtime classroom nemesis?", "opts": ["Mrs. Czerwicki", "Mr. Rosa", "Principal Nichols", "Mrs. Godfrey"], "a": 3}
+    {"c": "Earth Science", "q": "How long ago did the asteroid that wiped out the non-avian dinosaurs hit Earth?", "opts": ["45 million years ago", "66 million years ago", "120 million years ago", "250 million years ago"], "a": 1},
+  {"c": "Video Games", "q": "In 'Grand Theft Auto VI', what are the names of the two main protagonists?", "opts": ["Jason Duval and Lucia Caminos", "Tommy Vercetti and Catalina", "Franklin Clinton and Amanda De Santa", "Niko Bellic and Mallorie Bardas"], "a": 0},
+  {"c": "Sports", "q": "In what year did the first Black players, Fritz Pollard and Bobby Marshall, play in the inaugural season of the NFL?", "opts": ["1912", "1933", "1920", "1952"], "a": 2},
+  {"c": "Biology", "q": "What now-extinct species was the largest primate in history?", "opts": ["Australopithecus afarensis", "Paraceratherium", "Megaladapis", "Gigantopithecus blacki"], "a": 3},
+  {"c": "Biology", "q": "How many feet long was the now-extinct Titanoboa snake species?", "opts": ["18–22 feet", "35–43 feet", "55–65 feet", "75–85 feet"], "a": 1},
+  {"c": "Earth Science", "q": "Which event wiped out the highest proportion of organisms in Earth's history, killing nearly all early anaerobic life?", "opts": ["The Great Oxidation Event", "The Permian–Triassic Extinction", "The Cretaceous–Paleogene Extinction", "The Ordovician–Silurian Extinction"], "a": 0},
+  {"c": "Movies", "q": "What is the title of the 1998 movie about the unidentified political prisoner held by King Louis XIV?", "opts": ["The Count of Monte Cristo", "The Three Musketeers", "The Man in the Iron Mask", "Les Misérables"], "a": 2},
+  {"c": "Video Games", "q": "What is the name of the very first official level in the rhythm-based platformer 'Geometry Dash'?", "opts": ["Back on Track", "Polargeist", "Blast Processing", "Stereo Madness"], "a": 3},
+  {"c": "U.S. History", "q": "Who famously shouted, 'Give me liberty, or give me death!' in 1775?", "opts": ["Thomas Paine", "Patrick Henry", "Samuel Adams", "Paul Revere"], "a": 1},
+  {"c": "U.S. History", "q": "Which Union general went on to become the 18th President of the United States?", "opts": ["Ulysses S. Grant", "William Tecumseh Sherman", "George B. McClellan", "Rutherford B. Hayes"], "a": 0},
+  {"c": "World Politics", "q": "Which UK Prime Minister famously got stuck dangling from a zip-line while waving Union Jack flags during the 2012 London Olympics?", "opts": ["David Cameron", "Rishi Sunak", "Boris Johnson", "Tony Blair"], "a": 2},
+  {"c": "Literature", "q": "Which bestselling book by Jon Krakauer recounts the 1996 Mount Everest disaster?", "opts": ["Into the Wild", "Touching the Void", "Endurance", "Into Thin Air"], "a": 3},
+  {"c": "Literature", "q": "What is the name of the strange boy who lives between Greg and Rowley in 'Diary of a Wimpy Kid'?", "opts": ["Chirag Gupta", "Fregley", "Manny Heffley", "Bryce Anderson"], "a": 1},
+  {"c": "World History", "q": "Which of these landmarks was one of the Seven Wonders of the Ancient World?", "opts": ["Mausoleum at Halicarnassus", "The Colosseum", "Stonehenge", "The Parthenon"], "a": 0},
+  {"c": "Folklore", "q": "In American folklore, what machine did steel-driving hero John Henry race against before dying with his hammer in his hand?", "opts": ["A steam locomotive", "A mechanical cotton gin", "A steam-powered rock drill", "A hydraulic pile driver"], "a": 2}
+
 ];
