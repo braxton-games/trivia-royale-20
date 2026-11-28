@@ -1513,7 +1513,7 @@ function formatPlayerNameHTML(player) {
     return `<span class="player-name-wrap"><span class="player-name-text">${safeName}</span><span class="last-stand-streak-badge" title="Last Stand Streak (${lsStreak}/3 at 1 ❤️)">🔥 ${lsStreak}</span></span>`;
   }
   const streak = (!player?.isBot && typeof player?.streak === "number") ? player.streak : 0;
-  if (streak >= 4) {
+  if (streak >= 3) {
     return `<span class="player-name-wrap"><span class="player-name-text">${safeName}</span><span class="streak-flame-badge">🔥 ${streak}</span></span>`;
   }
   return `<span class="player-name-wrap"><span class="player-name-text">${safeName}</span></span>`;
