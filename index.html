@@ -1311,7 +1311,7 @@ const PASSIVE_ITEMS = [
     name: "🛡️ Ironclad",
     shortName: "Ironclad",
     cost: 7000,
-    desc: "6% chance at the start of every question to automatically gain a free Aegis Life Shield."
+    desc: "8% chance at the start of every question to automatically gain a free Aegis Life Shield."
   },
   {
     id: "vampire",
@@ -2155,9 +2155,9 @@ function startNextRound() {
   gameState.nextQuestionCategory = gameState.currentQuestion ? gameState.currentQuestion.c : "Trivia";
   gameState.currentPairings = buildPairings(alive);
 
-  // Ironclad passive: On every question, 6% chance for a free automatic Aegis Life Shield
+  // Ironclad passive: On every question, 8% chance for a free automatic Aegis Life Shield
   alive.forEach(p => {
-    if (hasPassive(p, "ironclad") && Math.random() < 0.06) {
+    if (hasPassive(p, "ironclad") && Math.random() < 0.08) {
       if (!gameState.preRoundBuffs[p.id]) gameState.preRoundBuffs[p.id] = {};
       gameState.preRoundBuffs[p.id].shield = true;
       gameState.preRoundBuffs[p.id].ironcladTriggered = true;
@@ -2204,7 +2204,7 @@ function triggerOpponentPowerupNotification(oppName, powerupType) {
     heartBargain: "💝 Heart Bargain (Gains +1 ❤️ if they beat you!)",
     freeze: "❄️ Cryo Delay (+3.0s added to your answer time!)",
     shield: "🛡️ Aegis Life Shield (Protected from losing a heart!)",
-    ironclad: "🛡️ Ironclad (6% proc triggered a free Aegis Life Shield for this question!)",
+    ironclad: "🛡️ Ironclad (8% proc triggered a free Aegis Life Shield for this question!)",
     fiftyFifty: "✂️ 50/50 Sabotage (Eliminated 2 wrong choices for themselves!)",
     speedBlitz: "💨 Speed Blitz (-0.5s subtracted from their answer time all match!)",
     juggernaut: "🦾 Juggernaut (Started the match with 5 ❤️!)"
