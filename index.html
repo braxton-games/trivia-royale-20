@@ -1321,14 +1321,14 @@ const PASSIVE_ITEMS = [
     name: "🛡️ Ironclad",
     shortName: "Ironclad",
     cost: 7000,
-    desc: "8% chance at the start of every question to automatically gain a free Aegis Life Shield."
+    desc: "10% chance at the start of every question to automatically gain a free Aegis Life Shield."
   },
   {
     id: "vampire",
     name: "🧛 Vampire",
     shortName: "Vampire",
     cost: 8000,
-    desc: "35% chance to recover +1 ❤️ whenever you deal the eliminating blow on an opponent."
+    desc: "40% chance to recover +1 ❤️ whenever you deal the eliminating blow on an opponent."
   },
   {
     id: "dualWielding",
@@ -2251,9 +2251,9 @@ function startNextRound() {
   gameState.nextQuestionCategory = gameState.currentQuestion ? gameState.currentQuestion.c : "Trivia";
   gameState.currentPairings = buildPairings(alive);
 
-  // Ironclad passive: On every question, 8% chance for a free automatic Aegis Life Shield
+  // Ironclad passive: On every question, 10% chance for a free automatic Aegis Life Shield
   alive.forEach(p => {
-    if (hasPassive(p, "ironclad") && Math.random() < 0.08) {
+    if (hasPassive(p, "ironclad") && Math.random() < 0.1) {
       if (!gameState.preRoundBuffs[p.id]) gameState.preRoundBuffs[p.id] = {};
       gameState.preRoundBuffs[p.id].shield = true;
       gameState.preRoundBuffs[p.id].ironcladTriggered = true;
@@ -2300,7 +2300,7 @@ function triggerOpponentPowerupNotification(oppName, powerupType) {
     heartBargain: "💝 Heart Bargain (Gains +1 ❤️ if they beat you!)",
     freeze: "❄️ Cryo Delay (+3.0s added to your answer time!)",
     shield: "🛡️ Aegis Life Shield (Protected from losing a heart!)",
-    ironclad: "🛡️ Ironclad (8% proc triggered a free Aegis Life Shield for this question!)",
+    ironclad: "🛡️ Ironclad (10% proc triggered a free Aegis Life Shield for this question!)",
     fiftyFifty: "✂️ 50/50 Sabotage (Eliminated 2 wrong choices for themselves!)",
     speedBlitz: "💨 Speed Blitz (-0.5s subtracted from their answer time all match!)",
     juggernaut: "🦾 Juggernaut (Started the match with 5 ❤️!)"
@@ -3107,13 +3107,13 @@ function resolveRound() {
       reason += ` 🪙 <b>${pB.name}</b> answered correctly first (+2 🪙)!`;
     }
 
-    // Eliminating blow passives: Bounty Hunter & Vampire (35% chance to recover 1 heart)
+    // Eliminating blow passives: Bounty Hunter & Vampire (40% chance to recover 1 heart)
     if (beatOppA && prevLivesB > 0 && pB.lives === 0) {
       pA.bountyElims = (pA.bountyElims || 0) + 1;
       if (hasPassive(pA, "bountyHunter")) {
         reason += ` 🎯 <b>${pA.name}</b>'s <b>Bounty Hunter</b> triggered (+2 🪙, +2 XP)!`;
       }
-      if (hasPassive(pA, "vampire") && pA.lives < (pA.maxLives || 3) && Math.random() < 0.35) {
+      if (hasPassive(pA, "vampire") && pA.lives < (pA.maxLives || 3) && Math.random() < 0.4) {
         pA.lives += 1;
         reason += ` 🧛 <b>${pA.name}</b>'s <b>Vampire</b> drained a life (+1 ❤️ recovered)!`;
       }
@@ -3123,7 +3123,7 @@ function resolveRound() {
       if (hasPassive(pB, "bountyHunter")) {
         reason += ` 🎯 <b>${pB.name}</b>'s <b>Bounty Hunter</b> triggered (+2 🪙, +2 XP)!`;
       }
-      if (hasPassive(pB, "vampire") && pB.lives < (pB.maxLives || 3) && Math.random() < 0.35) {
+      if (hasPassive(pB, "vampire") && pB.lives < (pB.maxLives || 3) && Math.random() < 0.4) {
         pB.lives += 1;
         reason += ` 🧛 <b>${pB.name}</b>'s <b>Vampire</b> drained a life (+1 ❤️ recovered)!`;
       }
