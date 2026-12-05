@@ -3026,6 +3026,8 @@ const QUESTIONS = [
   {"c": "Nintendo Wii", "q": "What digital currency was used to buy Virtual Console and WiiWare games on the Wii Shop Channel?", "opts": ["Star Coins", "Nintendo Gold", "Wii Points", "eShop Credits"], "a": 2},
   {"c": "Nintendo Wii", "q": "In what year did Nintendo Wi-Fi Connection (Nintendo WFC) officially shut down?", "opts": ["2008", "2014", "2019", "2023"], "a": 1},
   {"c": "NFL", "q": "Which team upset the undefeated New England Patriots in Super Bowl XLII?", "opts": ["Philadelphia Eagles", "Baltimore Ravens", "New York Giants", "Indianapolis Colts"], "a": 2},
-  {"c": "NFL", "q": "Bill Belichick has won more championships than any coach or player in NFL history. How many total Super Bowl rings has Bill Belichick won across his NFL coaching career?", "opts": ["6", "7", "8", "9"], "a": 2}
+  {"c": "NFL", "q": "Bill Belichick has won more championships than any coach or player in NFL history. How many total Super Bowl rings has Bill Belichick won across his NFL coaching career?", "opts": ["6", "7", "8", "9"], "a": 2},
+  {"c": "Christopher Nolan Movies", "q": "Which actor stars in the lead role of Odysseus in Christopher Nolan's 2026 epic film The Odyssey?", "opts": ["Cillian Murphy", "Matt Damon", "Robert Pattinson", "Tom Holland"], "a": 1},
+  {"c": "Christopher Nolan Movies", "q": "Which ancient Greek poet wrote the epic poem adapted in Christopher Nolan's 2026 film The Odyssey?", "opts": ["Virgil", "Homer", "Sophocles", "Herodotus"], "a": 1}
   
 ];
