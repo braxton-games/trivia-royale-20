@@ -882,7 +882,7 @@
             <div>
               <h3>👑 Mega Royale (100 Players)</h3>
               <p class="sub" style="margin-top:6px;">Survive a massive <b>100-player</b> standard-rules tournament against 99 bots (Very Very Easy to Very Hard) with 5x passive ability spawns.</p>
-              <p style="font-size:0.84rem; color:var(--gold);">Rewards: 1st = 500 🪙 | 2nd–3rd = 250 🪙 | 4th–5th = 150 🪙 | Top 10 = 100 🪙 | Top 20 = 50 🪙 | Top 40 = 20 🪙 | Top 50 = 10 🪙 | Top 60 = 5 🪙</p>
+              <p style="font-size:0.84rem; color:var(--gold);">Rewards: 1st = 500 🪙 | 2nd–3rd = 250 🪙 | 4th–5th = 150 🪙 | Top 10 = 80 🪙 | Top 20 = 40 🪙 | Top 40 = 15 🪙 | Top 50 = 10 🪙 | Top 60 = 5 🪙</p>
             </div>
             <button class="btn mega" onclick="startMegaRoyale()">Play Mega Royale (100P)</button>
           </div>
@@ -3422,9 +3422,9 @@ function concludeMatch() {
     if (placement === 1) baseCoins = 500;
     else if (placement <= 3) baseCoins = 250;
     else if (placement <= 5) baseCoins = 150;
-    else if (placement <= 10) baseCoins = 100;
-    else if (placement <= 20) baseCoins = 50;
-    else if (placement <= 40) baseCoins = 20;
+    else if (placement <= 10) baseCoins = 80;
+    else if (placement <= 20) baseCoins = 40;
+    else if (placement <= 40) baseCoins = 15;
     else if (placement <= 50) baseCoins = 10;
     else if (placement <= 60) baseCoins = 5;
   } else {
