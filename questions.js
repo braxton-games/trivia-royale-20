@@ -2975,6 +2975,7 @@ const QUESTIONS = [
   {"c": "Villains", "q": "From which realm does General Kai return to the mortal world after stealing Master Oogway's chi in Kung Fu Panda 3?", "opts": ["The Spirit Realm", "The Shadow Realm", "The Jade Realm", "The Astral Plane"], "a": 0},
   {"c": "Movies", "q": "What color are the jade warriors that General Kai summons from stolen chi in Kung Fu Panda 3?", "opts": ["Crimson", "Green", "Gold", "Violet"], "a": 1},
   {"c": "Movies", "q": "What is the name of the goose who adopted Po and runs a noodle shop in Kung Fu Panda?", "opts": ["Li Shan", "Zeng", "Mr. Ping", "Bao"], "a": 2},
-  {"c": "Movies", "q": "What is written inside the legendary Dragon Scroll when Po finally opens it in Kung Fu Panda?", "opts": ["A secret kung fu stance", "A map to the Jade Palace", "An ancient prophecy", "Nothing—its surface is blank and reflective"], "a": 3}
+  {"c": "Movies", "q": "What is written inside the legendary Dragon Scroll when Po finally opens it in Kung Fu Panda?", "opts": ["A secret kung fu stance", "A map to the Jade Palace", "An ancient prophecy", "Nothing—its surface is blank and reflective"], "a": 3},
+  {"c": "Television", "q": "In the sports romance television series Heated Rivalry, which two rival professional hockey players maintain a secret years-long romantic relationship?", "opts": ["Shane Hollander and Ilya Rozanov", "Scott Hunter and Kip Grady", "Hayden Pike and Cliff Marleau", "David Hollander and Carter Vaughn"], "a": 0}
 
 ];
