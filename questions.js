@@ -3025,6 +3025,7 @@ const QUESTIONS = [
   {"c": "Nintendo Wii", "q": "Which 2007 Wii action-RPG allows Mario to flip between a flat 2D perspective and a 3D world?", "opts": ["Paper Mario: The Thousand-Year Door", "Super Paper Mario", "Paper Mario: Sticker Star", "Mario & Luigi: Bowser's Inside Story"], "a": 1},
   {"c": "Nintendo Wii", "q": "What digital currency was used to buy Virtual Console and WiiWare games on the Wii Shop Channel?", "opts": ["Star Coins", "Nintendo Gold", "Wii Points", "eShop Credits"], "a": 2},
   {"c": "Nintendo Wii", "q": "In what year did Nintendo Wi-Fi Connection (Nintendo WFC) officially shut down?", "opts": ["2008", "2014", "2019", "2023"], "a": 1},
-  {"c": "NFL", "q": "Which team upset the undefeated New England Patriots in Super Bowl XLII?", "opts": ["Philadelphia Eagles", "Baltimore Ravens", "New York Giants", "Indianapolis Colts"], "a": 2}
+  {"c": "NFL", "q": "Which team upset the undefeated New England Patriots in Super Bowl XLII?", "opts": ["Philadelphia Eagles", "Baltimore Ravens", "New York Giants", "Indianapolis Colts"], "a": 2},
+  {"c": "NFL", "q": "Bill Belichick has won more championships than any coach or player in NFL history. How many total Super Bowl rings has Bill Belichick won across his NFL coaching career?", "opts": ["6", "7", "8", "9"], "a": 2}
   
 ];
