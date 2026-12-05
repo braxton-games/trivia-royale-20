@@ -3024,6 +3024,7 @@ const QUESTIONS = [
   {"c": "Nintendo Wii", "q": "What is the name of the tuxedo-wearing Mii host who guides players through minigames and board modes in Wii Party?", "opts": ["Party Phil", "Mii Master", "Host Hank", "Quizmaster Quinn"], "a": 0},
   {"c": "Nintendo Wii", "q": "Which 2007 Wii action-RPG allows Mario to flip between a flat 2D perspective and a 3D world?", "opts": ["Paper Mario: The Thousand-Year Door", "Super Paper Mario", "Paper Mario: Sticker Star", "Mario & Luigi: Bowser's Inside Story"], "a": 1},
   {"c": "Nintendo Wii", "q": "What digital currency was used to buy Virtual Console and WiiWare games on the Wii Shop Channel?", "opts": ["Star Coins", "Nintendo Gold", "Wii Points", "eShop Credits"], "a": 2},
-  {"c": "Nintendo Wii", "q": "In what year did Nintendo Wi-Fi Connection (Nintendo WFC) officially shut down?", "opts": ["2008", "2014", "2019", "2023"], "a": 1}
+  {"c": "Nintendo Wii", "q": "In what year did Nintendo Wi-Fi Connection (Nintendo WFC) officially shut down?", "opts": ["2008", "2014", "2019", "2023"], "a": 1},
+  {"c": "NFL", "q": "Which team upset the undefeated New England Patriots in Super Bowl XLII?", "opts": ["Philadelphia Eagles", "Baltimore Ravens", "New York Giants", "Indianapolis Colts"], "a": 2}
   
 ];
