@@ -768,6 +768,74 @@
     padding: 10px 14px;
     margin-bottom: 10px;
   }
+/* Daily Bounty & Stats */
+  .bounty-banner {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(56, 189, 248, 0.1));
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    border-radius: 12px;
+    padding: 13px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .bounty-banner.completed {
+    border-color: var(--green);
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(16, 185, 129, 0.08));
+  }
+  .bounty-bar-track {
+    width: 100%;
+    height: 8px;
+    background: #090d16;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .bounty-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), #f97316);
+    transition: width 0.3s ease;
+  }
+  .bounty-banner.completed .bounty-bar-fill {
+    background: linear-gradient(90deg, #4ade80, #16a34a);
+  }
+  .stat-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-kpi-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .stat-kpi-val {
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .stat-kpi-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .cat-stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #111827;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 12px;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+
   .toast {
     position: fixed;
     bottom: 16px;
@@ -842,14 +910,16 @@
         </div>
       </div>
 
-      <div class="nav-tabs">
+     <div class="nav-tabs">
         <button class="tab-btn active" onclick="switchHomeTab('playTab', this)">⚔️ Play Modes</button>
         <button class="tab-btn" onclick="switchHomeTab('shopTab', this)">🛒 Power-Up &amp; Skin Shop</button>
+        <button class="tab-btn" onclick="switchHomeTab('statsTab', this)">📊 Stats</button>
         <button class="tab-btn" onclick="switchHomeTab('rulesTab', this)">📜 Rules &amp; Rewards</button>
       </div>
 
       <!-- PLAY TAB -->
       <div id="playTab" class="home-tab">
+        <div id="dailyBountyContainer"></div>
         <div class="grid-2">
          <div class="card highlight">
             <div>
@@ -925,6 +995,11 @@
           <div class="theme-filter-bar" id="skinThemeFilters"></div>
           <div id="skinShopContainer"></div>
         </div>
+      </div>
+
+     <!-- STATS TAB -->
+      <div id="statsTab" class="home-tab" style="display:none;">
+        <div id="statsContainer"></div>
       </div>
 
       <!-- RULES TAB -->
@@ -1213,7 +1288,8 @@
           </div>
         </div>
         <div id="xpBreakdownText" style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;"></div>
-        <div id="levelUpBanner" class="level-up-banner" style="display:none;"></div>
+      <div id="levelUpBanner" class="level-up-banner" style="display:none;"></div>
+        <div id="dailyBountyEndBanner" class="level-up-banner" style="display:none; border-color:var(--gold); color:#fef08a; background:rgba(251,191,36,0.16);"></div>
         <div class="xp-progress-wrap">
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.86rem; font-weight:800;">
             <span style="color:#c084fc;">Level <span id="endLevelNum">0</span></span>
@@ -1457,11 +1533,33 @@ let profile = {
   },
   unlockedPassives: [],
   equippedPassives: [],
-  unlockedSkins: ["default"],
+ unlockedSkins: ["default"],
   equippedSkin: "default",
   currentStreak: 0,
-  longestStreak: 0
+  longestStreak: 0,
+  dailyBounty: null,
+  stats: null
 };
+
+function getDefaultStats() {
+  return {
+    gamesPlayed: 0,
+    wins: 0,
+    top3: 0,
+    duelsWon: 0,
+    eliminations: 0,
+    totalCorrect: 0,
+    totalAnswered: 0,
+    modeStats: {
+      single: { played: 0, wins: 0 },
+      survival: { played: 0, wins: 0 },
+      superhard: { played: 0, wins: 0 },
+      mega: { played: 0, wins: 0 },
+      online: { played: 0, wins: 0 }
+    },
+    categories: {}
+  };
+}
 
 // XP requirement curve:
 // Level 0 -> 1: 250 XP
@@ -1558,9 +1656,24 @@ function loadProfile() {
     profile.xp -= getXpForNextLevel(profile.level);
     profile.level += 1;
   }
+ const defStats = getDefaultStats();
+  profile.stats = {
+    ...defStats,
+    ...(profile.stats || {}),
+    modeStats: {
+      ...defStats.modeStats,
+      ...((profile.stats && profile.stats.modeStats) || {})
+    },
+    categories: {
+      ...((profile.stats && profile.stats.categories) || {})
+    }
+  };
+
   syncLevelUnlockedSkins();
+  ensureDailyBounty();
   document.getElementById("playerNameInput").value = profile.name;
   updateHeaderHUD();
+  renderDailyBounty();
   renderShop();
 }
 
@@ -1860,7 +1973,361 @@ function switchHomeTab(tabId, btnEl) {
   document.getElementById(tabId).style.display = "block";
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   if (btnEl) btnEl.classList.add("active");
-  if (tabId === "shopTab") renderShop();
+  if (tabId === "playTab") {
+    ensureDailyBounty();
+    renderDailyBounty();
+  } else if (tabId === "shopTab") {
+    renderShop();
+  } else if (tabId === "statsTab") {
+    renderStatsTab();
+  }
+}
+
+function getLocalDateKey() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function getCategoriesWithMinQuestions(minCount = 15) {
+  const counts = {};
+  if (typeof QUESTIONS !== "undefined" && Array.isArray(QUESTIONS)) {
+    QUESTIONS.forEach(q => {
+      if (q && q.c) counts[q.c] = (counts[q.c] || 0) + 1;
+    });
+  }
+  return Object.entries(counts)
+    .filter(([, count]) => count >= minCount)
+    .map(([cat, count]) => ({ category: cat, count }));
+}
+
+function generateNewDailyBounty(excludeTaskId) {
+  const qualCats = getCategoriesWithMinQuestions(15);
+  const randCatObj = qualCats.length > 0 ? qualCats[Math.floor(Math.random() * qualCats.length)] : null;
+
+  const taskPool = [
+    { id: "ans_10", diff: "Easy", title: "Answer 10 trivia questions correctly", type: "correct", target: 10, reward: 50 },
+    { id: "duel_5", diff: "Easy", title: "Win 5 1v1 duels (answer right before your opponent)", type: "duel_wins", target: 5, reward: 60 },
+    { id: "play_2", diff: "Easy", title: "Complete 2 full matches in any mode", type: "matches", target: 2, reward: 50 },
+    { id: "ans_25", diff: "Medium", title: "Answer 25 trivia questions correctly", type: "correct", target: 25, reward: 100 },
+    { id: "elim_4", diff: "Medium", title: "Eliminate 4 opponents (land the final blow)", type: "eliminations", target: 4, reward: 120 },
+    { id: "top3_2", diff: "Medium", title: "Finish in the Top 3 twice", type: "top3", target: 2, reward: 125 },
+    { id: "streak_5", diff: "Medium", title: "Build a 5-answer win streak", type: "streak_5", target: 1, reward: 125 },
+    { id: "surv_fast_6", diff: "Medium", title: "Win 6 faster-answer duels in Survival Mode", type: "survival_duel_wins", target: 6, reward: 120 },
+    { id: "mega_top20", diff: "Medium", title: "Finish in the Top 20 in 100-Player Mega Royale", type: "mega_top20", target: 1, reward: 110 },
+    { id: "online_top3", diff: "Medium", title: "Finish Top 3 in an Online match with other human players", type: "online_top3", target: 1, reward: 140 },
+    { id: "win_1", diff: "Hard", title: "Win 1st Place in any mode", type: "wins", target: 1, reward: 175 },
+    { id: "elim_8", diff: "Hard", title: "Eliminate 8 opponents across matches", type: "eliminations", target: 8, reward: 185 },
+    { id: "sh_top5", diff: "Hard", title: "Finish in the Top 5 in Super Hard Mode", type: "superhard_top5", target: 1, reward: 200 },
+    { id: "mega_top5", diff: "Hard", title: "Finish in the Top 5 in Mega Royale", type: "mega_top5", target: 1, reward: 210 },
+    { id: "surv_win", diff: "Hard", title: "Win 1st Place in Survival Mode", type: "survival_win", target: 1, reward: 200 },
+    { id: "win_2", diff: "Expert", title: "Win 1st Place twice in any mode", type: "wins", target: 2, reward: 250 },
+    { id: "sh_win", diff: "Expert", title: "Win 1st Place in Super Hard Mode", type: "superhard_win", target: 1, reward: 275 },
+    { id: "mega_win", diff: "Expert", title: "Win 1st Place in 100-Player Mega Royale", type: "mega_win", target: 1, reward: 300 },
+    { id: "flawless_win", diff: "Expert", title: "Win 1st Place without losing a single heart", type: "flawless_win", target: 1, reward: 300 }
+  ];
+
+  if (randCatObj) {
+    taskPool.push(
+      { id: "cat_4_" + randCatObj.category, diff: "Easy", title: `Answer 4 questions correctly in ${randCatObj.category}`, type: "category_correct", category: randCatObj.category, target: 4, reward: 75 },
+      { id: "cat_8_" + randCatObj.category, diff: "Medium", title: `Answer 8 questions correctly in ${randCatObj.category}`, type: "category_correct", category: randCatObj.category, target: 8, reward: 145 }
+    );
+  }
+
+  const filtered = excludeTaskId && taskPool.length > 1
+    ? taskPool.filter(t => t.id !== excludeTaskId)
+    : taskPool;
+  const picked = filtered[Math.floor(Math.random() * filtered.length)];
+
+  return {
+    dateKey: getLocalDateKey(),
+    taskId: picked.id,
+    difficulty: picked.diff,
+    title: picked.title,
+    type: picked.type,
+    category: picked.category || null,
+    target: picked.target,
+    progress: 0,
+    reward: picked.reward,
+    completed: false
+  };
+}
+
+function ensureDailyBounty() {
+  const today = getLocalDateKey();
+  if (!profile.dailyBounty || profile.dailyBounty.dateKey !== today) {
+    const prevId = profile.dailyBounty ? profile.dailyBounty.taskId : null;
+    profile.dailyBounty = generateNewDailyBounty(prevId);
+    saveProfile();
+  }
+}
+
+function renderDailyBounty() {
+  const container = document.getElementById("dailyBountyContainer");
+  if (!container) return;
+  ensureDailyBounty();
+  const b = profile.dailyBounty;
+  const pct = Math.min(100, Math.round((b.progress / b.target) * 100));
+  const diffColor = b.difficulty === "Expert" ? "#c084fc"
+    : (b.difficulty === "Hard" ? "#f87171"
+    : (b.difficulty === "Medium" ? "#38bdf8" : "#4ade80"));
+
+  container.innerHTML = `
+    <div class="bounty-banner ${b.completed ? "completed" : ""}">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-weight:900; font-size:0.95rem;">🎯 DAILY BOUNTY</span>
+          <span class="pill" style="font-size:0.74rem; padding:2px 9px; color:${diffColor}; border-color:${diffColor};">${b.difficulty}</span>
+        </div>
+        <span class="pill coins" style="font-size:0.82rem; padding:3px 10px;">
+          ${b.completed ? `✅ Claimed +${b.reward} 🪙` : `Reward: +${b.reward} 🪙`}
+        </span>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.92rem;">
+        <span style="font-weight:700; color:var(--text);">${escapeHtml(b.title)}</span>
+        <span style="font-weight:800; color:${b.completed ? "var(--green)" : "var(--gold)"};">${b.progress} / ${b.target}</span>
+      </div>
+      <div class="bounty-bar-track">
+        <div class="bounty-bar-fill" style="width:${pct}%;"></div>
+      </div>
+    </div>
+  `;
+}
+
+function advanceDailyBounty(eventType, amount = 1, meta = {}) {
+  ensureDailyBounty();
+  const b = profile.dailyBounty;
+  if (!b || b.completed) return;
+
+  let delta = 0;
+  if (eventType === "correct_answer") {
+    if (b.type === "correct") delta = amount;
+    else if (b.type === "category_correct" && meta.category === b.category) delta = amount;
+  } else if (eventType === "duel_win") {
+    if (b.type === "duel_wins") delta = amount;
+    else if (b.type === "survival_duel_wins" && meta.isSurvival) delta = amount;
+    else if (b.type === "streak_5" && (meta.streak || 0) >= 5) delta = 1;
+  } else if (eventType === "elimination") {
+    if (b.type === "eliminations") delta = amount;
+  } else if (eventType === "match_complete") {
+    if (b.type === "matches") delta = amount;
+    else if (b.type === "top3" && meta.placement <= 3) delta = 1;
+    else if (b.type === "wins" && meta.placement === 1) delta = 1;
+    else if (b.type === "mega_top20" && meta.mode === "mega" && meta.placement <= 20) delta = 1;
+    else if (b.type === "mega_top5" && meta.mode === "mega" && meta.placement <= 5) delta = 1;
+    else if (b.type === "mega_win" && meta.mode === "mega" && meta.placement === 1) delta = 1;
+    else if (b.type === "superhard_top5" && meta.mode === "superhard" && meta.placement <= 5) delta = 1;
+    else if (b.type === "superhard_win" && meta.mode === "superhard" && meta.placement === 1) delta = 1;
+    else if (b.type === "survival_win" && meta.mode === "survival" && meta.placement === 1) delta = 1;
+    else if (b.type === "flawless_win" && meta.placement === 1 && meta.flawless) delta = 1;
+    else if (b.type === "online_top3" && meta.isOnlineWithHumans && meta.placement <= 3) delta = 1;
+  }
+
+  if (delta <= 0) return;
+
+  b.progress = Math.min(b.target, b.progress + delta);
+  if (b.progress >= b.target && !b.completed) {
+    b.completed = true;
+    profile.coins += b.reward;
+    if (typeof gameState === "object" && gameState) {
+      gameState.bountyCompletedThisMatch = true;
+    }
+    showToast(`🎯 Daily Bounty Complete! +${b.reward} 🪙 automatically added!`);
+  }
+  saveProfile();
+  renderDailyBounty();
+}
+
+function recordQuestionStatsAndBounty({ isCorrect, category, wonDuel, eliminatedOpp, isSurvival, streak }) {
+  if (!profile.stats) profile.stats = getDefaultStats();
+  profile.stats.totalAnswered += 1;
+  if (isCorrect) profile.stats.totalCorrect += 1;
+  if (wonDuel) profile.stats.duelsWon += 1;
+  if (eliminatedOpp) profile.stats.eliminations += 1;
+
+  if (category) {
+    if (!profile.stats.categories[category]) {
+      profile.stats.categories[category] = { right: 0, total: 0 };
+    }
+    profile.stats.categories[category].total += 1;
+    if (isCorrect) profile.stats.categories[category].right += 1;
+  }
+
+  if (isCorrect) advanceDailyBounty("correct_answer", 1, { category });
+  if (wonDuel) advanceDailyBounty("duel_win", 1, { isSurvival, streak });
+  if (eliminatedOpp) advanceDailyBounty("elimination", 1);
+}
+
+function recordMatchStatsAndBounty(placement, me) {
+  if (!profile.stats) profile.stats = getDefaultStats();
+  const s = profile.stats;
+  s.gamesPlayed += 1;
+  if (placement === 1) s.wins += 1;
+  if (placement <= 3) s.top3 += 1;
+
+  const isOnline = (gameState.mode === "online_host" || gameState.mode === "online_client");
+  const humanCount = (gameState.players || []).filter(p => !p.isBot).length;
+  const isOnlineWithHumans = isOnline && humanCount > 1;
+
+  let modeKey = null;
+  if (isOnline) {
+    // Only track Online mode when other human players are in the lobby
+    if (isOnlineWithHumans) modeKey = "online";
+  } else if (s.modeStats[gameState.mode]) {
+    modeKey = gameState.mode;
+  }
+
+  if (modeKey && s.modeStats[modeKey]) {
+    s.modeStats[modeKey].played += 1;
+    if (placement === 1) s.modeStats[modeKey].wins += 1;
+  }
+
+  advanceDailyBounty("match_complete", 1, {
+    placement,
+    mode: gameState.mode,
+    flawless: !!(me && !me.lostAnyHeart),
+    isOnlineWithHumans
+  });
+}
+
+function renderStatsTab() {
+  const container = document.getElementById("statsContainer");
+  if (!container) return;
+  if (!profile.stats) profile.stats = getDefaultStats();
+  const s = profile.stats;
+
+  const accuracy = s.totalAnswered > 0 ? ((s.totalCorrect / s.totalAnswered) * 100).toFixed(1) : "0.0";
+  const winRate = s.gamesPlayed > 0 ? ((s.wins / s.gamesPlayed) * 100).toFixed(1) : "0.0";
+
+  // Filter categories that have 15+ questions in questions.js
+  const qualCatSet = new Set(getCategoriesWithMinQuestions(15).map(c => c.category));
+  const qualCountsMap = {};
+  getCategoriesWithMinQuestions(15).forEach(c => { qualCountsMap[c.category] = c.count; });
+
+  const allQualifiedPlayed = Object.entries(s.categories || {})
+    .filter(([cat, data]) => qualCatSet.has(cat) && data && data.total > 0)
+    .map(([cat, data]) => ({
+      category: cat,
+      right: data.right,
+      total: data.total,
+      pct: (data.right / data.total) * 100,
+      poolSize: qualCountsMap[cat] || 15
+    }));
+
+  // Prefer categories with at least 3 answered questions; fall back to 1+ if fewer than 2 qualify yet
+  const threePlus = allQualifiedPlayed.filter(c => c.total >= 3);
+  const rankedCats = threePlus.length >= 2 ? threePlus : allQualifiedPlayed;
+
+  const bestCats = [...rankedCats]
+    .sort((a, b) => (b.pct - a.pct) || (b.total - a.total))
+    .slice(0, 3);
+
+  const bestNames = new Set(bestCats.map(c => c.category));
+  const worstPool = rankedCats.length > bestCats.length
+    ? rankedCats.filter(c => !bestNames.has(c.category))
+    : (rankedCats.length >= 2 ? rankedCats : []);
+
+  const worstCats = [...worstPool]
+    .sort((a, b) => (a.pct - b.pct) || (b.total - a.total))
+    .slice(0, 3);
+
+  const renderCatList = (list, isBest) => {
+    if (list.length === 0) {
+      return `<p class="sub" style="margin-bottom:0;">${isBest
+        ? "Answer questions in categories with 15+ questions to unlock your Best Categories!"
+        : "Play across more categories (with 15+ questions) to compare your Worst Categories."}</p>`;
+    }
+    return list.map((c, idx) => `
+      <div class="cat-stat-row">
+        <div style="min-width:0;">
+          <div style="font-weight:800; font-size:0.92rem;">#${idx + 1} ${escapeHtml(c.category)}</div>
+          <div style="font-size:0.76rem; color:var(--muted);">${c.right}/${c.total} correct • ${c.poolSize} Qs in pool</div>
+        </div>
+        <span class="pill" style="color:${isBest ? "var(--green)" : "var(--orange)"}; border-color:${isBest ? "var(--green)" : "var(--orange)"};">
+          ${c.pct.toFixed(0)}%
+        </span>
+      </div>
+    `).join("");
+  };
+
+  const modes = [
+    { key: "single", label: "🤖 Single Player Royale" },
+    { key: "survival", label: "🛡️ Survival Mode" },
+    { key: "superhard", label: "🔥 Super Hard Mode" },
+    { key: "mega", label: "👑 Mega Royale (100P)" },
+    { key: "online", label: "🌐 Online Multiplayer (2+ Humans)" }
+  ];
+
+  const modeRowsHtml = modes.map(m => {
+    const ms = (s.modeStats && s.modeStats[m.key]) || { played: 0, wins: 0 };
+    return `
+      <div class="cat-stat-row">
+        <span style="font-weight:700; font-size:0.9rem;">${m.label}</span>
+        <span style="font-size:0.86rem; color:var(--muted); font-weight:700;">
+          <b style="color:var(--gold);">${ms.wins}</b> ${ms.wins === 1 ? "Win" : "Wins"} / ${ms.played} Played
+        </span>
+      </div>
+    `;
+  }).join("");
+
+  container.innerHTML = `
+    <div class="stat-kpi-grid">
+      <div class="stat-kpi-card">
+        <div class="stat-kpi-val" style="color:var(--gold);">👑 ${s.wins}</div>
+        <div class="stat-kpi-label">Total Wins (${winRate}%)</div>
+      </div>
+      <div class="stat-kpi-card">
+        <div class="stat-kpi-val">🎮 ${s.gamesPlayed}</div>
+        <div class="stat-kpi-label">Matches Played</div>
+      </div>
+      <div class="stat-kpi-card">
+        <div class="stat-kpi-val" style="color:var(--accent);">🏆 ${s.top3}</div>
+        <div class="stat-kpi-label">Top 3 Finishes</div>
+      </div>
+      <div class="stat-kpi-card">
+        <div class="stat-kpi-val" style="color:var(--green);">🎯 ${accuracy}%</div>
+        <div class="stat-kpi-label">Accuracy (${s.totalCorrect}/${s.totalAnswered})</div>
+      </div>
+      <div class="stat-kpi-card">
+        <div class="stat-kpi-val">⚔️ ${s.duelsWon}</div>
+        <div class="stat-kpi-label">Duels Won</div>
+      </div>
+      <div class="stat-kpi-card">
+        <div class="stat-kpi-val" style="color:var(--orange);">💀 ${s.eliminations}</div>
+        <div class="stat-kpi-label">Opponents Eliminated</div>
+      </div>
+      <div class="stat-kpi-card">
+        <div class="stat-kpi-val" style="color:#fdba74;">🔥 ${profile.longestStreak || 0}</div>
+        <div class="stat-kpi-label">Longest Win Streak</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card">
+        <div>
+          <h3 style="margin-bottom:4px; color:var(--green);">📈 Best Categories</h3>
+          <p class="sub" style="margin-bottom:10px; font-size:0.8rem;">Filtered to categories with 15+ questions</p>
+          ${renderCatList(bestCats, true)}
+        </div>
+      </div>
+      <div class="card">
+        <div>
+          <h3 style="margin-bottom:4px; color:var(--orange);">📉 Worst Categories</h3>
+          <p class="sub" style="margin-bottom:10px; font-size:0.8rem;">Filtered to categories with 15+ questions</p>
+          ${renderCatList(worstCats, false)}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div>
+        <h3 style="margin-bottom:10px;">🏅 Wins &amp; Matches by Mode</h3>
+        ${modeRowsHtml}
+      </div>
+    </div>
+  `;
 }
 
 // ==================== GAME ENGINE STATE ====================
@@ -2954,9 +3421,11 @@ function resolveRound() {
   if (gameState.roundResolved) return;
   gameState.roundResolved = true;
   clearAllTimers();
-  const q = gameState.currentQuestion;
+const q = gameState.currentQuestion;
   const duelLogs = {};
   let generalLog = `Correct Answer: <b>${q.opts[q.a]}</b><br>`;
+  const preResolveMe = gameState.players.find(p => p.id === myPeerOrLocalId());
+  const prevMyElims = preResolveMe ? (preResolveMe.bountyElims || 0) : 0;
 
   gameState.currentPairings.forEach(([idA, idB]) => {
     const pA = gameState.players.find(p => p.id === idA);
@@ -3184,9 +3653,23 @@ function resolveRound() {
 
   duelLogs["_spectator"] = generalLog;
 
-  const myId = myPeerOrLocalId();
+const myId = myPeerOrLocalId();
   const me = gameState.players.find(p => p.id === myId);
   if (me && !me.isBot) {
+    const mySub = gameState.roundSubmissions[myId];
+    if (mySub) {
+      const gotRight = mySub.choice === q.a;
+      const wonDuel = (me.streak || 0) > 0;
+      const elimOpp = (me.bountyElims || 0) > prevMyElims;
+      recordQuestionStatsAndBounty({
+        isCorrect: gotRight,
+        category: q.c,
+        wonDuel,
+        eliminatedOpp: elimOpp,
+        isSurvival: !!gameState.survivalMode,
+        streak: me.streak || 0
+      });
+    }
     profile.currentStreak = me.streak || 0;
     if (profile.currentStreak > (profile.longestStreak || 0)) {
       profile.longestStreak = profile.currentStreak;
@@ -3530,9 +4013,10 @@ function concludeMatch() {
       profile.xp -= getXpForNextLevel(profile.level || 0);
       profile.level = (profile.level || 0) + 1;
     }
-    levelsGained = (profile.level || 0) - startLevel;
+levelsGained = (profile.level || 0) - startLevel;
     unlockedThisMatch = syncLevelUnlockedSkins();
     gameState.rewardsAwarded = true;
+    recordMatchStatsAndBounty(placement, me);
     saveProfile();
   }
 
@@ -3556,7 +4040,7 @@ function concludeMatch() {
   document.getElementById("xpBreakdownText").textContent = breakdownParts.join("  •  ");
 
   const lvlBanner = document.getElementById("levelUpBanner");
-  if (levelsGained > 0) {
+if (levelsGained > 0) {
     const skinUnlockNote = unlockedThisMatch.length > 0
       ? ` • Unlocked ${unlockedThisMatch.map(s => s.name).join(", ")}!`
       : "";
@@ -3564,6 +4048,16 @@ function concludeMatch() {
     lvlBanner.style.display = "inline-block";
   } else {
     lvlBanner.style.display = "none";
+  }
+
+  const endBountyEl = document.getElementById("dailyBountyEndBanner");
+  if (endBountyEl) {
+    if (gameState.bountyCompletedThisMatch && profile.dailyBounty) {
+      endBountyEl.textContent = `🎯 DAILY BOUNTY COMPLETE: ${profile.dailyBounty.title} (+${profile.dailyBounty.reward} 🪙)`;
+      endBountyEl.style.display = "inline-block";
+    } else {
+      endBountyEl.style.display = "none";
+    }
   }
 
   const currentLvl = profile.level || 0;
@@ -3591,6 +4085,7 @@ function returnAfterMatchOver(openShop) {
   } else {
     showScreen("menuScreen");
   }
+  renderDailyBounty();
   if (openShop) {
     switchHomeTab("shopTab", document.querySelectorAll(".tab-btn")[1]);
   }
@@ -4204,16 +4699,31 @@ function handleClientReceive(data) {
       gameState.preRoundBuffs = { ...data.preRoundBuffs, ...gameState.preRoundBuffs };
     }
     setupRoundUI();
-  } else if (data.type === "ROUND_RESULT") {
+ } else if (data.type === "ROUND_RESULT") {
     clearAllTimers();
     if (typeof data.survivalMode === "boolean") {
       gameState.survivalMode = data.survivalMode;
     }
+    const myId = myPeerOrLocalId();
+    const oldMe = (gameState.players || []).find(p => p.id === myId);
+    const prevElims = oldMe ? (oldMe.bountyElims || 0) : 0;
+    const prevQuestion = gameState.currentQuestion;
+    const prevAnswer = gameState.myAnswer;
+
     gameState.players = data.players;
 
-    const myId = myPeerOrLocalId();
     const me = (data.players || []).find(p => p.id === myId);
     if (me && !me.isBot && typeof me.streak === "number") {
+      if (oldMe && oldMe.lives > 0 && prevQuestion && prevAnswer !== null) {
+        recordQuestionStatsAndBounty({
+          isCorrect: prevAnswer.choice === prevQuestion.a,
+          category: prevQuestion.c,
+          wonDuel: me.streak > 0,
+          eliminatedOpp: (me.bountyElims || 0) > prevElims,
+          isSurvival: !!gameState.survivalMode,
+          streak: me.streak
+        });
+      }
       profile.currentStreak = me.streak;
       if (profile.currentStreak > (profile.longestStreak || 0)) {
         profile.longestStreak = profile.currentStreak;
