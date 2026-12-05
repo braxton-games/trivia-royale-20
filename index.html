@@ -3370,9 +3370,6 @@ function proceedAfterScoreboard() {
     startNextRound();
     return;
   }
-    startNextRound();
-    return;
-  }
 
   if (gameState.mode === "online_client") {
     const aliveHumans = alive.filter(p => !p.isBot);
