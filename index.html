@@ -1910,6 +1910,12 @@ function generateBots(count, modeType) {
   const nonDefaultSkins = SKIN_ITEMS.filter(s => s.id !== "default");
   const bots = [];
 
+  // Tone down "Very Hard" bots (0.0 = default 16.67%, 0.5 = 50% fewer / 8.33%, 0.75 = 75% fewer / 4.17%, 1.0 = none)
+  const VERY_HARD_REDUCTION = {
+    normal: 0.0, // Controls both Single Player Royale & Survival Mode (set to 0.5 to cut Very Hard bots in half)
+    mega: 0.5    // Controls 100-player Mega Royale (50% fewer Very Hard bots)
+  };
+
   for (let i = 0; i < count; i++) {
     let diffObj;
     if (modeType === "superhard") {
@@ -1917,7 +1923,11 @@ function generateBots(count, modeType) {
     } else if (modeType === "online") {
       diffObj = DIFFICULTIES[Math.floor(Math.random() * 5)]; // Never Very Hard
     } else {
-      diffObj = DIFFICULTIES[Math.floor(Math.random() * 6)];
+      const reduction = VERY_HARD_REDUCTION[modeType] || 0;
+      const roll = Math.floor(Math.random() * 6);
+      diffObj = (roll === 5 && Math.random() < reduction)
+        ? DIFFICULTIES[Math.floor(Math.random() * 5)]
+        : DIFFICULTIES[roll];
     }
 
     // Chance for bots to spawn with a random Prestige Skin:
