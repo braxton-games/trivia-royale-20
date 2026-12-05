@@ -150,8 +150,9 @@
     gap: 12px;
   }
   .card.highlight { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56,189,248,0.2); }
-  .card.survival { border-color: rgba(34, 197, 94, 0.55); box-shadow: 0 0 0 1px rgba(34,197,94,0.16); }
+ .card.survival { border-color: rgba(34, 197, 94, 0.55); box-shadow: 0 0 0 1px rgba(34,197,94,0.16); }
   .card.danger { border-color: rgba(239,68,68,0.5); }
+  .card.mega { border-color: rgba(168, 85, 247, 0.6); box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.2); }
 
   .btn {
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
@@ -169,8 +170,9 @@
   .btn:hover:not(:disabled) { transform: translateY(-1px); opacity: 0.94; }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn.secondary { background: #263352; color: var(--text); border: 1px solid var(--border); }
-  .btn.survival { background: linear-gradient(135deg, #4ade80, #16a34a); color: #052e16; }
+ .btn.survival { background: linear-gradient(135deg, #4ade80, #16a34a); color: #052e16; }
   .btn.danger { background: linear-gradient(135deg, #f87171, #dc2626); color: #fff; }
+  .btn.mega { background: linear-gradient(135deg, #c084fc, #7e22ce); color: #fff; }
   .btn.gold { background: linear-gradient(135deg, #fde047, #f59e0b); color: #111827; }
   .btn.small { padding: 6px 11px; font-size: 0.82rem; }
 
@@ -867,7 +869,7 @@
             <button class="btn survival" onclick="startSurvivalMode()">Play Survival Mode</button>
           </div>
 
-          <div class="card danger">
+         <div class="card danger">
             <div>
               <h3>🔥 Super Hard Mode</h3>
               <p class="sub" style="margin-top:6px;">All 19 bots are locked to <b>Hard</b> and <b>Very Hard</b> difficulty. Lightning speed and near-perfect accuracy.</p>
@@ -876,6 +878,14 @@
             <button class="btn danger" onclick="startSinglePlayer(true)">Play Super Hard (2x)</button>
           </div>
 
+          <div class="card mega">
+            <div>
+              <h3>👑 Mega Royale (100 Players)</h3>
+              <p class="sub" style="margin-top:6px;">Survive a massive <b>100-player</b> standard-rules tournament against 99 bots (Very Very Easy to Very Hard) with 5x passive ability spawns.</p>
+              <p style="font-size:0.84rem; color:var(--gold);">Rewards: 1st = 500 🪙 | 2nd–3rd = 250 🪙 | 4th–5th = 150 🪙 | Top 10 = 100 🪙 | Top 20 = 50 🪙 | Top 40 = 20 🪙 | Top 50 = 10 🪙 | Top 60 = 5 🪙</p>
+            </div>
+            <button class="btn mega" onclick="startMegaRoyale()">Play Mega Royale (100P)</button>
+          </div>
           <div class="card">
             <div>
               <h3>🌐 Online Room (20 Players)</h3>
@@ -1945,29 +1955,46 @@ function generateBots(count, modeType) {
     });
   }
 
-  // 5% chance that a random bot starts with Juggernaut (5 hearts)
-  if (bots.length > 0 && Math.random() < 0.05) {
-    const jugBot = bots[Math.floor(Math.random() * bots.length)];
-    jugBot.lives = 5;
-    jugBot.maxLives = 5;
-    jugBot.hasJuggernaut = true;
+  const abilityRolls = modeType === "mega" ? 5 : 1;
+
+  // 5% chance per roll (5 rolls in Mega Royale) that a random bot starts with Juggernaut (5 hearts)
+  if (bots.length > 0) {
+    for (let r = 0; r < abilityRolls; r++) {
+      if (Math.random() < 0.05) {
+        const candidates = bots.filter(b => !b.hasJuggernaut);
+        if (candidates.length > 0) {
+          const jugBot = candidates[Math.floor(Math.random() * candidates.length)];
+          jugBot.lives = 5;
+          jugBot.maxLives = 5;
+          jugBot.hasJuggernaut = true;
+        }
+      }
+    }
   }
 
-  // Independent 7% chance each for a bot to spawn with Ironclad, Buzzer Beater, Last Stand, Lucky Draw, Buffer, Vampire, or Mulligan
-  // plus a 5% independent chance for a bot to spawn with Dual Wielding (2 passives from the pool)
+  // Independent 7% chance per roll each for a bot to spawn with Ironclad, Buzzer Beater, Last Stand, Lucky Draw, Buffer, Vampire, or Mulligan
+  // plus a 5% independent chance per roll for a bot to spawn with Dual Wielding (2 passives from the pool)
   const BOT_PASSIVE_POOL = ["ironclad", "buzzerBeater", "lastStand", "luckyDraw", "buffer", "vampire", "mulligan"];
   if (bots.length > 0) {
-    if (Math.random() < 0.05) {
-      const dwBot = bots[Math.floor(Math.random() * bots.length)];
-      const shuffledPool = [...BOT_PASSIVE_POOL].sort(() => Math.random() - 0.5);
-      dwBot.passives.push("dualWielding", shuffledPool[0], shuffledPool[1]);
+    for (let r = 0; r < abilityRolls; r++) {
+      if (Math.random() < 0.05) {
+        const dwCandidates = bots.filter(b => b.passives.length === 0);
+        if (dwCandidates.length > 0) {
+          const dwBot = dwCandidates[Math.floor(Math.random() * dwCandidates.length)];
+          const shuffledPool = [...BOT_PASSIVE_POOL].sort(() => Math.random() - 0.5);
+          dwBot.passives.push("dualWielding", shuffledPool[0], shuffledPool[1]);
+        }
+      }
     }
 
     BOT_PASSIVE_POOL.forEach(passiveId => {
-      if (Math.random() < 0.07) {
-        const chosenBot = bots[Math.floor(Math.random() * bots.length)];
-        if (!chosenBot.passives.includes("dualWielding") && !chosenBot.passives.includes(passiveId)) {
-          chosenBot.passives.push(passiveId);
+      for (let r = 0; r < abilityRolls; r++) {
+        if (Math.random() < 0.07) {
+          const candidates = bots.filter(b => !b.passives.includes("dualWielding") && !b.passives.includes(passiveId));
+          if (candidates.length > 0) {
+            const chosenBot = candidates[Math.floor(Math.random() * candidates.length)];
+            chosenBot.passives.push(passiveId);
+          }
         }
       }
     });
@@ -2062,6 +2089,65 @@ function startSurvivalMode() {
     mode: "survival",
     superHard: false,
     survivalMode: true,
+    round: 0,
+    players: [me, ...bots],
+    usedQuestionIndices: new Set(),
+    currentQuestion: null,
+    nextQuestionCategory: "",
+    currentPairings: [],
+    myOpponentId: null,
+    roundStartTime: 0,
+    timerInterval: null,
+    vsInterval: null,
+    sbInterval: null,
+    myAnswer: null,
+    mulliganUsedThisRound: false,
+    botPuTimeout: null,
+    roundBuffs: {
+      freeze: false,
+      shield: false,
+      fiftyFiftyUsed: false,
+      heartBargain: false,
+      doubleJeopardy: false,
+      juggernaut: false,
+      suddenDeath: false,
+      speedBlitz: false
+    },
+preRoundBuffs: {},
+    roundSubmissions: {},
+    myPlacement: null,
+    rewardsAwarded: false
+  };
+  startNextRound();
+}
+
+function startMegaRoyale() {
+  clearAllTimers();
+  const me = {
+    id: "human_me",
+    name: profile.name || "Player",
+    isBot: false,
+    difficulty: "Human",
+    lives: 3,
+    maxLives: 3,
+    hasJuggernaut: false,
+    hasSpeedBlitz: false,
+    passives: [...(profile.equippedPassives || [])],
+    lastStandStreak: 0,
+    bountyElims: 0,
+    survivalFastWins: 0,
+    eliminatedRound: null,
+    skin: profile.equippedSkin,
+    streak: profile.currentStreak || 0,
+    correctAnswers: 0,
+    lostAnyHeart: false,
+    isMe: true
+  };
+  const bots = generateBots(99, "mega");
+  gameState = {
+    mode: "mega",
+    superHard: false,
+    survivalMode: false,
     round: 0,
     players: [me, ...bots],
     usedQuestionIndices: new Set(),
@@ -2236,7 +2322,7 @@ function showPreRoundVSScreen() {
   document.getElementById("vsRoundBadge").textContent = `ROUND ${gameState.round} MATCHUP`;
   const vsSurvBadge = document.getElementById("vsSurvivalBadge");
   if (vsSurvBadge) vsSurvBadge.style.display = gameState.survivalMode ? "inline-flex" : "none";
-  document.getElementById("vsAliveBadge").textContent = `${alive.length} / 20 Remaining`;
+  document.getElementById("vsAliveBadge").textContent = `${alive.length} / ${gameState.players.length} Remaining`;
 
   const vsSubtitleEl = document.getElementById("vsSubtitleText");
   if (vsSubtitleEl) {
@@ -2582,7 +2668,7 @@ function setupRoundUI() {
   const alive = gameState.players.filter(p => p.lives > 0);
   const isSpectating = !me || me.lives <= 0;
 
-  if (isSpectating && (gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival")) {
+ if (isSpectating && (gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival" || gameState.mode === "mega")) {
     concludeMatch();
     return;
   }
@@ -2631,7 +2717,7 @@ function setupRoundUI() {
     document.getElementById("oppArenaHearts").textContent = "🛡️";
   }
 
-  document.getElementById("aliveCounter").textContent = `Alive: ${alive.length} / 20`;
+ document.getElementById("aliveCounter").textContent = `Alive: ${alive.length} / ${gameState.players.length}`;
 
   const q = gameState.currentQuestion;
   document.getElementById("qCategory").textContent = q.c;
@@ -2701,7 +2787,7 @@ function setupRoundUI() {
     document.getElementById("timerText").textContent = remaining.toFixed(1) + "s";
     document.getElementById("timerBar").style.width = ((remaining / duelDuration) * 100) + "%";
 
-    if ((gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival") && gameState.myAnswer !== null) {
+if ((gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival" || gameState.mode === "mega") && gameState.myAnswer !== null) {
       const oppSub = gameState.myOpponentId ? gameState.roundSubmissions[gameState.myOpponentId] : { timeSec: 0 };
       if (!oppSub || elapsed >= Math.min(oppSub.timeSec, 4.0)) {
         clearInterval(gameState.timerInterval);
@@ -2723,7 +2809,7 @@ if (remaining <= 0) {
           gameState.roundSubmissions[myId] = { choice: -1, timeSec: duelDuration, buffs: gameState.roundBuffs };
         }
       }
-      if (gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival") {
+      if (gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival" || gameState.mode === "mega") {
         clearInterval(gameState.timerInterval);
         resolveRound();
       } else if (gameState.mode === "online_host") {
@@ -3122,7 +3208,7 @@ function renderScoreboard(duelLogs) {
   document.getElementById("sbTitle").textContent = `Round ${gameState.round} Scoreboard`;
   const sbSurvBadge = document.getElementById("sbSurvivalBadge");
   if (sbSurvBadge) sbSurvBadge.style.display = gameState.survivalMode ? "inline-flex" : "none";
-  document.getElementById("sbAliveBadge").textContent = `${alive.length} / 20 Players Left`;
+  document.getElementById("sbAliveBadge").textContent = `${alive.length} / ${gameState.players.length} Players Left`;
   document.getElementById("duelSummaryBox").innerHTML = duelLogs[myId] || duelLogs["_spectator"] || "Round completed.";
 
   const reviveBox = document.getElementById("reviveOfferBox");
@@ -3263,7 +3349,7 @@ function declineRevive() {
   const alive = gameState.players.filter(p => p.lives > 0);
   gameState.myPlacement = alive.length + 1;
   document.getElementById("reviveOfferBox").style.display = "none";
-  if (gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival") {
+  if (gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival" || gameState.mode === "mega") {
     concludeMatch();
   } else {
     renderScoreboard({ [myPeerOrLocalId()]: `You accepted elimination at <b>#${gameState.myPlacement}</b>. Spectating remaining players!` });
@@ -3276,11 +3362,14 @@ function proceedAfterScoreboard() {
   const me = gameState.players.find(p => p.id === myId);
   const alive = gameState.players.filter(p => p.lives > 0);
 
-  if (gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival") {
+  if (gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival" || gameState.mode === "mega") {
     if (!me || me.lives === 0 || alive.length <= 1) {
       concludeMatch();
       return;
     }
+    startNextRound();
+    return;
+  }
     startNextRound();
     return;
   }
@@ -3314,17 +3403,29 @@ function concludeMatch() {
   const me = gameState.players.find(p => p.id === myId);
   const alive = gameState.players.filter(p => p.lives > 0);
 
+ const totalPlayers = gameState.players.length || 20;
   let placement = gameState.myPlacement;
   if (!placement) {
     placement = (me && me.lives > 0) ? 1 : (alive.length + 1);
   }
-  placement = Math.max(1, Math.min(20, placement));
+  placement = Math.max(1, Math.min(totalPlayers, placement));
 
   let baseCoins = 0;
-  if (placement === 1) baseCoins = 100;
-  else if (placement <= 3) baseCoins = 50;
-  else if (placement <= 6) baseCoins = 25;
-  else if (placement <= 10) baseCoins = 10;
+  if (gameState.mode === "mega") {
+    if (placement === 1) baseCoins = 500;
+    else if (placement <= 3) baseCoins = 250;
+    else if (placement <= 5) baseCoins = 150;
+    else if (placement <= 10) baseCoins = 100;
+    else if (placement <= 20) baseCoins = 50;
+    else if (placement <= 40) baseCoins = 20;
+    else if (placement <= 50) baseCoins = 10;
+    else if (placement <= 60) baseCoins = 5;
+  } else {
+    if (placement === 1) baseCoins = 100;
+    else if (placement <= 3) baseCoins = 50;
+    else if (placement <= 6) baseCoins = 25;
+    else if (placement <= 10) baseCoins = 10;
+  }
 
   const multiplier = gameState.superHard ? 2 : 1;
   let placementCoins = baseCoins * multiplier;
@@ -3347,34 +3448,67 @@ function concludeMatch() {
 
   const earned = placementCoins + bountyCoins + survivalSpeedCoins;
 
-  // XP Calculation: +1 XP per correct answer + placement bonus + Bounty Hunter bonus
+// XP Calculation: +1 XP per correct answer + placement bonus + Bounty Hunter bonus
   const correctCount = me ? (me.correctAnswers || 0) : 0;
   const questionXp = correctCount * 1;
   let placementXp = 0;
   let placementXpLabel = "";
-  if (placement === 1) {
-    if (me && !me.lostAnyHeart) {
-      placementXp = 150;
-      placementXpLabel = "Flawless 1st Place (+150 XP)";
-    } else {
-      placementXp = 80;
-      placementXpLabel = "1st Place (+80 XP)";
+  if (gameState.mode === "mega") {
+    if (placement === 1) {
+      if (me && !me.lostAnyHeart) {
+        placementXp = 750;
+        placementXpLabel = "Flawless 1st Place (+750 XP)";
+      } else {
+        placementXp = 400;
+        placementXpLabel = "1st Place (+400 XP)";
+      }
+    } else if (placement <= 3) {
+      placementXp = 200;
+      placementXpLabel = "Top 3 (+200 XP)";
+    } else if (placement <= 5) {
+      placementXp = 120;
+      placementXpLabel = "Top 5 (+120 XP)";
+    } else if (placement <= 10) {
+      placementXp = 60;
+      placementXpLabel = "Top 10 (+60 XP)";
+    } else if (placement <= 25) {
+      placementXp = 30;
+      placementXpLabel = "Top 25 (+30 XP)";
+    } else if (placement <= 40) {
+      placementXp = 15;
+      placementXpLabel = "Top 40 (+15 XP)";
+    } else if (placement <= 50) {
+      placementXp = 8;
+      placementXpLabel = "Top 50 (+8 XP)";
+    } else if (placement <= 70) {
+      placementXp = 4;
+      placementXpLabel = "Top 70 (+4 XP)";
     }
-  } else if (placement === 2) {
-    placementXp = 60;
-    placementXpLabel = "2nd Place (+60 XP)";
-  } else if (placement === 3) {
-    placementXp = 40;
-    placementXpLabel = "Top 3 (+40 XP)";
-  } else if (placement <= 5) {
-    placementXp = 20;
-    placementXpLabel = "Top 5 (+20 XP)";
-  } else if (placement <= 7) {
-    placementXp = 10;
-    placementXpLabel = "Top 7 (+10 XP)";
-  } else if (placement <= 10) {
-    placementXp = 5;
-    placementXpLabel = "Top 10 (+5 XP)";
+  } else {
+    if (placement === 1) {
+      if (me && !me.lostAnyHeart) {
+        placementXp = 150;
+        placementXpLabel = "Flawless 1st Place (+150 XP)";
+      } else {
+        placementXp = 80;
+        placementXpLabel = "1st Place (+80 XP)";
+      }
+    } else if (placement === 2) {
+      placementXp = 60;
+      placementXpLabel = "2nd Place (+60 XP)";
+    } else if (placement === 3) {
+      placementXp = 40;
+      placementXpLabel = "Top 3 (+40 XP)";
+    } else if (placement <= 5) {
+      placementXp = 20;
+      placementXpLabel = "Top 5 (+20 XP)";
+    } else if (placement <= 7) {
+      placementXp = 10;
+      placementXpLabel = "Top 7 (+10 XP)";
+    } else if (placement <= 10) {
+      placementXp = 5;
+      placementXpLabel = "Top 10 (+5 XP)";
+    }
   }
   const totalXpEarned = questionXp + placementXp + bountyXp;
 
@@ -3400,8 +3534,8 @@ function concludeMatch() {
   document.getElementById("endHeadline").textContent = placement === 1 ? "VICTORY ROYALE!" : `Finished #${placement}`;
   const modeSuffix = gameState.superHard
     ? " (Super Hard 2x Mode)"
-    : (gameState.survivalMode ? " (Survival Mode)" : "");
-  document.getElementById("endPlacementText").textContent = `You placed #${placement} out of 20 players${modeSuffix}.`;
+    : (gameState.survivalMode ? " (Survival Mode)" : (gameState.mode === "mega" ? " (Mega Royale)" : ""));
+  document.getElementById("endPlacementText").textContent = `You placed #${placement} out of ${totalPlayers} players${modeSuffix}.`;
   document.getElementById("coinsEarnedText").textContent = earned.toLocaleString();
   document.getElementById("xpEarnedText").textContent = totalXpEarned.toLocaleString();
 
