@@ -3427,10 +3427,16 @@ const q = gameState.currentQuestion;
   const preResolveMe = gameState.players.find(p => p.id === myPeerOrLocalId());
   const prevMyElims = preResolveMe ? (preResolveMe.bountyElims || 0) : 0;
 
-  gameState.currentPairings.forEach(([idA, idB]) => {
+ gameState.currentPairings.forEach(([idA, idB]) => {
     const pA = gameState.players.find(p => p.id === idA);
     if (!idB) {
-      duelLogs[idA] = `<b>${pA.name}</b> received a Bye this round and kept all lives.`;
+      const subA = gameState.roundSubmissions[idA];
+      if (subA && subA.choice === q.a) {
+        pA.correctAnswers = (pA.correctAnswers || 0) + 1;
+        duelLogs[idA] = `Correct Answer: <b>${q.opts[q.a]}</b><br><b>${pA.name}</b> received a Bye this round, answered correctly, and kept all lives!`;
+      } else {
+        duelLogs[idA] = `Correct Answer: <b>${q.opts[q.a]}</b><br><b>${pA.name}</b> received a Bye this round and kept all lives.`;
+      }
       return;
     }
     const pB = gameState.players.find(p => p.id === idB);
@@ -3657,10 +3663,11 @@ const myId = myPeerOrLocalId();
   const me = gameState.players.find(p => p.id === myId);
   if (me && !me.isBot) {
     const mySub = gameState.roundSubmissions[myId];
-    if (mySub) {
+    const hadBye = gameState.currentPairings.some(([a, b]) => (a === myId && !b) || (b === myId && !a));
+    if (mySub && (!hadBye || mySub.choice !== -1)) {
       const gotRight = mySub.choice === q.a;
-      const wonDuel = (me.streak || 0) > 0;
-      const elimOpp = (me.bountyElims || 0) > prevMyElims;
+      const wonDuel = !hadBye && (me.streak || 0) > 0;
+      const elimOpp = !hadBye && (me.bountyElims || 0) > prevMyElims;
       recordQuestionStatsAndBounty({
         isCorrect: gotRight,
         category: q.c,
@@ -4712,14 +4719,15 @@ function handleClientReceive(data) {
 
     gameState.players = data.players;
 
-    const me = (data.players || []).find(p => p.id === myId);
+const me = (data.players || []).find(p => p.id === myId);
+    const hadBye = (gameState.currentPairings || []).some(([a, b]) => (a === myId && !b) || (b === myId && !a));
     if (me && !me.isBot && typeof me.streak === "number") {
-      if (oldMe && oldMe.lives > 0 && prevQuestion && prevAnswer !== null) {
+      if (oldMe && oldMe.lives > 0 && prevQuestion && prevAnswer !== null && (!hadBye || prevAnswer.choice !== -1)) {
         recordQuestionStatsAndBounty({
           isCorrect: prevAnswer.choice === prevQuestion.a,
           category: prevQuestion.c,
-          wonDuel: me.streak > 0,
-          eliminatedOpp: (me.bountyElims || 0) > prevElims,
+          wonDuel: !hadBye && me.streak > 0,
+          eliminatedOpp: !hadBye && (me.bountyElims || 0) > prevElims,
           isSurvival: !!gameState.survivalMode,
           streak: me.streak
         });
