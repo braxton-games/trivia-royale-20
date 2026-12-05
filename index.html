@@ -1547,6 +1547,7 @@ function getDefaultStats() {
     wins: 0,
     top3: 0,
     duelsWon: 0,
+    duelsPlayed: 0,
     eliminations: 0,
     totalCorrect: 0,
     totalAnswered: 0,
@@ -1664,10 +1665,13 @@ function loadProfile() {
       ...defStats.modeStats,
       ...((profile.stats && profile.stats.modeStats) || {})
     },
-    categories: {
+   categories: {
       ...((profile.stats && profile.stats.categories) || {})
     }
   };
+  if (typeof profile.stats.duelsPlayed !== "number") {
+    profile.stats.duelsPlayed = profile.stats.totalAnswered || 0;
+  }
 
   syncLevelUnlockedSkins();
   ensureDailyBounty();
@@ -2140,9 +2144,10 @@ function advanceDailyBounty(eventType, amount = 1, meta = {}) {
   renderDailyBounty();
 }
 
-function recordQuestionStatsAndBounty({ isCorrect, category, wonDuel, eliminatedOpp, isSurvival, streak }) {
+function recordQuestionStatsAndBounty({ isCorrect, category, wonDuel, eliminatedOpp, isSurvival, streak, isDuel = true }) {
   if (!profile.stats) profile.stats = getDefaultStats();
   profile.stats.totalAnswered += 1;
+  if (isDuel) profile.stats.duelsPlayed = (profile.stats.duelsPlayed || 0) + 1;
   if (isCorrect) profile.stats.totalCorrect += 1;
   if (wonDuel) profile.stats.duelsWon += 1;
   if (eliminatedOpp) profile.stats.eliminations += 1;
@@ -2198,9 +2203,11 @@ function renderStatsTab() {
   if (!profile.stats) profile.stats = getDefaultStats();
   const s = profile.stats;
 
-  const accuracy = s.totalAnswered > 0 ? ((s.totalCorrect / s.totalAnswered) * 100).toFixed(1) : "0.0";
+ const accuracy = s.totalAnswered > 0 ? ((s.totalCorrect / s.totalAnswered) * 100).toFixed(1) : "0.0";
   const winRate = s.gamesPlayed > 0 ? ((s.wins / s.gamesPlayed) * 100).toFixed(1) : "0.0";
-
+  const top3Rate = s.gamesPlayed > 0 ? ((s.top3 / s.gamesPlayed) * 100).toFixed(1) : "0.0";
+  const duelDenominator = Math.max(s.duelsPlayed || 0, s.duelsWon || 0);
+  const duelWinRate = duelDenominator > 0 ? ((s.duelsWon / duelDenominator) * 100).toFixed(1) : "0.0";
   // Filter categories that have 15+ questions in questions.js
   const qualCatSet = new Set(getCategoriesWithMinQuestions(15).map(c => c.category));
   const qualCountsMap = {};
@@ -2260,13 +2267,14 @@ function renderStatsTab() {
     { key: "online", label: "🌐 Online Multiplayer (2+ Humans)" }
   ];
 
-  const modeRowsHtml = modes.map(m => {
+const modeRowsHtml = modes.map(m => {
     const ms = (s.modeStats && s.modeStats[m.key]) || { played: 0, wins: 0 };
+    const modeWinRate = ms.played > 0 ? ((ms.wins / ms.played) * 100).toFixed(1) : "0.0";
     return `
       <div class="cat-stat-row">
         <span style="font-weight:700; font-size:0.9rem;">${m.label}</span>
         <span style="font-size:0.86rem; color:var(--muted); font-weight:700;">
-          <b style="color:var(--gold);">${ms.wins}</b> ${ms.wins === 1 ? "Win" : "Wins"} / ${ms.played} Played
+          <b style="color:var(--gold);">${ms.wins}</b> ${ms.wins === 1 ? "Win" : "Wins"} / ${ms.played} Played (<b style="color:var(--text);">${modeWinRate}%</b>)
         </span>
       </div>
     `;
@@ -2284,11 +2292,15 @@ function renderStatsTab() {
       </div>
       <div class="stat-kpi-card">
         <div class="stat-kpi-val" style="color:var(--accent);">🏆 ${s.top3}</div>
-        <div class="stat-kpi-label">Top 3 Finishes</div>
+        <div class="stat-kpi-label">Top 3 Finishes (${top3Rate}%)</div>
       </div>
       <div class="stat-kpi-card">
         <div class="stat-kpi-val" style="color:var(--green);">🎯 ${accuracy}%</div>
         <div class="stat-kpi-label">Accuracy (${s.totalCorrect}/${s.totalAnswered})</div>
+      </div>
+      <div class="stat-kpi-card">
+        <div class="stat-kpi-val">⚔️ ${s.duelsWon}</div>
+        <div class="stat-kpi-label">Duels Won (${duelWinRate}%)</div>
       </div>
       <div class="stat-kpi-card">
         <div class="stat-kpi-val">⚔️ ${s.duelsWon}</div>
@@ -3669,12 +3681,14 @@ const myId = myPeerOrLocalId();
       const wonDuel = !hadBye && (me.streak || 0) > 0;
       const elimOpp = !hadBye && (me.bountyElims || 0) > prevMyElims;
       recordQuestionStatsAndBounty({
+       recordQuestionStatsAndBounty({
         isCorrect: gotRight,
         category: q.c,
         wonDuel,
         eliminatedOpp: elimOpp,
         isSurvival: !!gameState.survivalMode,
-        streak: me.streak || 0
+        streak: me.streak || 0,
+        isDuel: !hadBye
       });
     }
     profile.currentStreak = me.streak || 0;
@@ -4729,7 +4743,8 @@ const me = (data.players || []).find(p => p.id === myId);
           wonDuel: !hadBye && me.streak > 0,
           eliminatedOpp: !hadBye && (me.bountyElims || 0) > prevElims,
           isSurvival: !!gameState.survivalMode,
-          streak: me.streak
+          streak: me.streak,
+          isDuel: !hadBye
         });
       }
       profile.currentStreak = me.streak;
