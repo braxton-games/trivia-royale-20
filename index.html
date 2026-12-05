@@ -1328,7 +1328,7 @@ const PASSIVE_ITEMS = [
     name: "🧛 Vampire",
     shortName: "Vampire",
     cost: 8000,
-    desc: "30% chance to recover +1 ❤️ whenever you deal the eliminating blow on an opponent."
+    desc: "35% chance to recover +1 ❤️ whenever you deal the eliminating blow on an opponent."
   },
   {
     id: "dualWielding",
@@ -3107,13 +3107,13 @@ function resolveRound() {
       reason += ` 🪙 <b>${pB.name}</b> answered correctly first (+2 🪙)!`;
     }
 
-    // Eliminating blow passives: Bounty Hunter & Vampire (30% chance to recover 1 heart)
+    // Eliminating blow passives: Bounty Hunter & Vampire (35% chance to recover 1 heart)
     if (beatOppA && prevLivesB > 0 && pB.lives === 0) {
       pA.bountyElims = (pA.bountyElims || 0) + 1;
       if (hasPassive(pA, "bountyHunter")) {
         reason += ` 🎯 <b>${pA.name}</b>'s <b>Bounty Hunter</b> triggered (+2 🪙, +2 XP)!`;
       }
-      if (hasPassive(pA, "vampire") && pA.lives < (pA.maxLives || 3) && Math.random() < 0.30) {
+      if (hasPassive(pA, "vampire") && pA.lives < (pA.maxLives || 3) && Math.random() < 0.35) {
         pA.lives += 1;
         reason += ` 🧛 <b>${pA.name}</b>'s <b>Vampire</b> drained a life (+1 ❤️ recovered)!`;
       }
@@ -3123,7 +3123,7 @@ function resolveRound() {
       if (hasPassive(pB, "bountyHunter")) {
         reason += ` 🎯 <b>${pB.name}</b>'s <b>Bounty Hunter</b> triggered (+2 🪙, +2 XP)!`;
       }
-      if (hasPassive(pB, "vampire") && pB.lives < (pB.maxLives || 3) && Math.random() < 0.30) {
+      if (hasPassive(pB, "vampire") && pB.lives < (pB.maxLives || 3) && Math.random() < 0.35) {
         pB.lives += 1;
         reason += ` 🧛 <b>${pB.name}</b>'s <b>Vampire</b> drained a life (+1 ❤️ recovered)!`;
       }
