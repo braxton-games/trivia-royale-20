@@ -3085,6 +3085,13 @@ const QUESTIONS = [
   {"c": "Extinct Animals", "q": "Which striped Australian marsupial carnivore, commonly called the Tasmanian tiger, went extinct in the 20th century?", "opts": ["Quoll", "Numbat", "Thylacine", "Bilby"], "a": 2},
   {"c": "Extinct Animals", "q": "On which Indian Ocean island was the flightless Dodo native before being driven to extinction in the late 1600s?", "opts": ["Madagascar", "Sri Lanka", "Galápagos", "Mauritius"], "a": 3},
   {"c": "Extinct Animals", "q": "Which extinct Ice Age deer species possessed the largest antlers of any known cervid, spanning up to 12 feet from tip to tip?", "opts": ["Irish elk", "Sivatherium", "Indricotherium", "Aurochs"], "a": 0},
-    {"c": "Extinct Animals", "q": "Which extinct archaic human species, named after a valley in Germany, lived across Eurasia until disappearing around 40,000 years ago?", "opts": ["Neanderthal", "Homo habilis", "Australopithecus", "Paranthropus"], "a": 0}
-  
+    {"c": "Extinct Animals", "q": "Which extinct archaic human species, named after a valley in Germany, lived across Eurasia until disappearing around 40,000 years ago?", "opts": ["Neanderthal", "Homo habilis", "Australopithecus", "Paranthropus"], "a": 0},
+    {"c": "Quick Math", "q": "What is 7 × 6?", "opts": ["36", "42", "48", "49"], "a": 1},
+  {"c": "Quick Math", "q": "What is 25 × 7?", "opts": ["150", "165", "175", "200"], "a": 2},
+  {"c": "Quick Math", "q": "What is 72 ÷ 8?", "opts": ["7", "8", "9", "12"], "a": 2},
+    {"c": "Common Sense", "q": "In the Monty Hall problem, you pick one of three doors and the host reveals a goat behind another. What gives you the best odds of winning?", "opts": ["Switch to the other closed door", "Stick with your original door", "Either choice—both are 50/50 odds", "Pick the door the host just opened"], "a": 0},
+    {"c": "Common Sense", "q": "What should you NEVER pour onto a grease fire on a stove?", "opts": ["Water", "Baking soda", "Salt", "A metal pot lid"], "a": 0},
+  {"c": "Common Sense", "q": "Which two common household cleaning products create toxic chloramine gas when mixed together?", "opts": ["Vinegar and baking soda", "Dish soap and warm water", "Bleach and ammonia", "Hydrogen peroxide and water"], "a": 2},
+  {"c": "Common Sense", "q": "Which material should never be put inside a standard microwave?", "opts": ["Glass", "Ceramic", "Aluminum foil", "Wax paper"], "a": 2},
+    {"c": "Common Sense", "q": "Which of the following does NOT belong with the others?", "opts": ["Triangle", "Circle", "Square", "Sphere"], "a": 3}
 ];
