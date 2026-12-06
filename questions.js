@@ -3028,6 +3028,13 @@ const QUESTIONS = [
   {"c": "NFL", "q": "Which team upset the undefeated New England Patriots in Super Bowl XLII?", "opts": ["Philadelphia Eagles", "Baltimore Ravens", "New York Giants", "Indianapolis Colts"], "a": 2},
   {"c": "NFL", "q": "Bill Belichick has won more championships than any coach or player in NFL history. How many total Super Bowl rings has Bill Belichick won across his NFL coaching career?", "opts": ["6", "7", "8", "9"], "a": 2},
   {"c": "Christopher Nolan Movies", "q": "Which actor stars in the lead role of Odysseus in Christopher Nolan's 2026 epic film The Odyssey?", "opts": ["Cillian Murphy", "Matt Damon", "Robert Pattinson", "Tom Holland"], "a": 1},
-  {"c": "Christopher Nolan Movies", "q": "Which ancient Greek poet wrote the epic poem adapted in Christopher Nolan's 2026 film The Odyssey?", "opts": ["Virgil", "Homer", "Sophocles", "Herodotus"], "a": 1}
+  {"c": "Christopher Nolan Movies", "q": "Which ancient Greek poet wrote the epic poem adapted in Christopher Nolan's 2026 film The Odyssey?", "opts": ["Virgil", "Homer", "Sophocles", "Herodotus"], "a": 1},
+    {"c": "Chess", "q": "Which IBM chess-playing computer famously defeated World Champion Garry Kasparov in a 1997 match?", "opts": ["AlphaZero", "Deep Blue", "Stockfish", "Watson"], "a": 1},
+  {"c": "Chess", "q": "Which American chess grandmaster swept Soviet opponents in the 1971 Candidates matches and defeated Boris Spassky in 1972 to end 24 years of Soviet dominance?", "opts": ["Paul Morphy", "Bobby Fischer", "Samuel Reshevsky", "Hikaru Nakamura"], "a": 1},
+  {"c": "Chess", "q": "How many times must the exact same board position occur for a player to claim a draw by repetition?", "opts": ["2 times", "3 times", "4 times", "5 times"], "a": 1},
+  {"c": "Chess", "q": "When setting up a standard chessboard, which color square must be in each player's bottom-right corner?", "opts": ["Dark square", "Light square", "Either color", "Alternates each game"], "a": 1},
+  {"c": "Chess", "q": "Which chess piece remains on the same color squares for the entire game?", "opts": ["Rook", "Knight", "Bishop", "Queen"], "a": 2},
+  {"c": "Chess", "q": "Under the _____-move rule, a player can claim a draw if how many consecutive moves occur without a pawn move or a capture?", "opts": ["25 moves", "40 moves", "50 moves", "75 moves"], "a": 2},
+  {"c": "Chess", "q": "What is the name of the fastest possible checkmate in chess, which can occur in just two moves?", "opts": ["Scholar's Mate", "Fool's Mate", "Smothered Mate", "Back-Rank Mate"], "a": 1}
   
 ];
