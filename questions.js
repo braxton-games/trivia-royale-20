@@ -3093,5 +3093,11 @@ const QUESTIONS = [
     {"c": "Common Sense", "q": "What should you NEVER pour onto a grease fire on a stove?", "opts": ["Water", "Baking soda", "Salt", "A metal pot lid"], "a": 0},
   {"c": "Common Sense", "q": "Which two common household cleaning products create toxic chloramine gas when mixed together?", "opts": ["Vinegar and baking soda", "Dish soap and warm water", "Bleach and ammonia", "Hydrogen peroxide and water"], "a": 2},
   {"c": "Common Sense", "q": "Which material should never be put inside a standard microwave?", "opts": ["Glass", "Ceramic", "Aluminum foil", "Wax paper"], "a": 2},
-    {"c": "Common Sense", "q": "Which of the following does NOT belong with the others?", "opts": ["Triangle", "Circle", "Square", "Sphere"], "a": 3}
+    {"c": "Common Sense", "q": "Which of the following does NOT belong with the others?", "opts": ["Triangle", "Circle", "Square", "Sphere"], "a": 3},
+    {"c": "Quick Puzzles", "q": "What number comes next in the sequence: 2, 6, 12, 20, 30, ?", "opts": ["36", "40", "42", "44"], "a": 2},
+  {"c": "Quick Puzzles", "q": "If all Bloops are Razzies and all Razzies are Lazzies, are all Bloops definitely Lazzies?", "opts": ["Yes", "No", "Only some", "Cannot be determined"], "a": 0},
+  {"c": "Quick Puzzles", "q": "If 5 machines take 5 minutes to make 5 widgets, how many minutes does it take 100 machines to make 100 widgets?", "opts": ["5", "20", "50", "100"], "a": 0},
+  {"c": "Quick Puzzles", "q": "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?", "opts": ["$0.10", "$0.05", "$0.01", "$0.15"], "a": 1},
+  {"c": "Quick Puzzles", "q": "You are facing North. You turn 90 degrees right, then 180 degrees left, then 90 degrees right. Which direction are you facing now?", "opts": ["North", "South", "East", "West"], "a": 0},
+  {"c": "Quick Puzzles", "q": "Which number does NOT belong in this group: 2, 3, 5, 7, 9, 11?", "opts": ["3", "7", "9", "11"], "a": 2}""
 ];
