@@ -2322,9 +2322,10 @@ const modeRowsHtml = modes.map(m => {
   const humanTotal = humanRec.wins + humanRec.losses;
   const humanPct = humanTotal > 0 ? ((humanRec.wins / humanTotal) * 100).toFixed(1) : "0.0";
 
+  const fallbackDiffs = ["Very Very Easy", "Very Easy", "Easy", "Medium", "Hard", "Very Hard"];
   const botDiffNames = (typeof DIFFICULTIES !== "undefined" && Array.isArray(DIFFICULTIES))
-    ? DIFFICULTIES.map(d => (typeof d === "string" ? d : d.name))
-    : ["Very Very Easy", "Very Easy", "Easy", "Medium", "Hard", "Very Hard"];
+    ? DIFFICULTIES.map((d, i) => (typeof d === "string" ? d : (d.label || d.name || d.difficulty || fallbackDiffs[i] || "Bot")))
+    : fallbackDiffs;
 
   const botRowsHtml = botDiffNames.map(diffName => {
     const rec = (oppStats.bots && oppStats.bots[diffName]) || { wins: 0, losses: 0 };
