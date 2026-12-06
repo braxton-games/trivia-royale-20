@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Trivia Royale 20 — Battle Royale Trivia</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+  if (typeof Peer === "undefined") {
+    document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');
+  }
+</script>
 <script src="questions.js?v=3"></script>
 <style>
   :root {
@@ -3994,10 +3999,12 @@ function concludeMatch() {
   const me = gameState.players.find(p => p.id === myId);
   const alive = gameState.players.filter(p => p.lives > 0);
 
- const totalPlayers = gameState.players.length || 20;
+const totalPlayers = gameState.players.length || 20;
   let placement = gameState.myPlacement;
-  if (!placement) {
-    placement = (me && me.lives > 0) ? 1 : (alive.length + 1);
+  if (me && me.lives > 0) {
+    placement = 1;
+  } else if (!placement) {
+    placement = alive.length + 1;
   }
   placement = Math.max(1, Math.min(totalPlayers, placement));
 
@@ -4215,9 +4222,20 @@ let publicLobbyInterval = null;
 let quickMatchSearching = false;
 let probePeer = null;
 
+const PEER_CONFIG = {
+  config: {
+    iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" },
+      { urls: "stun:stun2.l.google.com:19302" },
+      { urls: "stun:global.stun.twilio.com:3478" }
+    ]
+  }
+};
+
 function myPeerOrLocalId() {
   if (gameState.mode === "online_host" || gameState.mode === "online_client") {
-    return peer ? peer.id : "human_me";
+    return gameState.myOnlineId || (peer && peer.id) || "human_me";
   }
   return "human_me";
 }
@@ -4252,15 +4270,18 @@ function cancelQuickMatchSearch() {
 
 function startQuickMatch() {
   if (typeof Peer === "undefined") {
-    showToast("PeerJS library failed to load. Check internet connection.");
+    showToast("Multiplayer script blocked or offline. Disable ad blockers or refresh.");
     return;
   }
   cancelQuickMatchSearch();
+  gameState.myPlacement = null;
+  gameState.rewardsAwarded = false;
   setQuickMatchSearchingUI(true, "Connecting to matchmaking network...");
 
-  probePeer = new Peer();
+  probePeer = new Peer(PEER_CONFIG);
   probePeer.on("open", () => {
     if (!quickMatchSearching) return;
+    gameState.myOnlineId = probePeer.id;
     probePublicSlot(1);
   });
   probePeer.on("error", err => {
@@ -4358,12 +4379,12 @@ function probePublicSlot(slotNum) {
       renderLobbyHumans(data.humans);
 
       conn.on("data", msg => handleClientReceive(msg));
-      conn.on("close", () => {
+     conn.on("close", () => {
         clearInterval(publicLobbyInterval);
         if (!gameState.rewardsAwarded && gameState.mode === "online_client") {
           showToast("Host disconnected. Awarding current standing...");
           concludeMatch();
-        } else {
+        } else if (!document.getElementById("gameOverScreen").classList.contains("active")) {
           leaveOnlineRoom();
         }
       });
@@ -4383,7 +4404,7 @@ function claimPublicHostSlot(slotNum) {
   onlineRoomCode = "PUBLIC #" + slotNum;
   clientConns = [];
 
-  const candidatePeer = new Peer("TR20_PUB_" + slotNum);
+const candidatePeer = new Peer("TR20_PUB_" + slotNum, PEER_CONFIG);
 
   candidatePeer.on("open", () => {
     if (!quickMatchSearching) {
@@ -4391,6 +4412,7 @@ function claimPublicHostSlot(slotNum) {
       return;
     }
     peer = candidatePeer;
+    gameState.myOnlineId = peer.id;
     setQuickMatchSearchingUI(false);
     enterPublicWaitingRoom(true, slotNum, PUBLIC_LOBBY_SECONDS);
     updateOnlineWaitingList();
@@ -4510,10 +4532,14 @@ function updateClientPrivateModeBanner(isSurvival) {
 
 function createOnlineRoom() {
   if (typeof Peer === "undefined") {
-    showToast("PeerJS library failed to load. Check internet connection.");
+    showToast("Multiplayer script blocked or offline. Disable ad blockers or refresh.");
     return;
   }
   cancelQuickMatchSearch();
+  if (peer) {
+    try { peer.destroy(); } catch (e) {}
+    peer = null;
+  }
   const code = generateRoomCode();
   onlineRoomCode = code;
   isRoomHost = true;
@@ -4522,9 +4548,13 @@ function createOnlineRoom() {
   publicSlotNum = null;
   publicRoomLocked = false;
   clientConns = [];
+  gameState.myPlacement = null;
+  gameState.rewardsAwarded = false;
+  showToast("Creating room...");
 
-  peer = new Peer("TR20_PRIV_" + code);
+  peer = new Peer("TR20_PRIV_" + code, PEER_CONFIG);
   peer.on("open", () => {
+    gameState.myOnlineId = peer.id;
     document.getElementById("onlineSetupView").style.display = "none";
     document.getElementById("onlineWaitingView").style.display = "block";
     document.getElementById("publicLobbyCountdownBox").style.display = "none";
@@ -4550,12 +4580,19 @@ function createOnlineRoom() {
   });
 
   peer.on("error", err => {
-    showToast("Online error: " + err.type);
+    const msg = (err.type === "network" || err.type === "server-error")
+      ? "Cannot reach multiplayer server (check Wi-Fi/school firewall/VPN)."
+      : "Online error: " + err.type;
+    showToast(msg);
   });
 }
 
 function joinOnlineRoom() {
-  const code = document.getElementById("joinCodeInput").value.trim().toUpperCase();
+  if (typeof Peer === "undefined") {
+    showToast("Multiplayer script blocked or offline. Disable ad blockers or refresh.");
+    return;
+  }
+  const code = document.getElementById("joinCodeInput").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (!code) { showToast("Enter a valid Room Code."); return; }
   cancelQuickMatchSearch();
   if (peer) {
@@ -4567,11 +4604,24 @@ function joinOnlineRoom() {
   isPublicLobby = false;
   privateRoomSurvivalMode = false;
   publicSlotNum = null;
+  gameState.myPlacement = null;
+  gameState.rewardsAwarded = false;
+  showToast("Connecting to room " + code + "...");
 
-  peer = new Peer();
+  let connected = false;
+  const connectTimer = setTimeout(() => {
+    if (!connected) {
+      showToast("Connection timed out. Check the room code or try off restricted Wi-Fi.");
+    }
+  }, 8000);
+
+  peer = new Peer(PEER_CONFIG);
   peer.on("open", () => {
-    hostConn = peer.connect("TR20_PRIV_" + code);
+    gameState.myOnlineId = peer.id;
+    hostConn = peer.connect("TR20_PRIV_" + code, { reliable: true });
     hostConn.on("open", () => {
+      connected = true;
+      clearTimeout(connectTimer);
       document.getElementById("onlineSetupView").style.display = "none";
       document.getElementById("onlineWaitingView").style.display = "block";
       document.getElementById("publicLobbyCountdownBox").style.display = "none";
@@ -4592,17 +4642,24 @@ function joinOnlineRoom() {
     });
     hostConn.on("data", data => handleClientReceive(data));
     hostConn.on("close", () => {
+      clearTimeout(connectTimer);
       if (!gameState.rewardsAwarded && (gameState.mode === "online_client")) {
         showToast("Host disconnected. Awarding current standing...");
         concludeMatch();
-      } else {
+      } else if (!document.getElementById("gameOverScreen").classList.contains("active")) {
         leaveOnlineRoom();
       }
     });
   });
 
   peer.on("error", err => {
-    showToast("Could not connect: " + err.type);
+    clearTimeout(connectTimer);
+    const msg = err.type === "peer-unavailable"
+      ? "Room " + code + " not found."
+      : (err.type === "network" || err.type === "server-error")
+      ? "Network/firewall blocked multiplayer connection."
+      : "Could not connect: " + err.type;
+    showToast(msg);
   });
 }
 
@@ -4747,8 +4804,13 @@ function handleClientReceive(data) {
       privateRoomSurvivalMode = data.survivalMode;
       updateClientPrivateModeBanner(data.survivalMode);
     }
-  } else if (data.type === "PRE_ROUND_VS") {
+ } else if (data.type === "PRE_ROUND_VS") {
     clearInterval(publicLobbyInterval);
+    if (data.round === 1) {
+      gameState.myPlacement = null;
+      gameState.rewardsAwarded = false;
+      gameState.bountyCompletedThisMatch = false;
+    }
     gameState.mode = "online_client";
     gameState.superHard = false;
     gameState.survivalMode = !!data.survivalMode;
@@ -5003,8 +5065,11 @@ function leaveOnlineRoom() {
   privateRoomSurvivalMode = false;
   publicSlotNum = null;
   publicRoomLocked = false;
-  gameState.mode = "single";
+gameState.mode = "single";
   gameState.survivalMode = false;
+  gameState.myOnlineId = null;
+  gameState.myPlacement = null;
+  gameState.rewardsAwarded = false;
   document.getElementById("onlineSetupView").style.display = "block";
   document.getElementById("onlineWaitingView").style.display = "none";
   document.getElementById("publicLobbyCountdownBox").style.display = "none";
