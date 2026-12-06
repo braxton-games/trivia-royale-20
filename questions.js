@@ -3059,6 +3059,10 @@ const QUESTIONS = [
   {"c": "Video Games", "q": "Which time-traveling orange bounty hunter was introduced as a playable Plant class in 'Plants vs. Zombies: Garden Warfare 2'?", "opts": ["Citron", "Kernel Corn", "Rose", "Torchwood"], "a": 0},
   {"c": "Video Games", "q": "How many guesses do players get to solve the daily five-letter word in 'Wordle'?", "opts": ["4", "5", "6", "8"], "a": 2},
   {"c": "Video Games", "q": "In which country did software engineer Alexey Pajitnov create 'Tetris' in 1985?", "opts": ["Japan", "Soviet Union", "United States", "Poland"], "a": 1},
-  {"c": "Video Games", "q": "Which company released the classic arcade table-tennis game 'Pong' in 1972?", "opts": ["Nintendo", "Atari", "Sega", "Namco"], "a": 1}
+  {"c": "Video Games", "q": "Which company released the classic arcade table-tennis game 'Pong' in 1972?", "opts": ["Nintendo", "Atari", "Sega", "Namco"], "a": 1},
+    {"c": "Pokémon", "q": "In 'Super Smash Bros.', which three Pokémon can the Pokémon Trainer command in battle?", "opts": ["Bulbasaur, Charmander, and Squirtle", "Squirtle, Ivysaur, and Charizard", "Pikachu, Jigglypuff, and Lucario", "Charmander, Wartortle, and Venusaur"], "a": 1},
+  {"c": "Pokémon", "q": "What does Pikachu evolve into?", "opts": ["Pichu", "Raichu", "Jolteon", "Plusle"], "a": 1},
+  {"c": "Pokémon", "q": "What does Jigglypuff evolve into?", "opts": ["Igglybuff", "Clefable", "Wigglytuff", "Audino"], "a": 2},
+  {"c": "Pokémon", "q": "Due to its massive CP, how was Slaking nerfed in 'Pokémon GO'?", "opts": ["It can only attack once every two turns", "Its only Fast Attack is Yawn, which deals 0 base damage", "It is banned from defending Gyms", "Its Charged Attacks require double the normal energy"], "a": 1}
   
 ];
