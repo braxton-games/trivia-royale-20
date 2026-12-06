@@ -3035,6 +3035,11 @@ const QUESTIONS = [
   {"c": "Chess", "q": "When setting up a standard chessboard, which color square must be in each player's bottom-right corner?", "opts": ["Dark square", "Light square", "Either color", "Alternates each game"], "a": 1},
   {"c": "Chess", "q": "Which chess piece remains on the same color squares for the entire game?", "opts": ["Rook", "Knight", "Bishop", "Queen"], "a": 2},
   {"c": "Chess", "q": "Under the _____-move rule, a player can claim a draw if how many consecutive moves occur without a pawn move or a capture?", "opts": ["25 moves", "40 moves", "50 moves", "75 moves"], "a": 2},
-  {"c": "Chess", "q": "What is the name of the fastest possible checkmate in chess, which can occur in just two moves?", "opts": ["Scholar's Mate", "Fool's Mate", "Smothered Mate", "Back-Rank Mate"], "a": 1}
+  {"c": "Chess", "q": "What is the name of the fastest possible checkmate in chess, which can occur in just two moves?", "opts": ["Scholar's Mate", "Fool's Mate", "Smothered Mate", "Back-Rank Mate"], "a": 1},
+    {"c": "Breaking Bad / BCS", "q": "Where does the charred pink teddy bear land after the Wayfarer 515 mid-air plane collision?", "opts": ["Walter White's swimming pool", "Jesse Pinkman's front yard", "The Los Pollos Hermanos parking lot", "Saul Goodman's office roof"], "a": 0},
+  {"c": "Breaking Bad / BCS", "q": "Why does Skyler White secretly give over $600,000 of Walter's money to her former boss, Ted Beneke?", "opts": ["To buy a share of his company", "To pay off his IRS tax debt", "To fund his legal defense against the DEA", "To help him flee the country"], "a": 1},
+  {"c": "Breaking Bad / BCS", "q": "How does Jesse Pinkman's girlfriend Jane Margolis die in Season 2?", "opts": ["A fatal car crash while fleeing town", "Poisoned by ricin in her tea", "Choking on her own vomit during a heroin overdose", "Shot by a rival cartel hitman"], "a": 2},
+  {"c": "Breaking Bad / BCS", "q": "What item did Jesse Pinkman proudly craft in high school woodworking class before trading it for an ounce of weed?", "opts": ["A wooden box", "A ceramic bong", "A cedar birdhouse", "An oak coffee table"], "a": 0},
+  {"c": "Breaking Bad / BCS", "q": "What decision from his past does Walter White repeatedly cite as one of his biggest regrets?", "opts": ["Turning down a chemistry professorship at Caltech", "Selling his share of Gray Matter Technologies", "Leaving his research job at Sandia Laboratories", "Refusing Gus Fring's initial distribution offer"], "a": 1}
   
 ];
