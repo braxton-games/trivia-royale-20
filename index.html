@@ -4122,7 +4122,7 @@ levelsGained = (profile.level || 0) - startLevel;
   }
 
   showScreen("gameOverScreen");
-  document.getElementById("endTrophy").textContent = placement === 1 ? "👑" : (placement <= 3 ? "🥈" : (placement <= 10 ? "🎖️" : "💀"));
+document.getElementById("endTrophy").textContent = placement === 1 ? "👑" : (placement === 2 ? "🥈" : (placement === 3 ? "🥉" : (placement <= 10 ? "🎖️" : "💀")));
   document.getElementById("endHeadline").textContent = placement === 1 ? "VICTORY ROYALE!" : `Finished #${placement}`;
   const modeSuffix = gameState.superHard
     ? " (Super Hard 2x Mode)"
