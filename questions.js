@@ -3101,5 +3101,15 @@ const QUESTIONS = [
   {"c": "Quick Puzzles", "q": "You are facing North. You turn 90 degrees right, then 180 degrees left, then 90 degrees right. Which direction are you facing now?", "opts": ["North", "South", "East", "West"], "a": 0},
   {"c": "Quick Puzzles", "q": "Which number does NOT belong in this group: 2, 3, 5, 7, 9, 11?", "opts": ["3", "7", "9", "11"], "a": 2},
     {"c": "Harry Potter", "q": "Who was known as the greatest dark wizard of all time before Voldemort?", "opts": ["Salazar Slytherin", "Gellert Grindelwald", "Bellatrix Lestrange", "Barty Crouch Jr."], "a": 1},
-    {"c": "Food & Drink", "q": "In which U.S. state did the hearty stew gumbo originate?", "opts": ["Mississippi", "Louisiana", "Texas", "Alabama"], "a": 1}
+    {"c": "Food & Drink", "q": "In which U.S. state did the hearty stew gumbo originate?", "opts": ["Mississippi", "Louisiana", "Texas", "Alabama"], "a": 1},
+    {"c": "Earth & Weather", "q": "Approximately how many times more energy does an earthquake release for each whole-number increase in magnitude?", "opts": ["6.8 times", "10 times", "31.6 times", "100 times"], "a": 2},
+  {"c": "Earth & Weather", "q": "What is the point on Earth's surface directly above where an earthquake originates underground called?", "opts": ["Hypocenter", "Epicenter", "Fault scarp", "Seismic zone"], "a": 1},
+  {"c": "Earth & Weather", "q": "Which type of rotating thunderstorm produces the vast majority of strong and violent tornadoes?", "opts": ["Supercell", "Squall line", "Derecho", "Mesoscale convective complex"], "a": 0},
+  {"c": "Earth & Weather", "q": "What drives the formation of a fire tornado (or fire whirl) during an intense wildfire?", "opts": ["Intense rising heat combined with turbulent wind shear", "Lightning striking dry treetops", "Cold ocean breezes colliding with smoke", "Underground gas pockets igniting"], "a": 0},
+  {"c": "Earth & Weather", "q": "What minimum sustained wind speed must a tropical cyclone reach to be classified as a hurricane?", "opts": ["58 mph", "74 mph", "96 mph", "111 mph"], "a": 1},
+  {"c": "Earth & Weather", "q": "In which direction do hurricanes rotate in the Northern Hemisphere due to the Coriolis effect?", "opts": ["Clockwise", "Counterclockwise", "Strictly east to west", "It alternates by season"], "a": 1},
+  {"c": "Earth & Weather", "q": "Which puffy, white, flat-bottomed cloud type resembles cotton balls and usually signals fair weather?", "opts": ["Cirrus", "Stratus", "Cumulus", "Nimbostratus"], "a": 2},
+  {"c": "Earth & Weather", "q": "Which towering, anvil-shaped cloud type is capable of producing thunderstorms, heavy rain, hail, and tornadoes?", "opts": ["Cirrostratus", "Altocumulus", "Stratocumulus", "Cumulonimbus"], "a": 3},
+  {"c": "Earth & Weather", "q": "What is the most common cause of a tsunami?", "opts": ["Extreme hurricane winds", "Undersea earthquakes", "Gravitational pull of a full moon", "Underwater volcanic vents"], "a": 1},
+  {"c": "Earth & Weather", "q": "Roughly how many times hotter is a bolt of lightning than the surface of the Sun?", "opts": ["2 times hotter", "5 times hotter", "20 times hotter", "100 times hotter"], "a": 1}
 ];
