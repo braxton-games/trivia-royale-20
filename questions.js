@@ -3099,5 +3099,5 @@ const QUESTIONS = [
   {"c": "Quick Puzzles", "q": "If 5 machines take 5 minutes to make 5 widgets, how many minutes does it take 100 machines to make 100 widgets?", "opts": ["5", "20", "50", "100"], "a": 0},
   {"c": "Quick Puzzles", "q": "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?", "opts": ["$0.10", "$0.05", "$0.01", "$0.15"], "a": 1},
   {"c": "Quick Puzzles", "q": "You are facing North. You turn 90 degrees right, then 180 degrees left, then 90 degrees right. Which direction are you facing now?", "opts": ["North", "South", "East", "West"], "a": 0},
-  {"c": "Quick Puzzles", "q": "Which number does NOT belong in this group: 2, 3, 5, 7, 9, 11?", "opts": ["3", "7", "9", "11"], "a": 2}""
+  {"c": "Quick Puzzles", "q": "Which number does NOT belong in this group: 2, 3, 5, 7, 9, 11?", "opts": ["3", "7", "9", "11"], "a": 2}
 ];
