@@ -2021,7 +2021,7 @@ function getCategoriesWithMinQuestions(minCount = 15) {
 }
 
 function generateNewDailyBounty(excludeTaskId) {
-  const qualCats = getCategoriesWithMinQuestions(15);
+  const qualCats = getCategoriesWithMinQuestions(50);
   const randCatObj = qualCats.length > 0 ? qualCats[Math.floor(Math.random() * qualCats.length)] : null;
 
   const taskPool = [
