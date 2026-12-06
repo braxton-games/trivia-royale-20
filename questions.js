@@ -3153,6 +3153,19 @@ const QUESTIONS = [
   {"c": "Artificial Intelligence", "q": "What are the basic chunks of text, such as words or word fragments, that language models process called?", "opts": ["Vectors", "Tokens", "Nodes", "Weights"], "a": 1},
   {"c": "Artificial Intelligence", "q": "Which sci-fi author formulated the 'Three Laws of Robotics' in his 1942 short story 'Runaround'?", "opts": ["Isaac Asimov", "Arthur C. Clarke", "Philip K. Dick", "Ray Bradbury"], "a": 0},
     {"c": "Artificial Intelligence", "q": "Which theory claims that the internet is now mostly populated by bots and AI-generated content rather than real people?", "opts": ["Dead Internet Theory", "Simulation Theory", "Dark Forest Theory", "Uncanny Valley Theory"], "a": 0},
-  {"c": "Artificial Intelligence", "q": "Around which year does the 'Dead Internet Theory' claim the human-driven internet 'died' and became mostly bot-generated?", "opts": ["2009", "2014", "2016", "2023"], "a": 2}
+  {"c": "Artificial Intelligence", "q": "Around which year does the 'Dead Internet Theory' claim the human-driven internet 'died' and became mostly bot-generated?", "opts": ["2009", "2014", "2016", "2023"], "a": 2},
+    {"c": "Television", "q": "In 'Invincible', who shockingly kills the Guardians of the Globe at the end of the first episode?", "opts": ["Invincible", "Omni-Man", "Allen the Alien", "Cecil Stedman"], "a": 1},
+    {"c": "Broadway Musicals", "q": "Who shoots and fatally wounds Alexander Hamilton in a duel during Act II of 'Hamilton'?", "opts": ["Aaron Burr", "King George III", "Thomas Jefferson", "George Washington"], "a": 0},
+  {"c": "Broadway Musicals", "q": "In 'Hamilton', which of the Schuyler sisters does Alexander Hamilton marry?", "opts": ["Angelica Schuyler", "Peggy Schuyler", "Eliza Schuyler", "Maria Reynolds"], "a": 2},
+  {"c": "Broadway Musicals", "q": "In 'Hamilton', which British monarch repeatedly interrupts the story to sing darkly comedic breakup songs to the American colonies?", "opts": ["King Henry VIII", "King George III", "King Edward VII", "King Charles II"], "a": 1},
+  {"c": "Broadway Musicals", "q": "Which Broadway musical tells the untold backstory of Elphaba, the Wicked Witch of the West, and Glinda the Good?", "opts": ["Into the Woods", "Hadestown", "Matilda", "Wicked"], "a": 3},
+  {"c": "Broadway Musicals", "q": "Which long-running Andrew Lloyd Webber musical features a masked genius lurking beneath the Paris Opera House?", "opts": ["Cats", "Evita", "The Phantom of the Opera", "Sunset Boulevard"], "a": 2},
+  {"c": "Broadway Musicals", "q": "In 'Les Misérables', what is the prisoner number of protagonist Jean Valjean?", "opts": ["24601", "1776", "40404", "86753"], "a": 0},
+  {"c": "Broadway Musicals", "q": "Which Disney Broadway musical opens with the iconic song 'Circle of Life' and uses intricate animal puppets?", "opts": ["Aladdin", "The Lion King", "Beauty and the Beast", "Tarzan"], "a": 1},
+  {"c": "Broadway Musicals", "q": "Which rock musical follows a group of struggling young artists living in New York's East Village during the HIV/AIDS crisis?", "opts": ["Spring Awakening", "Tick, Tick... Boom!", "Hair", "Rent"], "a": 3},
+  {"c": "Broadway Musicals", "q": "Which jazz-era musical features murderous vaudeville performers Roxie Hart and Velma Kelly?", "opts": ["Chicago", "Cabaret", "Guys and Dolls", "A Chorus Line"], "a": 0},
+  {"c": "Broadway Musicals", "q": "Which satirical Broadway musical follows two young missionaries sent to a remote village in Uganda?", "opts": ["Avenue Q", "The Book of Mormon", "Spamalot", "Something Rotten!"], "a": 1},
+  {"c": "Broadway Musicals", "q": "Which classic Broadway musical reimagines 'Romeo and Juliet' as a rivalry between two 1950s New York street gangs, the Jets and the Sharks?", "opts": ["Grease", "Jersey Boys", "West Side Story", "In the Heights"], "a": 2},
+  {"c": "Broadway Musicals", "q": "In which Broadway musical does a socially anxious high school senior fabricate a friendship with a deceased classmate after a letter is misunderstood?", "opts": ["Be More Chill", "Next to Normal", "Mean Girls", "Dear Evan Hansen"], "a": 3}
   
 ];
