@@ -1552,13 +1552,17 @@ function getDefaultStats() {
     totalCorrect: 0,
     totalAnswered: 0,
     modeStats: {
-      single: { played: 0, wins: 0 },
+     single: { played: 0, wins: 0 },
       survival: { played: 0, wins: 0 },
       superhard: { played: 0, wins: 0 },
       mega: { played: 0, wins: 0 },
       online: { played: 0, wins: 0 }
     },
-    categories: {}
+    categories: {},
+    opponentStats: {
+      human: { wins: 0, losses: 0 },
+      bots: {}
+    }
   };
 }
 
@@ -1667,6 +1671,15 @@ function loadProfile() {
     },
    categories: {
       ...((profile.stats && profile.stats.categories) || {})
+    },
+    opponentStats: {
+      human: {
+        wins: (profile.stats && profile.stats.opponentStats && profile.stats.opponentStats.human && profile.stats.opponentStats.human.wins) || 0,
+        losses: (profile.stats && profile.stats.opponentStats && profile.stats.opponentStats.human && profile.stats.opponentStats.human.losses) || 0
+      },
+      bots: {
+        ...((profile.stats && profile.stats.opponentStats && profile.stats.opponentStats.bots) || {})
+      }
     }
   };
   if (typeof profile.stats.duelsPlayed !== "number") {
@@ -2144,8 +2157,32 @@ function advanceDailyBounty(eventType, amount = 1, meta = {}) {
   renderDailyBounty();
 }
 
-function recordQuestionStatsAndBounty({ isCorrect, category, wonDuel, eliminatedOpp, isSurvival, streak, isDuel = true }) {
+function recordDuelMatchupResult(me, opp) {
+  if (!me || !opp || me.isBot) return;
   if (!profile.stats) profile.stats = getDefaultStats();
+  if (!profile.stats.opponentStats) {
+    profile.stats.opponentStats = { human: { wins: 0, losses: 0 }, bots: {} };
+  }
+
+  const iWon = (me.streak || 0) > 0;
+  const oppWon = (opp.streak || 0) > 0;
+  if (!iWon && !oppWon) return; // Neither won (both wrong or tie) -> do not count
+
+  if (!opp.isBot) {
+    profile.stats.opponentStats.human = profile.stats.opponentStats.human || { wins: 0, losses: 0 };
+    if (iWon) profile.stats.opponentStats.human.wins += 1;
+    else profile.stats.opponentStats.human.losses += 1;
+  } else {
+    const diffKey = opp.difficulty || "Unknown";
+    if (!profile.stats.opponentStats.bots[diffKey]) {
+      profile.stats.opponentStats.bots[diffKey] = { wins: 0, losses: 0 };
+    }
+    if (iWon) profile.stats.opponentStats.bots[diffKey].wins += 1;
+    else profile.stats.opponentStats.bots[diffKey].losses += 1;
+  }
+}
+
+function recordQuestionStatsAndBounty({ isCorrect, category, wonDuel, eliminatedOpp, isSurvival, streak, isDuel = true }) {  if (!profile.stats) profile.stats = getDefaultStats();
   profile.stats.totalAnswered += 1;
   if (isDuel) profile.stats.duelsPlayed = (profile.stats.duelsPlayed || 0) + 1;
   if (isCorrect) profile.stats.totalCorrect += 1;
@@ -2280,6 +2317,39 @@ const modeRowsHtml = modes.map(m => {
     `;
   }).join("");
 
+  const oppStats = s.opponentStats || { human: { wins: 0, losses: 0 }, bots: {} };
+  const humanRec = oppStats.human || { wins: 0, losses: 0 };
+  const humanTotal = humanRec.wins + humanRec.losses;
+  const humanPct = humanTotal > 0 ? ((humanRec.wins / humanTotal) * 100).toFixed(1) : "0.0";
+
+  const botDiffNames = (typeof DIFFICULTIES !== "undefined" && Array.isArray(DIFFICULTIES))
+    ? DIFFICULTIES.map(d => (typeof d === "string" ? d : d.name))
+    : ["Very Very Easy", "Very Easy", "Easy", "Medium", "Hard", "Very Hard"];
+
+  const botRowsHtml = botDiffNames.map(diffName => {
+    const rec = (oppStats.bots && oppStats.bots[diffName]) || { wins: 0, losses: 0 };
+    const total = rec.wins + rec.losses;
+    const pct = total > 0 ? ((rec.wins / total) * 100).toFixed(1) : "0.0";
+    return `
+      <div class="cat-stat-row">
+        <span style="font-weight:700; font-size:0.9rem;">🤖 ${escapeHtml(diffName)} Bots</span>
+        <span style="font-size:0.86rem; color:var(--muted); font-weight:700;">
+          <b style="color:var(--green);">${rec.wins}W</b> - <b style="color:#f87171;">${rec.losses}L</b> (<b style="color:var(--text);">${pct}%</b>)
+        </span>
+      </div>
+    `;
+  }).join("");
+
+  const opponentRowsHtml = `
+    <div class="cat-stat-row" style="border-color: rgba(56, 189, 248, 0.35);">
+      <span style="font-weight:700; font-size:0.9rem;">🌐 Real Players</span>
+      <span style="font-size:0.86rem; color:var(--muted); font-weight:700;">
+        <b style="color:var(--green);">${humanRec.wins}W</b> - <b style="color:#f87171;">${humanRec.losses}L</b> (<b style="color:var(--text);">${humanPct}%</b>)
+      </span>
+    </div>
+    ${botRowsHtml}
+  `;
+
   container.innerHTML = `
     <div class="stat-kpi-grid">
       <div class="stat-kpi-card">
@@ -2329,10 +2399,18 @@ const modeRowsHtml = modes.map(m => {
       </div>
     </div>
 
-    <div class="card">
+   <div class="card" style="margin-bottom:14px;">
       <div>
         <h3 style="margin-bottom:10px;">🏅 Wins &amp; Matches by Mode</h3>
         ${modeRowsHtml}
+      </div>
+    </div>
+
+    <div class="card">
+      <div>
+        <h3 style="margin-bottom:4px;">⚔️ Duel Win Rate by Opponent</h3>
+        <p class="sub" style="margin-bottom:10px; font-size:0.8rem;">1v1 duel record (rounds where both players miss don't count)</p>
+        ${opponentRowsHtml}
       </div>
     </div>
   `;
@@ -3676,7 +3754,7 @@ const myId = myPeerOrLocalId();
       const gotRight = mySub.choice === q.a;
       const wonDuel = !hadBye && (me.streak || 0) > 0;
       const elimOpp = !hadBye && (me.bountyElims || 0) > prevMyElims;
-      recordQuestionStatsAndBounty({
+recordQuestionStatsAndBounty({
         isCorrect: gotRight,
         category: q.c,
         wonDuel,
@@ -3685,6 +3763,12 @@ const myId = myPeerOrLocalId();
         streak: me.streak || 0,
         isDuel: !hadBye
       });
+    }
+    const myPair = (gameState.currentPairings || []).find(([a, b]) => a === myId || b === myId);
+    if (myPair && myPair[0] && myPair[1]) {
+      const oppId = myPair[0] === myId ? myPair[1] : myPair[0];
+      const opp = gameState.players.find(p => p.id === oppId);
+      recordDuelMatchupResult(me, opp);
     }
     profile.currentStreak = me.streak || 0;
     if (profile.currentStreak > (profile.longestStreak || 0)) {
@@ -4732,7 +4816,7 @@ const me = (data.players || []).find(p => p.id === myId);
     const hadBye = (gameState.currentPairings || []).some(([a, b]) => (a === myId && !b) || (b === myId && !a));
     if (me && !me.isBot && typeof me.streak === "number") {
       if (oldMe && oldMe.lives > 0 && prevQuestion && prevAnswer !== null && (!hadBye || prevAnswer.choice !== -1)) {
-        recordQuestionStatsAndBounty({
+  recordQuestionStatsAndBounty({
           isCorrect: prevAnswer.choice === prevQuestion.a,
           category: prevQuestion.c,
           wonDuel: !hadBye && me.streak > 0,
@@ -4741,6 +4825,12 @@ const me = (data.players || []).find(p => p.id === myId);
           streak: me.streak,
           isDuel: !hadBye
         });
+        const myPair = (gameState.currentPairings || []).find(([a, b]) => a === myId || b === myId);
+        if (myPair && myPair[0] && myPair[1]) {
+          const oppId = myPair[0] === myId ? myPair[1] : myPair[0];
+          const opp = (data.players || []).find(p => p.id === oppId);
+          recordDuelMatchupResult(me, opp);
+        }
       }
       profile.currentStreak = me.streak;
       if (profile.currentStreak > (profile.longestStreak || 0)) {
