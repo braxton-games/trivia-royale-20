@@ -3100,5 +3100,6 @@ const QUESTIONS = [
   {"c": "Quick Puzzles", "q": "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?", "opts": ["$0.10", "$0.05", "$0.01", "$0.15"], "a": 1},
   {"c": "Quick Puzzles", "q": "You are facing North. You turn 90 degrees right, then 180 degrees left, then 90 degrees right. Which direction are you facing now?", "opts": ["North", "South", "East", "West"], "a": 0},
   {"c": "Quick Puzzles", "q": "Which number does NOT belong in this group: 2, 3, 5, 7, 9, 11?", "opts": ["3", "7", "9", "11"], "a": 2},
-    {"c": "Harry Potter", "q": "Who was known as the greatest dark wizard of all time before Voldemort?", "opts": ["Salazar Slytherin", "Gellert Grindelwald", "Bellatrix Lestrange", "Barty Crouch Jr."], "a": 1}
+    {"c": "Harry Potter", "q": "Who was known as the greatest dark wizard of all time before Voldemort?", "opts": ["Salazar Slytherin", "Gellert Grindelwald", "Bellatrix Lestrange", "Barty Crouch Jr."], "a": 1},
+    {"c": "Food & Drink", "q": "In which U.S. state did the hearty stew gumbo originate?", "opts": ["Mississippi", "Louisiana", "Texas", "Alabama"], "a": 1}
 ];
