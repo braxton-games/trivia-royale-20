@@ -2282,9 +2282,9 @@ function renderStatsTab() {
   const threePlus = allQualifiedPlayed.filter(c => c.total >= 3);
   const rankedCats = threePlus.length >= 2 ? threePlus : allQualifiedPlayed;
 
-  const bestCats = [...rankedCats]
+const bestCats = [...rankedCats]
     .sort((a, b) => (b.pct - a.pct) || (b.total - a.total))
-    .slice(0, 3);
+    .slice(0, 5);
 
   const bestNames = new Set(bestCats.map(c => c.category));
   const worstPool = rankedCats.length > bestCats.length
@@ -2293,7 +2293,7 @@ function renderStatsTab() {
 
   const worstCats = [...worstPool]
     .sort((a, b) => (a.pct - b.pct) || (b.total - a.total))
-    .slice(0, 3);
+    .slice(0, 5);
 
   const renderCatList = (list, isBest) => {
     if (list.length === 0) {
