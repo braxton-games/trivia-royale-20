@@ -1729,7 +1729,7 @@ function updateHeaderHUD() {
   if (streakEl) {
     const cur = profile.currentStreak || 0;
     if (cur >= 3) {
-      streakEl.textContent = `Current Answer Streak: 🔥 ${cur}`;
+      streakEl.textContent = `Current Duel Win Streak: 🔥 ${cur}`;
       streakEl.style.display = "block";
     } else {
       streakEl.style.display = "none";
@@ -2400,7 +2400,7 @@ const modeRowsHtml = modes.map(m => {
       </div>
       <div class="stat-kpi-card">
         <div class="stat-kpi-val" style="color:#fdba74;">🔥 ${profile.longestStreak || 0}</div>
-        <div class="stat-kpi-label">Longest Win Streak</div>
+        <div class="stat-kpi-label">Longest Duel Win Streak</div>
       </div>
     </div>
 
