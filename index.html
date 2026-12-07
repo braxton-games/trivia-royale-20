@@ -909,9 +909,9 @@
           <h2>Enter the 20-Player Trivia Arena</h2>
           <p class="sub" style="margin-bottom:0;">Out-think and out-click 19 opponents in 1v1 sudden-death trivia duels.</p>
         </div>
-        <div style="width:220px; max-width:100%;">
+       <div style="width:220px; max-width:100%;">
           <input type="text" id="playerNameInput" maxlength="16" placeholder="Your Player Name" oninput="savePlayerName()" onchange="savePlayerName()" />
-          <div id="longestStreakMenuDisplay" class="longest-streak-title">Longest Answer Streak: 0</div>
+          <div id="longestStreakMenuDisplay" class="longest-streak-title" style="display:none;"></div>
         </div>
       </div>
 
@@ -1725,12 +1725,15 @@ function updateHeaderHUD() {
   badge.className = `skin-badge ${skin.css}`;
   badge.textContent = skin.name;
 
-  const longestEl = document.getElementById("longestStreakMenuDisplay");
-  if (longestEl) {
-    const best = profile.longestStreak || 0;
-    longestEl.textContent = best >= 3
-      ? `Longest Answer Streak: 🔥 ${best}`
-      : `Longest Answer Streak: ${best}`;
+ const streakEl = document.getElementById("longestStreakMenuDisplay");
+  if (streakEl) {
+    const cur = profile.currentStreak || 0;
+    if (cur >= 3) {
+      streakEl.textContent = `Current Answer Streak: 🔥 ${cur}`;
+      streakEl.style.display = "block";
+    } else {
+      streakEl.style.display = "none";
+    }
   }
 }
 
