@@ -2036,21 +2036,27 @@ function generateNewDailyBounty(excludeTaskId) {
     { id: "ans_25", diff: "Medium", title: "Answer 25 trivia questions correctly", type: "correct", target: 25, reward: 100 },
     { id: "elim_4", diff: "Medium", title: "Eliminate 4 opponents (land the final blow)", type: "eliminations", target: 4, reward: 120 },
     { id: "top3_2", diff: "Medium", title: "Finish in the Top 3 twice", type: "top3", target: 2, reward: 125 },
+    { id: "std_top3", diff: "Medium", title: "Finish in the Top 3 in Standard Mode", type: "single_top3", target: 1, reward: 115 },
+    { id: "fast_ans_3", diff: "Medium", title: "Answer 3 questions correctly in under 4 seconds", type: "fast_correct_4s", target: 3, reward: 115 },
     { id: "streak_5", diff: "Medium", title: "Build a 5-answer win streak", type: "streak_5", target: 1, reward: 125 },
     { id: "surv_fast_6", diff: "Medium", title: "Win 6 faster-answer duels in Survival Mode", type: "survival_duel_wins", target: 6, reward: 120 },
     { id: "mega_top20", diff: "Medium", title: "Finish in the Top 20 in 100-Player Mega Royale", type: "mega_top20", target: 1, reward: 110 },
     { id: "online_top3", diff: "Medium", title: "Finish Top 3 in an Online match with other human players", type: "online_top3", target: 1, reward: 140 },
+    { id: "online_human_duel_3", diff: "Medium", title: "Win 3 1v1 duels against human opponents in Online mode", type: "online_human_duels", target: 3, reward: 135 },
     { id: "win_1", diff: "Hard", title: "Win 1st Place in any mode", type: "wins", target: 1, reward: 175 },
     { id: "elim_8", diff: "Hard", title: "Eliminate 8 opponents across matches", type: "eliminations", target: 8, reward: 185 },
+    { id: "elim_veryhard_3", diff: "Hard", title: "Eliminate 3 Very Hard difficulty bots", type: "elim_veryhard", target: 3, reward: 190 },
+    { id: "streak_8", diff: "Hard", title: "Build an 8-answer win streak", type: "streak_8", target: 1, reward: 185 },
     { id: "sh_top5", diff: "Hard", title: "Finish in the Top 5 in Super Hard Mode", type: "superhard_top5", target: 1, reward: 200 },
     { id: "mega_top5", diff: "Hard", title: "Finish in the Top 5 in Mega Royale", type: "mega_top5", target: 1, reward: 210 },
     { id: "surv_win", diff: "Hard", title: "Win 1st Place in Survival Mode", type: "survival_win", target: 1, reward: 200 },
     { id: "win_2", diff: "Expert", title: "Win 1st Place twice in any mode", type: "wins", target: 2, reward: 250 },
+    { id: "fast_ans_20", diff: "Expert", title: "Answer 20 questions correctly in under 4 seconds", type: "fast_correct_4s", target: 20, reward: 260 },
+    { id: "mega_top3", diff: "Expert", title: "Finish in the Top 3 in 100-Player Mega Royale", type: "mega_top3", target: 1, reward: 225 },
     { id: "sh_win", diff: "Expert", title: "Win 1st Place in Super Hard Mode", type: "superhard_win", target: 1, reward: 275 },
     { id: "mega_win", diff: "Expert", title: "Win 1st Place in 100-Player Mega Royale", type: "mega_win", target: 1, reward: 300 },
     { id: "flawless_win", diff: "Expert", title: "Win 1st Place without losing a single heart", type: "flawless_win", target: 1, reward: 300 }
   ];
-
   if (randCatObj) {
     taskPool.push(
       { id: "cat_1_" + randCatObj.category, diff: "Easy", title: `Answer 1 question correctly in ${randCatObj.category}`, type: "category_correct", category: randCatObj.category, target: 1, reward: 75 },
@@ -2123,22 +2129,28 @@ function advanceDailyBounty(eventType, amount = 1, meta = {}) {
   const b = profile.dailyBounty;
   if (!b || b.completed) return;
 
-  let delta = 0;
+let delta = 0;
   if (eventType === "correct_answer") {
     if (b.type === "correct") delta = amount;
     else if (b.type === "category_correct" && meta.category === b.category) delta = amount;
+    else if (b.type === "fast_correct_4s" && typeof meta.timeSec === "number" && meta.timeSec < 4.0) delta = amount;
   } else if (eventType === "duel_win") {
     if (b.type === "duel_wins") delta = amount;
     else if (b.type === "survival_duel_wins" && meta.isSurvival) delta = amount;
     else if (b.type === "streak_5" && (meta.streak || 0) >= 5) delta = 1;
+    else if (b.type === "streak_8" && (meta.streak || 0) >= 8) delta = 1;
+    else if (b.type === "online_human_duels" && meta.isOnline && meta.oppIsHuman) delta = amount;
   } else if (eventType === "elimination") {
     if (b.type === "eliminations") delta = amount;
+    else if (b.type === "elim_veryhard" && meta.oppDifficulty === "Very Hard") delta = amount;
   } else if (eventType === "match_complete") {
     if (b.type === "matches") delta = amount;
     else if (b.type === "top3" && meta.placement <= 3) delta = 1;
+    else if (b.type === "single_top3" && meta.mode === "single" && meta.placement <= 3) delta = 1;
     else if (b.type === "wins" && meta.placement === 1) delta = 1;
     else if (b.type === "mega_top20" && meta.mode === "mega" && meta.placement <= 20) delta = 1;
     else if (b.type === "mega_top5" && meta.mode === "mega" && meta.placement <= 5) delta = 1;
+    else if (b.type === "mega_top3" && meta.mode === "mega" && meta.placement <= 3) delta = 1;
     else if (b.type === "mega_win" && meta.mode === "mega" && meta.placement === 1) delta = 1;
     else if (b.type === "superhard_top5" && meta.mode === "superhard" && meta.placement <= 5) delta = 1;
     else if (b.type === "superhard_win" && meta.mode === "superhard" && meta.placement === 1) delta = 1;
@@ -2187,7 +2199,8 @@ function recordDuelMatchupResult(me, opp) {
   }
 }
 
-function recordQuestionStatsAndBounty({ isCorrect, category, wonDuel, eliminatedOpp, isSurvival, streak, isDuel = true }) {  if (!profile.stats) profile.stats = getDefaultStats();
+function recordQuestionStatsAndBounty({ isCorrect, category, wonDuel, eliminatedOpp, isSurvival, streak, isDuel = true, timeSec = null, isOnline = false, oppIsHuman = false, oppDifficulty = null }) {
+  if (!profile.stats) profile.stats = getDefaultStats();
   profile.stats.totalAnswered += 1;
   if (isDuel) profile.stats.duelsPlayed = (profile.stats.duelsPlayed || 0) + 1;
   if (isCorrect) profile.stats.totalCorrect += 1;
@@ -2202,9 +2215,9 @@ function recordQuestionStatsAndBounty({ isCorrect, category, wonDuel, eliminated
     if (isCorrect) profile.stats.categories[category].right += 1;
   }
 
-  if (isCorrect) advanceDailyBounty("correct_answer", 1, { category });
-  if (wonDuel) advanceDailyBounty("duel_win", 1, { isSurvival, streak });
-  if (eliminatedOpp) advanceDailyBounty("elimination", 1);
+  if (isCorrect) advanceDailyBounty("correct_answer", 1, { category, timeSec });
+  if (wonDuel) advanceDailyBounty("duel_win", 1, { isSurvival, streak, isOnline, oppIsHuman });
+  if (eliminatedOpp) advanceDailyBounty("elimination", 1, { oppDifficulty });
 }
 
 function recordMatchStatsAndBounty(placement, me) {
@@ -3756,24 +3769,31 @@ const myId = myPeerOrLocalId();
   if (me && !me.isBot) {
     const mySub = gameState.roundSubmissions[myId];
     const hadBye = gameState.currentPairings.some(([a, b]) => (a === myId && !b) || (b === myId && !a));
+    const myPair = (gameState.currentPairings || []).find(([a, b]) => a === myId || b === myId);
+    const opp = (myPair && myPair[0] && myPair[1])
+      ? gameState.players.find(p => p.id === (myPair[0] === myId ? myPair[1] : myPair[0]))
+      : null;
     if (mySub && (!hadBye || mySub.choice !== -1)) {
       const gotRight = mySub.choice === q.a;
       const wonDuel = !hadBye && (me.streak || 0) > 0;
       const elimOpp = !hadBye && (me.bountyElims || 0) > prevMyElims;
-recordQuestionStatsAndBounty({
+      const speedBonus = (me.hasSpeedBlitz || (mySub.buffs && mySub.buffs.speedBlitz)) ? 0.5 : 0;
+      const effectiveTimeSec = Math.max(0.01, Math.round(((mySub.timeSec || 0) - speedBonus) * 100) / 100);
+      recordQuestionStatsAndBounty({
         isCorrect: gotRight,
         category: q.c,
         wonDuel,
         eliminatedOpp: elimOpp,
         isSurvival: !!gameState.survivalMode,
         streak: me.streak || 0,
-        isDuel: !hadBye
+        isDuel: !hadBye,
+        timeSec: effectiveTimeSec,
+        isOnline: gameState.mode === "online_host",
+        oppIsHuman: !!(opp && !opp.isBot),
+        oppDifficulty: (opp && opp.isBot) ? opp.difficulty : null
       });
     }
-    const myPair = (gameState.currentPairings || []).find(([a, b]) => a === myId || b === myId);
-    if (myPair && myPair[0] && myPair[1]) {
-      const oppId = myPair[0] === myId ? myPair[1] : myPair[0];
-      const opp = gameState.players.find(p => p.id === oppId);
+    if (opp) {
       recordDuelMatchupResult(me, opp);
     }
     profile.currentStreak = me.streak || 0;
@@ -4879,19 +4899,26 @@ const me = (data.players || []).find(p => p.id === myId);
     const hadBye = (gameState.currentPairings || []).some(([a, b]) => (a === myId && !b) || (b === myId && !a));
     if (me && !me.isBot && typeof me.streak === "number") {
       if (oldMe && oldMe.lives > 0 && prevQuestion && prevAnswer !== null && (!hadBye || prevAnswer.choice !== -1)) {
-  recordQuestionStatsAndBounty({
+        const myPair = (gameState.currentPairings || []).find(([a, b]) => a === myId || b === myId);
+        const opp = (myPair && myPair[0] && myPair[1])
+          ? (data.players || []).find(p => p.id === (myPair[0] === myId ? myPair[1] : myPair[0]))
+          : null;
+        const speedBonus = (me.hasSpeedBlitz || (gameState.roundBuffs && gameState.roundBuffs.speedBlitz)) ? 0.5 : 0;
+        const effectiveTimeSec = Math.max(0.01, Math.round(((prevAnswer.timeSec || 0) - speedBonus) * 100) / 100);
+        recordQuestionStatsAndBounty({
           isCorrect: prevAnswer.choice === prevQuestion.a,
           category: prevQuestion.c,
           wonDuel: !hadBye && me.streak > 0,
           eliminatedOpp: !hadBye && (me.bountyElims || 0) > prevElims,
           isSurvival: !!gameState.survivalMode,
           streak: me.streak,
-          isDuel: !hadBye
+          isDuel: !hadBye,
+          timeSec: effectiveTimeSec,
+          isOnline: true,
+          oppIsHuman: !!(opp && !opp.isBot),
+          oppDifficulty: (opp && opp.isBot) ? opp.difficulty : null
         });
-        const myPair = (gameState.currentPairings || []).find(([a, b]) => a === myId || b === myId);
-        if (myPair && myPair[0] && myPair[1]) {
-          const oppId = myPair[0] === myId ? myPair[1] : myPair[0];
-          const opp = (data.players || []).find(p => p.id === oppId);
+        if (opp) {
           recordDuelMatchupResult(me, opp);
         }
       }
