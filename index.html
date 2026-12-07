@@ -2493,8 +2493,8 @@ function generateBots(count, modeType) {
 
   for (let i = 0; i < count; i++) {
     let diffObj;
-    if (modeType === "superhard") {
-      diffObj = Math.random() < 0.5 ? DIFFICULTIES[5] : DIFFICULTIES[4]; // 50% Very Hard, 50% Hard
+   if (modeType === "superhard") {
+      diffObj = Math.random() < 0.35 ? DIFFICULTIES[5] : DIFFICULTIES[4]; // 35% Very Hard, 65% Hard
     } else if (modeType === "online") {
       diffObj = DIFFICULTIES[Math.floor(Math.random() * 5)]; // Never Very Hard
     } else {
