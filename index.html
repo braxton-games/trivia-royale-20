@@ -2278,7 +2278,7 @@ function renderStatsTab() {
       poolSize: qualCountsMap[cat] || 15
     }));
 
-const minAnswersPerCategory = 4; // Change this to require more or fewer answers per category
+const minAnswersPerCategory = 5; // Change this to require more or fewer answers per category
   const rankedCats = allQualifiedPlayed.filter(c => c.total >= minAnswersPerCategory);
 const maxPerList = 10;
   const bestLimit = Math.min(maxPerList, Math.ceil(rankedCats.length / 2));
