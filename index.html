@@ -2298,7 +2298,7 @@ const bestCats = [...rankedCats]
   const renderCatList = (list, isBest) => {
     if (list.length === 0) {
       return `<p class="sub" style="margin-bottom:0;">${isBest
-        ? "Answer questions in categories with 15+ questions to unlock your Best Categories!"
+        ? "Answer more questions in categories with 15+ questions to unlock your Best Categories!"
         : "Play across more categories (with 15+ questions) to compare your Worst Categories."}</p>`;
     }
     return list.map((c, idx) => `
