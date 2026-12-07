@@ -3183,5 +3183,6 @@ const QUESTIONS = [
     {"c": "Broadway Musicals", "q": "In 'Hamilton', why does Alexander Hamilton publish the 'Reynolds Pamphlet' in Act II?", "opts": ["To declare war on Great Britain", "To confess to an affair and clear himself of embezzlement", "To resign as Secretary of the Treasury", "To endorse Aaron Burr for president"], "a": 1},
   {"c": "Broadway Musicals", "q": "In 'Hamilton', how does Alexander and Eliza's eldest son, Philip, die?", "opts": ["He is fatally shot in a duel", "He dies of yellow fever", "He is killed at the Battle of Yorktown", "He drowns in a shipwreck"], "a": 0},
   {"c": "Broadway Musicals", "q": "In 'Hamilton', who does Alexander Hamilton surprisingly endorse over Aaron Burr in the Election of 1800?", "opts": ["John Adams", "James Madison", "Thomas Jefferson", "George Washington"], "a": 2},
+    {"c": "Space & Astronomy", "q": "The famous 'Pale Blue Dot' photograph was taken of which planet?", "opts": ["Proxima Centauri b", "Neptune", "Uranus", "Earth"], "a": 3}
   
 ];
