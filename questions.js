@@ -3315,6 +3315,7 @@ const QUESTIONS = [
   {"c": "Marvel & DC", "q": "In 'Guardians of the Galaxy', which actor voices the genetically engineered raccoon bounty hunter Rocket?", "opts": ["Vin Diesel", "Chris Pratt", "Dave Bautista", "Bradley Cooper"], "a": 3},
   {"c": "Movies", "q": "Which actor stars as free Black New Yorker Solomon Northup in the Best Picture winner '12 Years a Slave'?", "opts": ["Chiwetel Ejiofor", "Michael Fassbender", "Benedict Cumberbatch", "Brad Pitt"], "a": 0},
   {"c": "Villains", "q": "Who is the ruthless, self-righteous Parisian judge who serves as the main villain in Disney's 'The Hunchback of Notre Dame'?", "opts": ["Governor Ratcliffe", "Judge Claude Frollo", "Jafar", "Gaston"], "a": 1},
-  {"c": "Movies", "q": "In the 2017 drama 'Wonder', how is Olivia 'Via' Pullman related to the main character, Auggie?", "opts": ["She is his school principal", "She is his best friend from camp", "She is his older sister", "She is his aunt"], "a": 2}
+  {"c": "Movies", "q": "In the 2017 drama 'Wonder', how is Olivia 'Via' Pullman related to the main character, Auggie?", "opts": ["She is his school principal", "She is his best friend from camp", "She is his older sister", "She is his aunt"], "a": 2},
+    {"c": "BoJack Horseman", "q": "In 'BoJack Horseman', after BoJack lands his dream role as Secretariat, what does his mother Beatrice call him to tell him?", "opts": ["That she is finally proud of him for honoring his father's legacy", "That he was born broken and there is no cure for being him", "That she is leaving him the family's Michigan lake house", "That he should quit the movie because he is only a sitcom actor"], "a": 1},
     
 ];
