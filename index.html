@@ -1021,7 +1021,7 @@
             <li><b>Bot Prestige Skins:</b> Bots have a chance to spawn wearing random Prestige Skins based on difficulty: <b>Very Hard (30%)</b>, <b>Hard (10%)</b>, and <b>Medium (3%)</b>.</li>
             <li><b>Answer Streaks (🔥):</b> Players who answer 3+ questions in a row right and before their opponent earn a flame badge showing their live streak, which carries across games.</li>
             <li><b>Ties &amp; Double Misses:</b> If both answer wrong (or time out), <b>both lose 1 life</b>. If both answer right in the exact same time, <b>neither loses a life</b> (and <b>Lucky Draw</b> grants +1 ❤️!).</li>
-            <li><b>XP, Levels &amp; Skin Unlocks:</b> Everyone starts at <b>Level 0 (0 XP)</b>. Earn <b>+1 XP</b> per correct answer plus placement bonuses: <b>Top 10 (+5 XP)</b>, <b>Top 7 (+10 XP)</b>, <b>Top 5 (+20 XP)</b>, <b>Top 3 (+40 XP)</b>, <b>2nd (+60 XP)</b>, <b>1st (+80 XP)</b>, or <b>Undefeated 1st (+150 XP)</b>. Leveling requires <b>250 XP</b> (Lv 0→1), <b>500 XP</b> per level (Lv 1–5), <b>750 XP</b> per level (Lv 5–10), and <b>1,000 XP</b> per level from Lv 10 onward.</li>
+           <li><b>XP, Levels &amp; Skin Unlocks:</b> Everyone starts at <b>Level 0 (0 XP)</b>. Earn <b>+1 XP</b> per correct answer plus placement bonuses: <b>Top 10 (+5 XP)</b>, <b>Top 7 (+10 XP)</b>, <b>Top 5 (+20 XP)</b>, <b>Top 3 (+40 XP)</b>, <b>2nd (+60 XP)</b>, <b>1st (+80 XP)</b>, or <b>Undefeated 1st (+150 XP)</b>. Leveling requires <b>250 XP</b> (Lv 0→1), <b>500 XP</b> per level (Lv 1–5), <b>750 XP</b> per level (Lv 5–10), and <b>1,000 XP</b> per level from Lv 10 onward, and awards <b>+100 🪙</b> every time you level up.</li>
             <li><b>Round 1 Exclusives &amp; Bot Power-Ups:</b> <b>Juggernaut</b> (1,000 🪙, start with 5 ❤️) and <b>Speed Blitz</b> (750 🪙, -0.5s on all answer times for the match) can only be activated on the Round 1 VS screen (5% chance a bot spawns with Juggernaut). Bots also have a 4% chance per duel to activate <i>Double Jeopardy</i>, <i>Heart Bargain</i>, <i>Aegis Life Shield</i>, or <i>Sudden Death</i>.</li>
           </ul>
         </div>
@@ -4131,31 +4131,35 @@ const totalPlayers = gameState.players.length || 20;
   const totalXpEarned = questionXp + placementXp + bountyXp;
 
   let levelsGained = 0;
+  let levelUpCoins = 0;
   let unlockedThisMatch = [];
 
   if (!gameState.rewardsAwarded) {
     const startLevel = profile.level || 0;
-    profile.coins += earned;
     profile.xp = (profile.xp || 0) + totalXpEarned;
     while (profile.xp >= getXpForNextLevel(profile.level || 0)) {
       profile.xp -= getXpForNextLevel(profile.level || 0);
       profile.level = (profile.level || 0) + 1;
     }
-levelsGained = (profile.level || 0) - startLevel;
+    levelsGained = (profile.level || 0) - startLevel;
+    levelUpCoins = levelsGained * 100;
+    profile.coins += earned + levelUpCoins;
     unlockedThisMatch = syncLevelUnlockedSkins();
     gameState.rewardsAwarded = true;
     recordMatchStatsAndBounty(placement, me);
     saveProfile();
   }
 
+  const totalCoinsEarned = earned + levelUpCoins;
+
   showScreen("gameOverScreen");
-document.getElementById("endTrophy").textContent = placement === 1 ? "👑" : (placement === 2 ? "🥈" : (placement === 3 ? "🥉" : (placement <= 10 ? "🎖️" : "💀")));
+  document.getElementById("endTrophy").textContent = placement === 1 ? "👑" : (placement === 2 ? "🥈" : (placement === 3 ? "🥉" : (placement <= 10 ? "🎖️" : "💀")));
   document.getElementById("endHeadline").textContent = placement === 1 ? "VICTORY ROYALE!" : `Finished #${placement}`;
   const modeSuffix = gameState.superHard
     ? " (Super Hard 2x Mode)"
     : (gameState.survivalMode ? " (Survival Mode)" : (gameState.mode === "mega" ? " (Mega Royale)" : ""));
   document.getElementById("endPlacementText").textContent = `You placed #${placement} out of ${totalPlayers} players${modeSuffix}.`;
-  document.getElementById("coinsEarnedText").textContent = earned.toLocaleString();
+  document.getElementById("coinsEarnedText").textContent = totalCoinsEarned.toLocaleString();
   document.getElementById("xpEarnedText").textContent = totalXpEarned.toLocaleString();
 
   const breakdownParts = [`${correctCount} correct ${correctCount === 1 ? "answer" : "answers"} (+${questionXp} XP)`];
@@ -4165,14 +4169,16 @@ document.getElementById("endTrophy").textContent = placement === 1 ? "👑" : (p
     breakdownParts.push(`Survival Speed Bonus: ${survivalFastCount} ${survivalFastCount === 1 ? "duel" : "duels"} (+${survivalSpeedCoins} 🪙)`);
   }
   if (hasBountyHunter && bountyCount > 0) breakdownParts.push(`Bounty Hunter: ${bountyCount} KO${bountyCount === 1 ? "" : "s"} (+${bountyCoins} 🪙, +${bountyXp} XP)`);
+  if (levelUpCoins > 0) breakdownParts.push(`Level Up Bonus: +${levelUpCoins.toLocaleString()} 🪙`);
   document.getElementById("xpBreakdownText").textContent = breakdownParts.join("  •  ");
 
   const lvlBanner = document.getElementById("levelUpBanner");
-if (levelsGained > 0) {
+  if (levelsGained > 0) {
+    const coinBonusNote = ` (+${levelUpCoins.toLocaleString()} 🪙)`;
     const skinUnlockNote = unlockedThisMatch.length > 0
       ? ` • Unlocked ${unlockedThisMatch.map(s => s.name).join(", ")}!`
       : "";
-    lvlBanner.textContent = `🎉 LEVEL UP! Reached Level ${profile.level}!${skinUnlockNote}`;
+    lvlBanner.textContent = `🎉 LEVEL UP! Reached Level ${profile.level}!${coinBonusNote}${skinUnlockNote}`;
     lvlBanner.style.display = "inline-block";
   } else {
     lvlBanner.style.display = "none";
