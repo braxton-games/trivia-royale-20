@@ -2278,13 +2278,11 @@ function renderStatsTab() {
       poolSize: qualCountsMap[cat] || 15
     }));
 
-  // Prefer categories with at least 3 answered questions; fall back to 1+ if fewer than 2 qualify yet
-  const threePlus = allQualifiedPlayed.filter(c => c.total >= 3);
-  const rankedCats = threePlus.length >= 2 ? threePlus : allQualifiedPlayed;
-
+const minAnswersPerCategory = 4; // Change this to require more or fewer answers per category
+  const rankedCats = allQualifiedPlayed.filter(c => c.total >= minAnswersPerCategory);
 const bestCats = [...rankedCats]
     .sort((a, b) => (b.pct - a.pct) || (b.total - a.total))
-    .slice(0, 5);
+    .slice(0, 10);
 
   const bestNames = new Set(bestCats.map(c => c.category));
   const worstPool = rankedCats.length > bestCats.length
@@ -2293,7 +2291,7 @@ const bestCats = [...rankedCats]
 
   const worstCats = [...worstPool]
     .sort((a, b) => (a.pct - b.pct) || (b.total - a.total))
-    .slice(0, 5);
+    .slice(0, 10);
 
   const renderCatList = (list, isBest) => {
     if (list.length === 0) {
