@@ -2924,14 +2924,15 @@ function generateGauntletBosses() {
       botSkin = nonDefaultSkins[Math.floor(Math.random() * nonDefaultSkins.length)].id;
     }
 
-    const passives = [];
-    if (Math.random() < 0.05) {
+ const passives = [];
+    if (Math.random() < 0.005) {
+      // ~0.5% chance per bot for Dual Wielding (2 passives)
       const shuffledPool = [...BOT_PASSIVE_POOL].sort(() => Math.random() - 0.5);
       passives.push("dualWielding", shuffledPool[0], shuffledPool[1]);
-    } else {
-      BOT_PASSIVE_POOL.forEach(pid => {
-        if (Math.random() < 0.07) passives.push(pid);
-      });
+    } else if (Math.random() < 0.030) {
+      // ~3% chance per bot for 1 random passive (capped at 1)
+      const randomPid = BOT_PASSIVE_POOL[Math.floor(Math.random() * BOT_PASSIVE_POOL.length)];
+      passives.push(randomPid);
     }
 
     bosses.push({
