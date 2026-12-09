@@ -2609,9 +2609,9 @@ function generateBots(count, modeType) {
   for (let i = 0; i < count; i++) {
     let diffObj;
     if (modeType === "superhard") {
-      if (Math.random() < 0.0045) {
-        // ~0.45% per bot (~1 in 12 games across 19 bots) to spawn a Master bot
-        diffObj = { key: "Master", accuracy: 1.0, minTime: 1.2, maxTime: 4.2 };
+      if (Math.random() < 0.008) {
+        // ~0.8% per bot (~1 in 7 games across 19 bots) to spawn a Master bot
+        diffObj = { key: "Master", accuracy: 1.0, minTime: 1.1, maxTime: 4.2 };
       } else {
         diffObj = Math.random() < 0.35 ? DIFFICULTIES[5] : DIFFICULTIES[4]; // 35% Very Hard, 65% Hard
       }
@@ -2982,7 +2982,7 @@ function generateGauntletBosses() {
     name: "Grandmaster",
     isBot: true,
     difficulty: "Master",
-    diffSpec: { key: "Master", accuracy: 1.0, minTime: 1.2, maxTime: 4.2 },
+    diffSpec: { key: "Master", accuracy: 1.0, minTime: 1.1, maxTime: 4.2 },
     lives: 1,
     maxLives: 1,
     hasJuggernaut: false,
