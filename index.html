@@ -157,7 +157,9 @@
   .card.highlight { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56,189,248,0.2); }
  .card.survival { border-color: rgba(34, 197, 94, 0.55); box-shadow: 0 0 0 1px rgba(34,197,94,0.16); }
   .card.danger { border-color: rgba(239,68,68,0.5); }
-  .card.mega { border-color: rgba(168, 85, 247, 0.6); box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.2); }
+ .card.mega { border-color: rgba(168, 85, 247, 0.6); box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.2); }
+  .card.gauntlet { border-color: rgba(245, 158, 11, 0.65); box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.22); }
+  .pill.gauntlet { color: #fde047; border-color: rgba(245, 158, 11, 0.6); background: rgba(120, 53, 15, 0.35); }
 
   .btn {
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
@@ -961,6 +963,18 @@
             </div>
             <button class="btn mega" onclick="startMegaRoyale()">Play Mega Royale (100P)</button>
           </div>
+         <div class="card gauntlet">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                <h3>🗡️ Boss Gauntlet (7 Bosses)</h3>
+                <span id="gauntletAttemptsBadge" class="pill gauntlet" style="font-size:0.75rem; padding:3px 9px;">3/3 Tries Today</span>
+              </div>
+              <p class="sub" style="margin-top:6px;">Climb a 7-boss 1v1 ladder from <b>Very Very Easy</b> up to the 100%-accurate <b>Master</b> final boss (1 ❤️ each) in today's featured category: <b id="gauntletDailyCategoryText" style="color:var(--accent);">Loading...</b>.</p>
+              <p style="font-size:0.84rem; color:var(--gold);">Rewards: Clear All 7 = 300 🪙 &amp; 300 XP | Reach Master = 20 🪙 &amp; 20 XP | Reach Very Hard = 10 🪙 &amp; 10 XP</p>
+            </div>
+            <button id="bossGauntletBtn" class="btn gold" onclick="startBossGauntlet()">Enter Boss Gauntlet</button>
+          </div>
+
           <div class="card">
             <div>
               <h3>🌐 Online Room (20 Players)</h3>
@@ -971,7 +985,6 @@
           </div>
         </div>
       </div>
-
       <!-- SHOP TAB -->
       <div id="shopTab" class="home-tab" style="display:none;">
         <div class="shop-subtabs">
@@ -1022,7 +1035,8 @@
             <li><b>Answer Streaks (🔥):</b> Players who answer 3+ questions in a row right and before their opponent earn a flame badge showing their live streak, which carries across games.</li>
             <li><b>Ties &amp; Double Misses:</b> If both answer wrong (or time out), <b>both lose 1 life</b>. If both answer right in the exact same time, <b>neither loses a life</b> (and <b>Lucky Draw</b> grants +1 ❤️!).</li>
            <li><b>XP, Levels &amp; Skin Unlocks:</b> Everyone starts at <b>Level 0 (0 XP)</b>. Earn <b>+1 XP</b> per correct answer plus placement bonuses: <b>Top 10 (+5 XP)</b>, <b>Top 7 (+10 XP)</b>, <b>Top 5 (+20 XP)</b>, <b>Top 3 (+40 XP)</b>, <b>2nd (+60 XP)</b>, <b>1st (+80 XP)</b>, or <b>Undefeated 1st (+150 XP)</b>. Leveling requires <b>250 XP</b> (Lv 0→1), <b>500 XP</b> per level (Lv 1–5), <b>750 XP</b> per level (Lv 5–10), and <b>1,000 XP</b> per level from Lv 10 onward, and awards <b>+100 🪙</b> every time you level up.</li>
-            <li><b>Round 1 Exclusives &amp; Bot Power-Ups:</b> <b>Juggernaut</b> (1,000 🪙, start with 5 ❤️) and <b>Speed Blitz</b> (750 🪙, -0.5s on all answer times for the match) can only be activated on the Round 1 VS screen (5% chance a bot spawns with Juggernaut). Bots also have a 4% chance per duel to activate <i>Double Jeopardy</i>, <i>Heart Bargain</i>, <i>Aegis Life Shield</i>, or <i>Sudden Death</i>.</li>
+<li><b>Round 1 Exclusives &amp; Bot Power-Ups:</b> <b>Juggernaut</b> (1,000 🪙, start with 5 ❤️) and <b>Speed Blitz</b> (750 🪙, -0.5s on all answer times for the match) can only be activated on the Round 1 VS screen (5% chance a bot spawns with Juggernaut). Bots also have a 4% chance per duel to activate <i>Double Jeopardy</i>, <i>Heart Bargain</i>, <i>Aegis Life Shield</i>, or <i>Sudden Death</i>.</li>
+            <li><b>Boss Gauntlet (Unlocks at Level 5):</b> Attempt up to <b>3 times per day</b> (entering immediately uses an attempt, and winning locks the mode until tomorrow). Fight 7 consecutive 1-heart bosses—<b>Very Very Easy</b> through <b>Very Hard</b>, followed by the 100%-accurate <b>Master</b> boss—using a single daily category (60+ questions). Clear all 7 for <b>300 🪙 + 300 XP</b> (or earn 20 🪙/XP for reaching Master and 10 🪙/XP for reaching Very Hard).</li>
           </ul>
         </div>
       </div>
@@ -1117,8 +1131,9 @@
       <div class="vs-showcase">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span id="vsRoundBadge" class="pill" style="color:var(--accent); border-color:var(--accent);">ROUND 1 MATCHUP</span>
+          <span id="vsRoundBadge" class="pill" style="color:var(--accent); border-color:var(--accent);">ROUND 1 MATCHUP</span>
             <span id="vsSurvivalBadge" class="pill survival" style="display:none;">🛡️ SURVIVAL MODE</span>
+            <span id="vsGauntletBadge" class="pill gauntlet" style="display:none;">🗡️ BOSS GAUNTLET</span>
           </div>
           <span id="vsAliveBadge" class="pill">20 / 20 Remaining</span>
         </div>
@@ -1240,8 +1255,9 @@
     <section id="scoreboardScreen" class="screen">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <h2 id="sbTitle" style="margin-bottom:0;">Round 1 Results</h2>
+       <h2 id="sbTitle" style="margin-bottom:0;">Round 1 Results</h2>
           <span id="sbSurvivalBadge" class="pill survival" style="display:none;">🛡️ SURVIVAL MODE</span>
+          <span id="sbGauntletBadge" class="pill gauntlet" style="display:none;">🗡️ BOSS GAUNTLET</span>
         </div>
         <div id="sbAliveBadge" class="pill">18 / 20 Remaining</div>
       </div>
@@ -1540,17 +1556,21 @@ let profile = {
   equippedPassives: [],
  unlockedSkins: ["default"],
   equippedSkin: "default",
-  currentStreak: 0,
+currentStreak: 0,
   longestStreak: 0,
   dailyBounty: null,
+  gauntletDaily: null,
   stats: null
 };
+
+const BOT_PASSIVE_POOL = ["ironclad", "buzzerBeater", "lastStand", "luckyDraw", "buffer", "vampire", "mulligan"];
 
 function getDefaultStats() {
   return {
     gamesPlayed: 0,
     wins: 0,
     top3: 0,
+    gauntletsWon: 0,
     duelsWon: 0,
     duelsPlayed: 0,
     eliminations: 0,
@@ -1687,15 +1707,20 @@ function loadProfile() {
       }
     }
   };
-  if (typeof profile.stats.duelsPlayed !== "number") {
+if (typeof profile.stats.duelsPlayed !== "number") {
     profile.stats.duelsPlayed = profile.stats.totalAnswered || 0;
+  }
+  if (typeof profile.stats.gauntletsWon !== "number") {
+    profile.stats.gauntletsWon = 0;
   }
 
   syncLevelUnlockedSkins();
   ensureDailyBounty();
+  ensureDailyGauntlet();
   document.getElementById("playerNameInput").value = profile.name;
   updateHeaderHUD();
   renderDailyBounty();
+  updateBossGauntletCardUI();
   renderShop();
 }
 
@@ -1998,9 +2023,10 @@ function switchHomeTab(tabId, btnEl) {
   document.getElementById(tabId).style.display = "block";
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   if (btnEl) btnEl.classList.add("active");
-  if (tabId === "playTab") {
+if (tabId === "playTab") {
     ensureDailyBounty();
     renderDailyBounty();
+    updateBossGauntletCardUI();
   } else if (tabId === "shopTab") {
     renderShop();
   } else if (tabId === "statsTab") {
@@ -2026,6 +2052,74 @@ function getCategoriesWithMinQuestions(minCount = 15) {
   return Object.entries(counts)
     .filter(([, count]) => count >= minCount)
     .map(([cat, count]) => ({ category: cat, count }));
+}
+
+function getDailyGauntletCategory() {
+  const dateKey = getLocalDateKey();
+  let pool = getCategoriesWithMinQuestions(60);
+  if (pool.length === 0) pool = getCategoriesWithMinQuestions(15);
+  if (pool.length === 0) pool = getCategoriesWithMinQuestions(1);
+  if (pool.length === 0) return "Trivia";
+
+  pool.sort((a, b) => a.category.localeCompare(b.category));
+  let hash = 2166136261;
+  for (let i = 0; i < dateKey.length; i++) {
+    hash ^= dateKey.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const idx = (hash >>> 0) % pool.length;
+  return pool[idx].category;
+}
+
+function ensureDailyGauntlet() {
+  const today = getLocalDateKey();
+  if (!profile.gauntletDaily || profile.gauntletDaily.dateKey !== today) {
+    profile.gauntletDaily = {
+      dateKey: today,
+      attemptsUsed: 0,
+      wonToday: false
+    };
+    saveProfile();
+  }
+}
+
+function updateBossGauntletCardUI() {
+  ensureDailyGauntlet();
+  const catEl = document.getElementById("gauntletDailyCategoryText");
+  const badgeEl = document.getElementById("gauntletAttemptsBadge");
+  const btnEl = document.getElementById("bossGauntletBtn");
+  if (!btnEl) return;
+
+  const dailyCat = getDailyGauntletCategory();
+  if (catEl) catEl.textContent = dailyCat;
+
+  const gd = profile.gauntletDaily;
+  const remaining = Math.max(0, 3 - (gd.attemptsUsed || 0));
+  const unlocked = (profile.level || 0) >= 5;
+
+  if (badgeEl) {
+    if (!unlocked) {
+      badgeEl.textContent = "Lv. 5 Required";
+    } else if (gd.wonToday) {
+      badgeEl.textContent = "Cleared Today ✓";
+    } else {
+      badgeEl.textContent = `${remaining}/3 Tries Today`;
+    }
+  }
+
+  if (!unlocked) {
+    btnEl.disabled = true;
+    btnEl.textContent = "🔒 Unlocks at Level 5";
+  } else if (gd.wonToday) {
+    btnEl.disabled = true;
+    btnEl.textContent = "✅ Cleared Today (Come Back Tomorrow)";
+  } else if (remaining <= 0) {
+    btnEl.disabled = true;
+    btnEl.textContent = "⏳ 0/3 Attempts Left Today";
+  } else {
+    btnEl.disabled = false;
+    btnEl.textContent = `Enter Boss Gauntlet (${remaining}/3 Left)`;
+  }
 }
 
 function generateNewDailyBounty(excludeTaskId) {
@@ -2343,10 +2437,11 @@ const modeRowsHtml = modes.map(m => {
   const humanTotal = humanRec.wins + humanRec.losses;
   const humanPct = humanTotal > 0 ? ((humanRec.wins / humanTotal) * 100).toFixed(1) : "0.0";
 
-  const fallbackDiffs = ["Very Very Easy", "Very Easy", "Easy", "Medium", "Hard", "Very Hard"];
-  const botDiffNames = (typeof DIFFICULTIES !== "undefined" && Array.isArray(DIFFICULTIES))
+ const fallbackDiffs = ["Very Very Easy", "Very Easy", "Easy", "Medium", "Hard", "Very Hard"];
+  const baseBotDiffs = (typeof DIFFICULTIES !== "undefined" && Array.isArray(DIFFICULTIES))
     ? DIFFICULTIES.map((d, i) => (typeof d === "string" ? d : (d.label || d.name || d.difficulty || fallbackDiffs[i] || "Bot")))
     : fallbackDiffs;
+  const botDiffNames = [...baseBotDiffs, "Master"];
 
   const botRowsHtml = botDiffNames.map(diffName => {
     const rec = (oppStats.bots && oppStats.bots[diffName]) || { wins: 0, losses: 0 };
@@ -2382,9 +2477,13 @@ const modeRowsHtml = modes.map(m => {
         <div class="stat-kpi-val">🎮 ${s.gamesPlayed}</div>
         <div class="stat-kpi-label">Matches Played</div>
       </div>
-      <div class="stat-kpi-card">
+     <div class="stat-kpi-card">
         <div class="stat-kpi-val" style="color:var(--accent);">🏆 ${s.top3}</div>
         <div class="stat-kpi-label">Top 3 Finishes (${top3Rate}%)</div>
+      </div>
+      <div class="stat-kpi-card">
+        <div class="stat-kpi-val" style="color:#fde047;">🗡️ ${s.gauntletsWon || 0}</div>
+        <div class="stat-kpi-label">Gauntlets Won</div>
       </div>
       <div class="stat-kpi-card">
         <div class="stat-kpi-val" style="color:var(--green);">🎯 ${accuracy}%</div>
@@ -2557,9 +2656,8 @@ function generateBots(count, modeType) {
     }
   }
 
-  // Independent 7% chance per roll each for a bot to spawn with Ironclad, Buzzer Beater, Last Stand, Lucky Draw, Buffer, Vampire, or Mulligan
+ // Independent 7% chance per roll each for a bot to spawn with Ironclad, Buzzer Beater, Last Stand, Lucky Draw, Buffer, Vampire, or Mulligan
   // plus a 5% independent chance per roll for a bot to spawn with Dual Wielding (2 passives from the pool)
-  const BOT_PASSIVE_POOL = ["ironclad", "buzzerBeater", "lastStand", "luckyDraw", "buffer", "vampire", "mulligan"];
   if (bots.length > 0) {
     for (let r = 0; r < abilityRolls; r++) {
       if (Math.random() < 0.05) {
@@ -2765,9 +2863,206 @@ function startMegaRoyale() {
   startNextRound();
 }
 
+function generateGauntletBosses() {
+  const shuffledNames = [...BOT_NAMES].sort(() => Math.random() - 0.5);
+  const nonDefaultSkins = SKIN_ITEMS.filter(s => s.id !== "default");
+  const lv20PlusSkins = SKIN_ITEMS.filter(s => (s.unlockLevel || 0) >= 20);
+  const bosses = [];
+
+  for (let i = 0; i < 6; i++) {
+    const diffObj = DIFFICULTIES[i];
+    let botSkin = "default";
+    let skinChance = 0;
+    if (diffObj.key === "Very Hard") skinChance = 0.30;
+    else if (diffObj.key === "Hard") skinChance = 0.10;
+    else if (diffObj.key === "Medium") skinChance = 0.03;
+
+    if (skinChance > 0 && nonDefaultSkins.length > 0 && Math.random() < skinChance) {
+      botSkin = nonDefaultSkins[Math.floor(Math.random() * nonDefaultSkins.length)].id;
+    }
+
+    const passives = [];
+    if (Math.random() < 0.05) {
+      const shuffledPool = [...BOT_PASSIVE_POOL].sort(() => Math.random() - 0.5);
+      passives.push("dualWielding", shuffledPool[0], shuffledPool[1]);
+    } else {
+      BOT_PASSIVE_POOL.forEach(pid => {
+        if (Math.random() < 0.07) passives.push(pid);
+      });
+    }
+
+    bosses.push({
+      id: "gauntlet_boss_" + i,
+      name: shuffledNames[i % shuffledNames.length],
+      isBot: true,
+      difficulty: diffObj.key,
+      diffSpec: diffObj,
+      lives: 1,
+      maxLives: 1,
+      hasJuggernaut: false,
+      hasSpeedBlitz: false,
+      passives,
+      lastStandStreak: 0,
+      bountyElims: 0,
+      survivalFastWins: 0,
+      eliminatedRound: null,
+      skin: botSkin,
+      streak: 0,
+      correctAnswers: 0,
+      lostAnyHeart: false,
+      isMe: false,
+      gauntletStageIndex: i
+    });
+  }
+
+  // Stage 7 Final Boss: Master (100% accuracy, Very Hard speed, 1 heart, 75% Buffer + 75% another passive, 100% Lv.20+ skin)
+  const masterPassives = [];
+  if (Math.random() < 0.75) {
+    masterPassives.push("buffer");
+  }
+  if (Math.random() < 0.75) {
+    const otherPool = BOT_PASSIVE_POOL.filter(id => id !== "buffer");
+    masterPassives.push(otherPool[Math.floor(Math.random() * otherPool.length)]);
+  }
+  if (masterPassives.length >= 2) {
+    masterPassives.unshift("dualWielding");
+  }
+
+  const masterSkinPool = lv20PlusSkins.length > 0 ? lv20PlusSkins : nonDefaultSkins;
+  const masterSkin = masterSkinPool.length > 0
+    ? masterSkinPool[Math.floor(Math.random() * masterSkinPool.length)].id
+    : "cosmic";
+
+  bosses.push({
+    id: "gauntlet_boss_6",
+    name: "Grandmaster",
+    isBot: true,
+    difficulty: "Master",
+    diffSpec: { key: "Master", accuracy: 1.0, minTime: 1.1, maxTime: 4.2 },
+    lives: 1,
+    maxLives: 1,
+    hasJuggernaut: false,
+    hasSpeedBlitz: false,
+    passives: masterPassives,
+    lastStandStreak: 0,
+    bountyElims: 0,
+    survivalFastWins: 0,
+    eliminatedRound: null,
+    skin: masterSkin,
+    streak: 0,
+    correctAnswers: 0,
+    lostAnyHeart: false,
+    isMe: false,
+    gauntletStageIndex: 6
+  });
+
+  return bosses;
+}
+
+function startBossGauntlet() {
+  if ((profile.level || 0) < 5) {
+    showToast("Reach Level 5 to unlock Boss Gauntlet!");
+    return;
+  }
+  ensureDailyGauntlet();
+  if (profile.gauntletDaily.wonToday) {
+    showToast("You already conquered today's Boss Gauntlet! Come back tomorrow.");
+    updateBossGauntletCardUI();
+    return;
+  }
+  if ((profile.gauntletDaily.attemptsUsed || 0) >= 3) {
+    showToast("No Boss Gauntlet attempts remaining today (0/3).");
+    updateBossGauntletCardUI();
+    return;
+  }
+
+  // Consume 1 of today's 3 attempts immediately upon entry
+  profile.gauntletDaily.attemptsUsed = (profile.gauntletDaily.attemptsUsed || 0) + 1;
+  saveProfile();
+  updateBossGauntletCardUI();
+
+  clearAllTimers();
+  const dailyCat = getDailyGauntletCategory();
+  const me = {
+    id: "human_me",
+    name: profile.name || "Player",
+    isBot: false,
+    difficulty: "Human",
+    lives: 3,
+    maxLives: 3,
+    hasJuggernaut: false,
+    hasSpeedBlitz: false,
+    passives: [...(profile.equippedPassives || [])],
+    lastStandStreak: 0,
+    bountyElims: 0,
+    survivalFastWins: 0,
+    eliminatedRound: null,
+    skin: profile.equippedSkin,
+    streak: profile.currentStreak || 0,
+    correctAnswers: 0,
+    lostAnyHeart: false,
+    isMe: true
+  };
+  const bosses = generateGauntletBosses();
+
+  gameState = {
+    mode: "gauntlet",
+    superHard: false,
+    survivalMode: false,
+    gauntletCategory: dailyCat,
+    gauntletStage: 0,
+    gauntletBosses: bosses,
+    round: 0,
+    players: [me, ...bosses],
+    usedQuestionIndices: new Set(),
+    currentQuestion: null,
+    nextQuestionCategory: dailyCat,
+    currentPairings: [],
+    myOpponentId: null,
+    roundStartTime: 0,
+    timerInterval: null,
+    vsInterval: null,
+    sbInterval: null,
+    myAnswer: null,
+    mulliganUsedThisRound: false,
+    botPuTimeout: null,
+    roundBuffs: {
+      freeze: false,
+      shield: false,
+      fiftyFiftyUsed: false,
+      heartBargain: false,
+      doubleJeopardy: false,
+      juggernaut: false,
+      suddenDeath: false,
+      speedBlitz: false
+    },
+    preRoundBuffs: {},
+    roundSubmissions: {},
+    myPlacement: null,
+    rewardsAwarded: false
+  };
+  startNextRound();
+}
+
 function pickRandomQuestion() {
   if (typeof QUESTIONS === "undefined" || !Array.isArray(QUESTIONS) || QUESTIONS.length === 0) {
     return { c: "Error", q: "questions.js not loaded! Make sure questions.js is in the same folder as index.html.", opts: ["OK", "OK", "OK", "OK"], a: 0 };
+  }
+  if (gameState.mode === "gauntlet" && gameState.gauntletCategory) {
+    const catEntries = [];
+    QUESTIONS.forEach((q, idx) => {
+      if (q && q.c === gameState.gauntletCategory) catEntries.push({ q, idx });
+    });
+    if (catEntries.length > 0) {
+      let available = catEntries.filter(e => !gameState.usedQuestionIndices.has(e.idx));
+      if (available.length === 0) {
+        catEntries.forEach(e => gameState.usedQuestionIndices.delete(e.idx));
+        available = catEntries;
+      }
+      const picked = available[Math.floor(Math.random() * available.length)];
+      gameState.usedQuestionIndices.add(picked.idx);
+      return picked.q;
+    }
   }
   if (gameState.usedQuestionIndices.size >= QUESTIONS.length) {
     gameState.usedQuestionIndices.clear();
@@ -2796,6 +3091,18 @@ function buildPairings(alivePlayers) {
 // ==================== STEP 1 OF ROUND: 6-SECOND VS MATCHUP SCREEN ====================
 function startNextRound() {
   clearAllTimers();
+  if (gameState.mode === "gauntlet") {
+    const meG = gameState.players.find(p => p.id === "human_me");
+    const bossesG = gameState.gauntletBosses || [];
+    while (gameState.gauntletStage < bossesG.length && bossesG[gameState.gauntletStage].lives <= 0) {
+      gameState.gauntletStage += 1;
+    }
+    if (!meG || meG.lives <= 0 || gameState.gauntletStage >= bossesG.length) {
+      concludeMatch();
+      return;
+    }
+  }
+
   const alive = gameState.players.filter(p => p.lives > 0);
   const aliveHumans = alive.filter(p => !p.isBot);
   if (alive.length <= 1 || (gameState.mode === "online_host" && gameState.survivalMode && aliveHumans.length === 0)) {
@@ -2824,7 +3131,12 @@ function startNextRound() {
   gameState.roundSubmissions = {};
   gameState.currentQuestion = pickRandomQuestion();
   gameState.nextQuestionCategory = gameState.currentQuestion ? gameState.currentQuestion.c : "Trivia";
-  gameState.currentPairings = buildPairings(alive);
+  if (gameState.mode === "gauntlet") {
+    const curBoss = gameState.gauntletBosses[gameState.gauntletStage];
+    gameState.currentPairings = [["human_me", curBoss.id]];
+  } else {
+    gameState.currentPairings = buildPairings(alive);
+  }
 
   // Ironclad passive: On every question, 10% chance for a free automatic Aegis Life Shield
   alive.forEach(p => {
@@ -2904,10 +3216,17 @@ function showPreRoundVSScreen() {
     showToast("🛡️ Ironclad triggered! Free Aegis Life Shield active for this question!");
   }
 
-  document.getElementById("vsRoundBadge").textContent = `ROUND ${gameState.round} MATCHUP`;
+ const isGauntlet = gameState.mode === "gauntlet";
+  document.getElementById("vsRoundBadge").textContent = isGauntlet
+    ? `BOSS ${gameState.gauntletStage + 1} OF 7 • ROUND ${gameState.round}`
+    : `ROUND ${gameState.round} MATCHUP`;
   const vsSurvBadge = document.getElementById("vsSurvivalBadge");
   if (vsSurvBadge) vsSurvBadge.style.display = gameState.survivalMode ? "inline-flex" : "none";
-  document.getElementById("vsAliveBadge").textContent = `${alive.length} / ${gameState.players.length} Remaining`;
+  const vsGauntBadge = document.getElementById("vsGauntletBadge");
+  if (vsGauntBadge) vsGauntBadge.style.display = isGauntlet ? "inline-flex" : "none";
+  document.getElementById("vsAliveBadge").textContent = isGauntlet
+    ? `${7 - gameState.gauntletStage} / 7 Bosses Remaining`
+    : `${alive.length} / ${gameState.players.length} Remaining`;
 
   const vsSubtitleEl = document.getElementById("vsSubtitleText");
   if (vsSubtitleEl) {
@@ -3253,7 +3572,7 @@ function setupRoundUI() {
   const alive = gameState.players.filter(p => p.lives > 0);
   const isSpectating = !me || me.lives <= 0;
 
- if (isSpectating && (gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival" || gameState.mode === "mega")) {
+if (isSpectating && (gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival" || gameState.mode === "mega" || gameState.mode === "gauntlet")) {
     concludeMatch();
     return;
   }
@@ -3372,7 +3691,7 @@ function setupRoundUI() {
     document.getElementById("timerText").textContent = remaining.toFixed(1) + "s";
     document.getElementById("timerBar").style.width = ((remaining / duelDuration) * 100) + "%";
 
-if ((gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival" || gameState.mode === "mega") && gameState.myAnswer !== null) {
+if ((gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival" || gameState.mode === "mega" || gameState.mode === "gauntlet") && gameState.myAnswer !== null) {
       const oppSub = gameState.myOpponentId ? gameState.roundSubmissions[gameState.myOpponentId] : { timeSec: 0 };
       if (!oppSub || elapsed >= Math.min(oppSub.timeSec, 4.0)) {
         clearInterval(gameState.timerInterval);
@@ -3394,7 +3713,7 @@ if (remaining <= 0) {
           gameState.roundSubmissions[myId] = { choice: -1, timeSec: duelDuration, buffs: gameState.roundBuffs };
         }
       }
-      if (gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival" || gameState.mode === "mega") {
+     if (gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival" || gameState.mode === "mega" || gameState.mode === "gauntlet") {
         clearInterval(gameState.timerInterval);
         resolveRound();
       } else if (gameState.mode === "online_host") {
@@ -3431,8 +3750,12 @@ function isPairingSuddenDeath(playerId) {
 
 function simulateBotsForRound() {
   const q = gameState.currentQuestion;
+  const activeIds = gameState.mode === "gauntlet"
+    ? new Set((gameState.currentPairings || []).flat().filter(Boolean))
+    : null;
   gameState.players.forEach(p => {
     if (!p.isBot || p.lives <= 0) return;
+    if (activeIds && !activeIds.has(p.id)) return;
     const spec = p.diffSpec || DIFFICULTIES.find(d => d.key === p.difficulty) || DIFFICULTIES[2];
     const inSuddenDeath = isPairingSuddenDeath(p.id);
     const maxClock = inSuddenDeath ? 10.0 : 20.0;
@@ -3827,10 +4150,23 @@ function renderScoreboard(duelLogs) {
   const alive = gameState.players.filter(p => p.lives > 0);
   const isOnline = (gameState.mode === "online_host" || gameState.mode === "online_client");
 
-  document.getElementById("sbTitle").textContent = `Round ${gameState.round} Scoreboard`;
+ if (gameState.mode === "gauntlet") {
+    const bossesG = gameState.gauntletBosses || [];
+    while (gameState.gauntletStage < bossesG.length && bossesG[gameState.gauntletStage].lives <= 0) {
+      gameState.gauntletStage += 1;
+    }
+  }
+  const isGauntletSb = gameState.mode === "gauntlet";
+  document.getElementById("sbTitle").textContent = isGauntletSb
+    ? `Boss Gauntlet — Round ${gameState.round}`
+    : `Round ${gameState.round} Scoreboard`;
   const sbSurvBadge = document.getElementById("sbSurvivalBadge");
   if (sbSurvBadge) sbSurvBadge.style.display = gameState.survivalMode ? "inline-flex" : "none";
-  document.getElementById("sbAliveBadge").textContent = `${alive.length} / ${gameState.players.length} Players Left`;
+  const sbGauntBadge = document.getElementById("sbGauntletBadge");
+  if (sbGauntBadge) sbGauntBadge.style.display = isGauntletSb ? "inline-flex" : "none";
+  document.getElementById("sbAliveBadge").textContent = isGauntletSb
+    ? `${Math.max(0, 7 - gameState.gauntletStage)} / 7 Bosses Remaining`
+    : `${alive.length} / ${gameState.players.length} Players Left`;
   document.getElementById("duelSummaryBox").innerHTML = duelLogs[myId] || duelLogs["_spectator"] || "Round completed.";
 
   const reviveBox = document.getElementById("reviveOfferBox");
@@ -3900,10 +4236,12 @@ function renderScoreboard(duelLogs) {
     }
   }
 
-  const sorted = [...gameState.players].sort((a, b) => {
-    if (a.lives !== b.lives) return b.lives - a.lives;
-    return (b.eliminatedRound || 999) - (a.eliminatedRound || 999);
-  });
+ const sorted = gameState.mode === "gauntlet"
+    ? [...gameState.players]
+    : [...gameState.players].sort((a, b) => {
+        if (a.lives !== b.lives) return b.lives - a.lives;
+        return (b.eliminatedRound || 999) - (a.eliminatedRound || 999);
+      });
 
   const listEl = document.getElementById("scoreboardList");
   listEl.innerHTML = "";
@@ -3971,7 +4309,7 @@ function declineRevive() {
   const alive = gameState.players.filter(p => p.lives > 0);
   gameState.myPlacement = alive.length + 1;
   document.getElementById("reviveOfferBox").style.display = "none";
-  if (gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival" || gameState.mode === "mega") {
+if (gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival" || gameState.mode === "mega" || gameState.mode === "gauntlet") {
     concludeMatch();
   } else {
     renderScoreboard({ [myPeerOrLocalId()]: `You accepted elimination at <b>#${gameState.myPlacement}</b>. Spectating remaining players!` });
@@ -3983,6 +4321,19 @@ function proceedAfterScoreboard() {
   const myId = myPeerOrLocalId();
   const me = gameState.players.find(p => p.id === myId);
   const alive = gameState.players.filter(p => p.lives > 0);
+
+  if (gameState.mode === "gauntlet") {
+    const bossesG = gameState.gauntletBosses || [];
+    while (gameState.gauntletStage < bossesG.length && bossesG[gameState.gauntletStage].lives <= 0) {
+      gameState.gauntletStage += 1;
+    }
+    if (!me || me.lives === 0 || gameState.gauntletStage >= bossesG.length) {
+      concludeMatch();
+      return;
+    }
+    startNextRound();
+    return;
+  }
 
   if (gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival" || gameState.mode === "mega") {
     if (!me || me.lives === 0 || alive.length <= 1) {
@@ -4031,8 +4382,22 @@ const totalPlayers = gameState.players.length || 20;
   }
   placement = Math.max(1, Math.min(totalPlayers, placement));
 
+const isGauntlet = gameState.mode === "gauntlet";
+  if (isGauntlet) {
+    const bossesG = gameState.gauntletBosses || [];
+    while (gameState.gauntletStage < bossesG.length && bossesG[gameState.gauntletStage].lives <= 0) {
+      gameState.gauntletStage += 1;
+    }
+  }
+  const gauntletCleared = isGauntlet && !!(me && me.lives > 0 && gameState.gauntletStage >= (gameState.gauntletBosses || []).length);
+
   let baseCoins = 0;
-  if (gameState.mode === "mega") {
+  if (isGauntlet) {
+    if (gauntletCleared) baseCoins = 300;
+    else if (gameState.gauntletStage === 6) baseCoins = 20;
+    else if (gameState.gauntletStage === 5) baseCoins = 10;
+    else baseCoins = 0;
+  } else if (gameState.mode === "mega") {
     if (placement === 1) baseCoins = 500;
     else if (placement <= 3) baseCoins = 250;
     else if (placement <= 5) baseCoins = 150;
@@ -4074,7 +4439,18 @@ const totalPlayers = gameState.players.length || 20;
   const questionXp = correctCount * 1;
   let placementXp = 0;
   let placementXpLabel = "";
-  if (gameState.mode === "mega") {
+ if (isGauntlet) {
+    if (gauntletCleared) {
+      placementXp = 300;
+      placementXpLabel = "Gauntlet Cleared (+300 XP)";
+    } else if (gameState.gauntletStage === 6) {
+      placementXp = 20;
+      placementXpLabel = "Reached Master Boss (+20 XP)";
+    } else if (gameState.gauntletStage === 5) {
+      placementXp = 10;
+      placementXpLabel = "Reached Very Hard Boss (+10 XP)";
+    }
+  } else if (gameState.mode === "mega") {
     if (placement === 1) {
       if (me && !me.lostAnyHeart) {
         placementXp = 750;
@@ -4147,21 +4523,39 @@ const totalPlayers = gameState.players.length || 20;
     levelsGained = (profile.level || 0) - startLevel;
     levelUpCoins = levelsGained * 100;
     profile.coins += earned + levelUpCoins;
-    unlockedThisMatch = syncLevelUnlockedSkins();
+   unlockedThisMatch = syncLevelUnlockedSkins();
     gameState.rewardsAwarded = true;
-    recordMatchStatsAndBounty(placement, me);
+    if (isGauntlet) {
+      if (gauntletCleared) {
+        if (!profile.stats) profile.stats = getDefaultStats();
+        profile.stats.gauntletsWon = (profile.stats.gauntletsWon || 0) + 1;
+        ensureDailyGauntlet();
+        profile.gauntletDaily.wonToday = true;
+      }
+    } else {
+      recordMatchStatsAndBounty(placement, me);
+    }
     saveProfile();
   }
 
   const totalCoinsEarned = earned + levelUpCoins;
 
   showScreen("gameOverScreen");
-  document.getElementById("endTrophy").textContent = placement === 1 ? "👑" : (placement === 2 ? "🥈" : (placement === 3 ? "🥉" : (placement <= 10 ? "🎖️" : "💀")));
-  document.getElementById("endHeadline").textContent = placement === 1 ? "VICTORY ROYALE!" : `Finished #${placement}`;
-  const modeSuffix = gameState.superHard
-    ? " (Super Hard 2x Mode)"
-    : (gameState.survivalMode ? " (Survival Mode)" : (gameState.mode === "mega" ? " (Mega Royale)" : ""));
-  document.getElementById("endPlacementText").textContent = `You placed #${placement} out of ${totalPlayers} players${modeSuffix}.`;
+  if (isGauntlet) {
+    document.getElementById("endTrophy").textContent = gauntletCleared ? "🏆" : (gameState.gauntletStage >= 5 ? "🎖️" : "💀");
+    document.getElementById("endHeadline").textContent = gauntletCleared ? "GAUNTLET CONQUERED!" : "GAUNTLET ENDED";
+    const stoppedBoss = (gameState.gauntletBosses || [])[gameState.gauntletStage];
+    document.getElementById("endPlacementText").textContent = gauntletCleared
+      ? `You defeated all 7 Bosses in ${gameState.gauntletCategory}!`
+      : `Defeated ${gameState.gauntletStage} / 7 Bosses in ${gameState.gauntletCategory} (Defeated by ${stoppedBoss ? stoppedBoss.difficulty : "Boss"}).`;
+  } else {
+    document.getElementById("endTrophy").textContent = placement === 1 ? "👑" : (placement === 2 ? "🥈" : (placement === 3 ? "🥉" : (placement <= 10 ? "🎖️" : "💀")));
+    document.getElementById("endHeadline").textContent = placement === 1 ? "VICTORY ROYALE!" : `Finished #${placement}`;
+    const modeSuffix = gameState.superHard
+      ? " (Super Hard 2x Mode)"
+      : (gameState.survivalMode ? " (Survival Mode)" : (gameState.mode === "mega" ? " (Mega Royale)" : ""));
+    document.getElementById("endPlacementText").textContent = `You placed #${placement} out of ${totalPlayers} players${modeSuffix}.`;
+  }
   document.getElementById("coinsEarnedText").textContent = totalCoinsEarned.toLocaleString();
   document.getElementById("xpEarnedText").textContent = totalXpEarned.toLocaleString();
 
@@ -4223,6 +4617,7 @@ function returnAfterMatchOver(openShop) {
     showScreen("menuScreen");
   }
   renderDailyBounty();
+  updateBossGauntletCardUI();
   if (openShop) {
     switchHomeTab("shopTab", document.querySelectorAll(".tab-btn")[1]);
   }
