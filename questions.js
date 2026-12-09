@@ -1115,7 +1115,7 @@ const QUESTIONS = [
   {"c": "Video Games", "q": "What is the name of the armored bounty hunter protagonist in Nintendo's 'Metroid' games?", "opts": ["Fox McCloud", "Samus Aran", "Captain Falcon", "Pit"], "a": 1},
   {"c": "Movies", "q": "Which 1999 sci-fi action film features Neo dodging bullets in 'bullet time' slow motion?", "opts": ["Blade Runner", "The Matrix", "Dark City", "Total Recall"], "a": 1},
   {"c": "Movies", "q": "Who directed both 'Schindler's List' and 'Saving Private Ryan'?", "opts": ["Martin Scorsese", "Steven Spielberg", "Francis Ford Coppola", "Clint Eastwood"], "a": 1},
-  {"c": "Movies", "q": "In 'The Dark Knight' (2008), which actor won a posthumous Oscar for playing the Joker?", "opts": ["Jack Nicholson", "Joaquin Phoenix", "Heath Ledger", "Jared Leto"], "a": 2},
+    {"c": "Movies", "q": "In Steven Spielberg's 1993 drama 'Schindler's List', which is filmed almost entirely in black-and-white, what color is the coat worn by the young girl Oskar Schindler spots in the Kraków ghetto?", "opts": ["Yellow", "Red", "Blue", "Green"], "a": 1},
   {"c": "Movies", "q": "Which 1975 thriller directed by Steven Spielberg centers on a giant man-eating great white shark?", "opts": ["Deep Blue Sea", "Jaws", "The Meg", "Open Water"], "a": 1},
   {"c": "Movies", "q": "What is the exact line Darth Vader speaks to Luke Skywalker in 'The Empire Strikes Back'?", "opts": ["Luke, I am your father", "No, I am your father", "Join me on the dark side", "Search your feelings, Luke"], "a": 1},
   {"c": "Movies", "q": "Which 1985 sci-fi comedy sends Marty McFly back to 1955 in a time-traveling DeLorean?", "opts": ["The Terminator", "Back to the Future", "Ghostbusters", "The Goonies"], "a": 1},
