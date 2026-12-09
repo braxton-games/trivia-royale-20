@@ -3490,5 +3490,16 @@ const QUESTIONS = [
   {"c": "Internet Lore & Viral Moments", "q": "Frequently debated in online dating discourse, what term refers to the practice of dating or marrying someone of higher socioeconomic status?", "opts": ["Monogamy", "Love bombing", "Hypergamy", "Situationship"], "a": 2},
   {"c": "Internet Lore & Viral Moments", "q": "In the viral YouTube animated series 'Skibidi Toilet', what objects replace the heads of the humanoid allies fighting the singing toilets?", "opts": ["Television screens and radios", "Keyboards and computer mice", "Traffic cones and streetlamps", "Security cameras and speakers"], "a": 3},
   {"c": "Internet Lore & Viral Moments", "q": "Originating from a Skrilla rap lyric and viral edits of NBA guard LaMelo Ball, what two-digit number became a ubiquitous Gen Alpha meme and hand gesture in 2025?", "opts": ["67", "42", "21", "69"], "a": 0},
-    {"c": "Movies", "q": "In the 2004 teen comedy 'Mean Girls', what color do 'The Plastics' require everyone in their clique to wear on Wednesdays?", "opts": ["Pink", "Purple", "Red", "White"], "a": 0}
+    {"c": "Movies", "q": "In the 2004 teen comedy 'Mean Girls', what color do 'The Plastics' require everyone in their clique to wear on Wednesdays?", "opts": ["Pink", "Purple", "Red", "White"], "a": 0},
+    {"c": "Quick Math", "q": "What is 27 × 3?", "opts": ["81", "71", "84", "91"], "a": 0},
+  {"c": "Quick Math", "q": "What is 49 ÷ 7?", "opts": ["6", "7", "8", "9"], "a": 1},
+  {"c": "Quick Math", "q": "What is 34 + 27?", "opts": ["51", "59", "61", "63"], "a": 2},
+  {"c": "Quick Math", "q": "What is 69 + 19?", "opts": ["78", "86", "98", "88"], "a": 3},
+  {"c": "Quick Math", "q": "What is 45 - 26?", "opts": ["19", "21", "29", "31"], "a": 0},
+  {"c": "Quick Math", "q": "What is 17 + 46?", "opts": ["53", "63", "61", "73"], "a": 1},
+  {"c": "Quick Math", "q": "What is 48 + 48?", "opts": ["86", "94", "96", "98"], "a": 2},
+  {"c": "Quick Math", "q": "What is 98 - 45?", "opts": ["43", "51", "63", "53"], "a": 3},
+  {"c": "Quick Math", "q": "What is 5 × 11?", "opts": ["55", "45", "50", "65"], "a": 0},
+  {"c": "Quick Math", "q": "What is 4 × 13?", "opts": ["48", "52", "42", "56"], "a": 1},
+  {"c": "Quick Math", "q": "What is 56 ÷ 8?", "opts": ["6", "8", "7", "9"], "a": 2},
 ];
