@@ -946,13 +946,13 @@
             <button class="btn survival" onclick="startSurvivalMode()">Play Survival Mode</button>
           </div>
 
-         <div class="card danger">
+ <div class="card danger">
             <div>
               <h3>🔥 Super Hard Mode</h3>
-              <p class="sub" style="margin-top:6px;">All 19 bots are locked to <b>Hard</b> and <b>Very Hard</b> difficulty. Lightning speed and near-perfect accuracy.</p>
+              <p class="sub" style="margin-top:6px;">All 19 bots are locked to <b>Hard</b> and <b>Very Hard</b> difficulty (with a rare chance of a <b>Master</b> bot). Lightning speed and near-perfect accuracy.</p>
               <p style="font-size:0.84rem; color:var(--gold);"><b>2X COINS:</b> 1st = 200 🪙 | 2nd–3rd = 100 🪙 | 4th–6th = 50 🪙 | 7th–10th = 20 🪙</p>
             </div>
-            <button class="btn danger" onclick="startSinglePlayer(true)">Play Super Hard (2x)</button>
+            <button id="superHardBtn" class="btn danger" onclick="startSinglePlayer(true)">Play Super Hard (2x)</button>
           </div>
 
           <div class="card mega">
@@ -1718,8 +1718,9 @@ if (typeof profile.stats.duelsPlayed !== "number") {
   ensureDailyBounty();
   ensureDailyGauntlet();
   document.getElementById("playerNameInput").value = profile.name;
-  updateHeaderHUD();
+updateHeaderHUD();
   renderDailyBounty();
+  updateSuperHardCardUI();
   updateBossGauntletCardUI();
   renderShop();
 }
@@ -2026,6 +2027,7 @@ function switchHomeTab(tabId, btnEl) {
 if (tabId === "playTab") {
     ensureDailyBounty();
     renderDailyBounty();
+    updateSuperHardCardUI();
     updateBossGauntletCardUI();
   } else if (tabId === "shopTab") {
     renderShop();
@@ -2080,6 +2082,19 @@ function ensureDailyGauntlet() {
       wonToday: false
     };
     saveProfile();
+  }
+}
+
+function updateSuperHardCardUI() {
+  const btnEl = document.getElementById("superHardBtn");
+  if (!btnEl) return;
+  const unlocked = (profile.level || 0) >= 3;
+  if (!unlocked) {
+    btnEl.disabled = true;
+    btnEl.textContent = "🔒 Unlocks at Level 3";
+  } else {
+    btnEl.disabled = false;
+    btnEl.textContent = "Play Super Hard (2x)";
   }
 }
 
@@ -2582,6 +2597,7 @@ function clearAllTimers() {
 function generateBots(count, modeType) {
   const shuffledNames = [...BOT_NAMES].sort(() => Math.random() - 0.5);
   const nonDefaultSkins = SKIN_ITEMS.filter(s => s.id !== "default");
+  const lv20PlusSkins = SKIN_ITEMS.filter(s => (s.unlockLevel || 0) >= 20);
   const bots = [];
 
   // Tone down "Very Hard" bots (0.0 = default 16.67%, 0.5 = 50% fewer / 8.33%, 0.75 = 75% fewer / 4.17%, 1.0 = none)
@@ -2592,8 +2608,13 @@ function generateBots(count, modeType) {
 
   for (let i = 0; i < count; i++) {
     let diffObj;
-   if (modeType === "superhard") {
-      diffObj = Math.random() < 0.35 ? DIFFICULTIES[5] : DIFFICULTIES[4]; // 35% Very Hard, 65% Hard
+    if (modeType === "superhard") {
+      if (Math.random() < 0.0045) {
+        // ~0.45% per bot (~1 in 12 games across 19 bots) to spawn a Master bot
+        diffObj = { key: "Master", accuracy: 1.0, minTime: 1.2, maxTime: 4.2 };
+      } else {
+        diffObj = Math.random() < 0.35 ? DIFFICULTIES[5] : DIFFICULTIES[4]; // 35% Very Hard, 65% Hard
+      }
     } else if (modeType === "online") {
       diffObj = DIFFICULTIES[Math.floor(Math.random() * 5)]; // Never Very Hard
     } else {
@@ -2605,15 +2626,32 @@ function generateBots(count, modeType) {
     }
 
     // Chance for bots to spawn with a random Prestige Skin:
-    // Very Hard: 30%, Hard: 10%, Medium: 3%
+    // Master: 100% (Lv.20+), Very Hard: 30%, Hard: 10%, Medium: 3%
     let botSkin = "default";
-    let skinChance = 0;
-    if (diffObj.key === "Very Hard") skinChance = 0.30;
-    else if (diffObj.key === "Hard") skinChance = 0.1;
-    else if (diffObj.key === "Medium") skinChance = 0.03;
+    if (diffObj.key === "Master") {
+      const masterSkinPool = lv20PlusSkins.length > 0 ? lv20PlusSkins : nonDefaultSkins;
+      if (masterSkinPool.length > 0) {
+        botSkin = masterSkinPool[Math.floor(Math.random() * masterSkinPool.length)].id;
+      }
+    } else {
+      let skinChance = 0;
+      if (diffObj.key === "Very Hard") skinChance = 0.30;
+      else if (diffObj.key === "Hard") skinChance = 0.1;
+      else if (diffObj.key === "Medium") skinChance = 0.03;
 
-    if (skinChance > 0 && nonDefaultSkins.length > 0 && Math.random() < skinChance) {
-      botSkin = nonDefaultSkins[Math.floor(Math.random() * nonDefaultSkins.length)].id;
+      if (skinChance > 0 && nonDefaultSkins.length > 0 && Math.random() < skinChance) {
+        botSkin = nonDefaultSkins[Math.floor(Math.random() * nonDefaultSkins.length)].id;
+      }
+    }
+
+    const initialPassives = [];
+    if (diffObj.key === "Master") {
+      if (Math.random() < 0.75) initialPassives.push("buffer");
+      if (Math.random() < 0.75) {
+        const otherPool = BOT_PASSIVE_POOL.filter(id => id !== "buffer");
+        initialPassives.push(otherPool[Math.floor(Math.random() * otherPool.length)]);
+      }
+      if (initialPassives.length >= 2) initialPassives.unshift("dualWielding");
     }
 
     bots.push({
@@ -2626,7 +2664,7 @@ function generateBots(count, modeType) {
       maxLives: 3,
       hasJuggernaut: false,
       hasSpeedBlitz: false,
-      passives: [],
+      passives: initialPassives,
       lastStandStreak: 0,
       bountyElims: 0,
       survivalFastWins: 0,
@@ -2658,7 +2696,7 @@ function generateBots(count, modeType) {
 
  // Independent 7% chance per roll each for a bot to spawn with Ironclad, Buzzer Beater, Last Stand, Lucky Draw, Buffer, Vampire, or Mulligan
   // plus a 5% independent chance per roll for a bot to spawn with Dual Wielding (2 passives from the pool)
-  if (bots.length > 0) {
+if (bots.length > 0) {
     for (let r = 0; r < abilityRolls; r++) {
       if (Math.random() < 0.05) {
         const dwCandidates = bots.filter(b => b.passives.length === 0);
@@ -2687,6 +2725,11 @@ function generateBots(count, modeType) {
 }
 
 function startSinglePlayer(isSuperHard) {
+  if (isSuperHard && (profile.level || 0) < 3) {
+    showToast("Reach Level 3 to unlock Super Hard Mode!");
+    updateSuperHardCardUI();
+    return;
+  }
   clearAllTimers();
   const me = {
     id: "human_me",
@@ -4616,7 +4659,8 @@ function returnAfterMatchOver(openShop) {
   } else {
     showScreen("menuScreen");
   }
-  renderDailyBounty();
+renderDailyBounty();
+  updateSuperHardCardUI();
   updateBossGauntletCardUI();
   if (openShop) {
     switchHomeTab("shopTab", document.querySelectorAll(".tab-btn")[1]);
