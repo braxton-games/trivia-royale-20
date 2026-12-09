@@ -2646,7 +2646,7 @@ function generateBots(count, modeType) {
 
     const initialPassives = [];
     if (diffObj.key === "Master") {
-      if (Math.random() < 0.75) initialPassives.push("buffer");
+      if (Math.random() < 0.95) initialPassives.push("buffer");
       if (Math.random() < 0.75) {
         const otherPool = BOT_PASSIVE_POOL.filter(id => id !== "buffer");
         initialPassives.push(otherPool[Math.floor(Math.random() * otherPool.length)]);
@@ -2961,7 +2961,7 @@ function generateGauntletBosses() {
 
   // Stage 7 Final Boss: Master (100% accuracy, Very Hard speed, 1 heart, 75% Buffer + 75% another passive, 100% Lv.20+ skin)
   const masterPassives = [];
-  if (Math.random() < 0.75) {
+  if (Math.random() < 0.95) {
     masterPassives.push("buffer");
   }
   if (Math.random() < 0.75) {
