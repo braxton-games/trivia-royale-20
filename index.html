@@ -3173,6 +3173,18 @@ function startNextRound() {
   };
   gameState.preRoundBuffs = {};
   gameState.roundSubmissions = {};
+ if (gameState.survivalMode || gameState.mode === "survival") {
+    alive.forEach(p => {
+      if (p.isBot && p.diffSpec && !p._survivalAccAdjusted) {
+        p.diffSpec = {
+          ...p.diffSpec,
+          accuracy: Math.max(0.22, p.diffSpec.accuracy * 0.82)
+        };
+        p._survivalAccAdjusted = true;
+      }
+    });
+  }
+
   gameState.currentQuestion = pickRandomQuestion();
   gameState.nextQuestionCategory = gameState.currentQuestion ? gameState.currentQuestion.c : "Trivia";
   if (gameState.mode === "gauntlet") {
