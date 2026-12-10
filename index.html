@@ -306,10 +306,30 @@
     font-weight: 800;
     white-space: nowrap;
   }
-  .sb-passive-sub {
+.sb-passive-sub {
     font-size: 0.72rem;
     font-weight: 700;
     color: #d8b4fe;
+    margin-top: 2px;
+    line-height: 1.25;
+  }
+  .ultra-passive-inline-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.22);
+    border: 1px solid rgba(251, 191, 36, 0.7);
+    color: #fde047;
+    font-size: 0.74rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .sb-ultra-passive-sub {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #fbbf24;
     margin-top: 2px;
     line-height: 1.25;
   }
@@ -987,9 +1007,10 @@
       </div>
       <!-- SHOP TAB -->
       <div id="shopTab" class="home-tab" style="display:none;">
-        <div class="shop-subtabs">
+      <div class="shop-subtabs">
           <button class="shop-subtab-btn active" onclick="switchShopSubTab('consumablesSubTab', this)">⚡ Consumable Power-Ups</button>
           <button class="shop-subtab-btn" onclick="switchShopSubTab('passivesSubTab', this)">🔮 Passive Abilities</button>
+          <button class="shop-subtab-btn" onclick="switchShopSubTab('ultraPassivesSubTab', this)">🌟 Ultra Passives</button>
           <button class="shop-subtab-btn" onclick="switchShopSubTab('skinsSubTab', this)">✨ Prestige Skins</button>
         </div>
 
@@ -998,13 +1019,22 @@
           <div class="grid-3" id="powerupShopGrid" style="margin-bottom:12px;"></div>
         </div>
 
-        <div id="passivesSubTab" class="shop-subtab" style="display:none;">
+       <div id="passivesSubTab" class="shop-subtab" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
             <h3 style="margin:0;">🔮 Passive Abilities (Permanent Unlocks)</h3>
             <span id="equippedPassiveStatusBadge" class="pill" style="color:#d8b4fe; border-color:rgba(192,132,252,0.5);">Equipped: None (0/1)</span>
           </div>
           <p class="sub" style="margin-bottom:12px;">Non-consumable abilities unlocked permanently with coins. Equip 1 at a time (or 2 with <b>Dual Wielding</b>).</p>
           <div class="grid-3" id="passiveShopGrid" style="margin-bottom:12px;"></div>
+        </div>
+
+        <div id="ultraPassivesSubTab" class="shop-subtab" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <h3 style="margin:0; color:#fde047;">🌟 Ultra Passives (Tiered Endgame Abilities)</h3>
+            <span id="equippedUltraPassiveStatusBadge" class="pill" style="color:#fde047; border-color:rgba(251,191,36,0.6);">Locked</span>
+          </div>
+          <p class="sub" style="margin-bottom:12px;">Separate from normal passives—equip 1 Ultra Passive alongside your normal passives (or 2 with <b>True Master</b>). Upgradeable from <b>Level I</b> to <b>Level V</b>.</p>
+          <div id="ultraPassiveShopContainer" style="margin-bottom:12px;"></div>
         </div>
 
         <div id="skinsSubTab" class="shop-subtab" style="display:none;">
@@ -1030,7 +1060,8 @@
             <li><b>1v1 Pairings:</b> Each round, surviving players face off with a <b>20-second timer</b> (or <b>10 seconds</b> if either player activates <b>Sudden Death</b>). If an odd number remain, one player receives a Bye.</li>
             <li><b>Winning a Duel (Standard):</b> Fastest <b>correct</b> answer wins. The loser loses 1 life (or 2 lives with <b>Double Jeopardy</b> or <b>Buzzer Beater</b>).</li>
             <li><b>Survival Mode (🛡️):</b> Available in Single Player and Private Online Rooms. Players and bots <b>only lose a heart if they get the question wrong or run out of time</b>—if both answer right, neither loses a life! Plus, answering correctly <b>before your opponent</b> awards <b>+1 🪙</b> per question.</li>
-            <li><b>Passive Abilities (🔮):</b> Permanent non-consumable perks bought in the Shop. Equip 1 at a time (or 2 with <b>Dual Wielding</b>). Bots also have a 7% independent chance each to spawn with <i>Ironclad</i>, <i>Buzzer Beater</i>, <i>Last Stand</i>, <i>Lucky Draw</i>, <i>Buffer</i>, <i>Vampire</i>, or <i>Mulligan</i> (max 1 bot per ability).</li>
+         <li><b>Passive Abilities (🔮):</b> Permanent non-consumable perks bought in the Shop. Equip 1 at a time (or 2 with <b>Dual Wielding</b>). Bots also have a 7% independent chance each to spawn with <i>Ironclad</i>, <i>Buzzer Beater</i>, <i>Last Stand</i>, <i>Lucky Draw</i>, <i>Buffer</i>, <i>Vampire</i>, or <i>Mulligan</i> (max 1 bot per ability).</li>
+            <li><b>Ultra Passives (🌟):</b> Unlockable after owning all 10 normal passives + <b>30,000 🪙</b>. Equip 1 (or 2 with <b>True Master</b>) alongside normal passives and upgrade each from <b>Level I to V</b>: <i>Specialist</i>, <i>Phoenix</i>, <i>Streak Master</i>, and <i>Life Leecher</i>. Hard &amp; Very Hard bots have a 0.1% chance and Master bots have a 5% chance to spawn with a random Level I–V Ultra Passive.</li>
             <li><b>Bot Prestige Skins:</b> Bots have a chance to spawn wearing random Prestige Skins based on difficulty: <b>Very Hard (30%)</b>, <b>Hard (10%)</b>, and <b>Medium (3%)</b>.</li>
             <li><b>Answer Streaks (🔥):</b> Players who answer 3+ questions in a row right and before their opponent earn a flame badge showing their live streak, which carries across games.</li>
             <li><b>Ties &amp; Double Misses:</b> If both answer wrong (or time out), <b>both lose 1 life</b>. If both answer right in the exact same time, <b>neither loses a life</b> (and <b>Lucky Draw</b> grants +1 ❤️!).</li>
@@ -1155,9 +1186,10 @@
         <div class="vs-cards-row">
           <div class="vs-fighter-card me-card">
             <div id="vsLeftTag" style="font-size:0.78rem; color:var(--accent); font-weight:800;">YOU</div>
-            <div class="vs-name-row">
+<div class="vs-name-row">
               <div id="vsLeftName" style="font-size:1.25rem; font-weight:900; max-width:100%;">Player</div>
               <span id="vsLeftPassiveBadge" class="passive-inline-badge" style="display:none;"></span>
+              <span id="vsLeftUltraPassiveBadge" class="ultra-passive-inline-badge" style="display:none;"></span>
             </div>
             <div id="vsLeftSkin" class="skin-badge skin-default">Rookie</div>
             <div id="vsLeftDiff" class="diff-tag" style="font-size:0.78rem; display:none;">Medium</div>
@@ -1169,9 +1201,10 @@
 
           <div class="vs-fighter-card opp-card">
             <div id="vsRightTag" style="font-size:0.78rem; color:var(--orange); font-weight:800;">OPPONENT</div>
-            <div class="vs-name-row">
+   <div class="vs-name-row">
               <div id="vsRightName" style="font-size:1.25rem; font-weight:900; max-width:100%;">Bot</div>
               <span id="vsRightPassiveBadge" class="passive-inline-badge" style="display:none;"></span>
+              <span id="vsRightUltraPassiveBadge" class="ultra-passive-inline-badge" style="display:none;"></span>
             </div>
             <div id="vsRightSkin" class="skin-badge skin-default" style="display:none;">Rookie</div>
             <div id="vsRightDiff" class="diff-tag" style="font-size:0.8rem;">Medium</div>
@@ -1428,12 +1461,57 @@ const PASSIVE_ITEMS = [
     desc: "40% chance to recover +1 ❤️ whenever you deal the eliminating blow on an opponent."
   },
   {
+ {
     id: "dualWielding",
     name: "⚔️ Dual Wielding",
     shortName: "Dual Wielding",
     cost: 15000,
     isSlotUpgrade: true,
     desc: "Permanent upgrade that lets you equip 2 passive abilities at once."
+  }
+];
+
+const ULTRA_TAB_UNLOCK_COST = 30000;
+const ULTRA_TRUE_MASTER_COST = 500000;
+const ROMAN_NUMERALS = ["", "I", "II", "III", "IV", "V"];
+const BOT_ULTRA_PASSIVE_POOL = ["phoenix", "lifeLeecher", "streakMaster"];
+
+const ULTRA_PASSIVE_ITEMS = [
+  {
+    id: "specialist",
+    name: "📚 Specialist",
+    shortName: "Specialist",
+    costs: [15000, 15000, 20000, 25000, 35000],
+    values: [0.50, 0.65, 0.75, 0.85, 0.95],
+    valueLabels: ["50%", "65%", "75%", "85%", "95%"],
+    desc: "At the start of a match, rolls a chance to prime a category swap. The first time one of your Bottom 10 categories comes up in a duel, it swaps the question for both you and your opponent to one of your Top 10 categories."
+  },
+  {
+    id: "phoenix",
+    name: "🔥🦅 Phoenix",
+    shortName: "Phoenix",
+    costs: [25000, 25000, 30000, 40000, 50000],
+    values: [0.20, 0.30, 0.40, 0.45, 0.50],
+    valueLabels: ["20%", "30%", "40%", "45%", "50%"],
+    desc: "Chance to survive a lethal blow at 1 ❤️ instead of being eliminated. Can only trigger once per match."
+  },
+  {
+    id: "streakMaster",
+    name: "🔥🛡️ Streak Master",
+    shortName: "Streak Master",
+    costs: [35000, 35000, 45000, 55000, 70000],
+    values: [0.75, 0.85, 0.90, 0.95, 1.00],
+    valueLabels: ["75%", "85%", "90%", "95%", "100%"],
+    desc: "While on a duel win streak of 5 or more, rolls every round until you lose your streak to automatically gain a free Aegis Life Shield."
+  },
+  {
+    id: "lifeLeecher",
+    name: "🩸 Life Leecher",
+    shortName: "Life Leecher",
+    costs: [50000, 60000, 70000, 85000, 100000],
+    values: [0.05, 0.065, 0.08, 0.09, 0.10],
+    valueLabels: ["5%", "6.5%", "8%", "9%", "10%"],
+    desc: "Every time you beat an opponent in a duel and take one of their hearts, rolls a chance to gain +1 ❤️ (can overheal past max lives)."
   }
 ];
 
@@ -1552,8 +1630,12 @@ let profile = {
     suddenDeath: 0,
     speedBlitz: 0
   },
-  unlockedPassives: [],
+unlockedPassives: [],
   equippedPassives: [],
+  ultraTabUnlocked: false,
+  ultraPassives: {},
+  ultraTrueMaster: false,
+  equippedUltraPassives: [],
  unlockedSkins: ["default"],
   equippedSkin: "default",
 currentStreak: 0,
@@ -1621,6 +1703,48 @@ function formatPassivesText(passivesArr) {
   return list.map(p => p.name).join(" • ");
 }
 
+function toRoman(num) {
+  const n = Math.max(1, Math.min(5, Number(num) || 1));
+  return ROMAN_NUMERALS[n] || "I";
+}
+
+function hasUltraPassive(player, ultraId) {
+  return !!(player && Array.isArray(player.ultraPassives) && player.ultraPassives.some(u => u && u.id === ultraId));
+}
+
+function getUltraPassiveLevel(player, ultraId) {
+  if (!player || !Array.isArray(player.ultraPassives)) return 0;
+  const found = player.ultraPassives.find(u => u && u.id === ultraId);
+  return found ? Math.max(1, Math.min(5, Number(found.level) || 1)) : 0;
+}
+
+function getUltraPassiveValue(ultraId, level) {
+  const item = ULTRA_PASSIVE_ITEMS.find(u => u.id === ultraId);
+  if (!item) return 0;
+  const idx = Math.max(0, Math.min(4, (Number(level) || 1) - 1));
+  return item.values[idx];
+}
+
+function getPlayerEquippedUltraObjects() {
+  if (!profile.ultraTabUnlocked || !Array.isArray(profile.equippedUltraPassives)) return [];
+  return profile.equippedUltraPassives
+    .filter(id => (profile.ultraPassives && (profile.ultraPassives[id] || 0) >= 1))
+    .map(id => ({ id, level: Math.max(1, Math.min(5, Number(profile.ultraPassives[id]) || 1)) }));
+}
+
+function formatUltraPassivesText(ultraArr) {
+  if (!Array.isArray(ultraArr) || ultraArr.length === 0) return "";
+  return ultraArr
+    .map(u => {
+      if (!u || !u.id) return null;
+      const item = ULTRA_PASSIVE_ITEMS.find(x => x.id === u.id);
+      if (!item) return null;
+      return `${item.shortName} ${toRoman(u.level || 1)}`;
+    })
+    .filter(Boolean)
+    .join(" • ");
+}
+
 function syncLevelUnlockedSkins() {
   if (!Array.isArray(profile.unlockedSkins)) profile.unlockedSkins = ["default"];
   const newlyUnlocked = [];
@@ -1676,11 +1800,22 @@ function loadProfile() {
     }
   } catch (e) {}
 
-  // Sanitize equipped passives against max slots (1 default, 2 with Dual Wielding)
+// Sanitize equipped passives against max slots (1 default, 2 with Dual Wielding)
   const maxSlots = profile.unlockedPassives.includes("dualWielding") ? 2 : 1;
   profile.equippedPassives = profile.equippedPassives
     .filter(id => id !== "dualWielding" && profile.unlockedPassives.includes(id))
     .slice(0, maxSlots);
+
+  // Sanitize Ultra Passives
+  if (!profile.ultraPassives || typeof profile.ultraPassives !== "object") {
+    profile.ultraPassives = {};
+  }
+  profile.ultraTabUnlocked = !!profile.ultraTabUnlocked;
+  profile.ultraTrueMaster = !!profile.ultraTrueMaster;
+  const maxUltraSlots = profile.ultraTrueMaster ? 2 : 1;
+  profile.equippedUltraPassives = (Array.isArray(profile.equippedUltraPassives) ? profile.equippedUltraPassives : [])
+    .filter(id => (profile.ultraPassives[id] || 0) >= 1)
+    .slice(0, maxUltraSlots);
 
   while (profile.xp >= getXpForNextLevel(profile.level)) {
     profile.xp -= getXpForNextLevel(profile.level);
@@ -1857,8 +1992,124 @@ function renderShop() {
         </div>
         ${actionBtn}
       `;
-      passiveGrid.appendChild(div);
+passiveGrid.appendChild(div);
     });
+  }
+
+  // 2.5 Ultra Passives
+  const ultraContainer = document.getElementById("ultraPassiveShopContainer");
+  const ultraStatusBadge = document.getElementById("equippedUltraPassiveStatusBadge");
+  if (ultraContainer) {
+    ultraContainer.innerHTML = "";
+    const allNormalOwned = PASSIVE_ITEMS.every(p => profile.unlockedPassives.includes(p.id));
+    const ownedNormalCount = PASSIVE_ITEMS.filter(p => profile.unlockedPassives.includes(p.id)).length;
+
+    if (!profile.ultraTabUnlocked) {
+      if (ultraStatusBadge) {
+        ultraStatusBadge.textContent = "🔒 Locked";
+      }
+      const lockCard = document.createElement("div");
+      lockCard.className = "card gauntlet";
+      lockCard.innerHTML = `
+        <div>
+          <h3 style="color:#fde047; margin-bottom:6px;">🔒 Unlock the Ultra Passives Vault</h3>
+          <p class="sub" style="margin-bottom:10px;">Unlocking Ultra Passives requires owning <b>all ${PASSIVE_ITEMS.length} normal Passive Abilities</b> (including <b>Dual Wielding</b>) and paying a one-time <b>${ULTRA_TAB_UNLOCK_COST.toLocaleString()} 🪙</b> entry fee.</p>
+          <div style="display:flex; flex-direction:column; gap:6px; font-size:0.88rem; margin-bottom:8px;">
+            <div>${allNormalOwned ? "✅" : "⬜"} <b>Step 1:</b> Own all normal passives (<b>${ownedNormalCount} / ${PASSIVE_ITEMS.length}</b> owned)</div>
+            <div>${profile.coins >= ULTRA_TAB_UNLOCK_COST ? "✅" : "⬜"} <b>Step 2:</b> Pay <b>${ULTRA_TAB_UNLOCK_COST.toLocaleString()} 🪙</b> to unlock the Ultra Passives tab</div>
+          </div>
+        </div>
+        <button class="btn gold" ${(!allNormalOwned || profile.coins < ULTRA_TAB_UNLOCK_COST) ? "disabled" : ""} onclick="unlockUltraPassivesTab()">
+          ${!allNormalOwned ? `Unlock All Normal Passives First (${ownedNormalCount}/${PASSIVE_ITEMS.length})` : `Unlock Ultra Passives Tab (${ULTRA_TAB_UNLOCK_COST.toLocaleString()} 🪙)`}
+        </button>
+      `;
+      ultraContainer.appendChild(lockCard);
+    } else {
+      const maxUltraSlots = profile.ultraTrueMaster ? 2 : 1;
+      const eqUltraText = formatUltraPassivesText(getPlayerEquippedUltraObjects());
+      if (ultraStatusBadge) {
+        ultraStatusBadge.textContent = `Equipped (${profile.equippedUltraPassives.length}/${maxUltraSlots}): ${eqUltraText || "None"}`;
+      }
+
+      const grid = document.createElement("div");
+      grid.className = "grid-3";
+
+      // True Master slot upgrade card
+      const tmCard = document.createElement("div");
+      tmCard.className = `card ${profile.ultraTrueMaster ? "gauntlet" : ""}`;
+      tmCard.innerHTML = `
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <h4 style="color:#fde047;">👑 True Master</h4>
+            <span class="pill gauntlet">${profile.ultraTrueMaster ? "Active (2 Slots)" : "Slot Upgrade"}</span>
+          </div>
+          <p class="sub" style="margin-top:6px; margin-bottom:0;">Permanent endgame mastery that allows you to equip <b>2 Ultra Passives</b> at once alongside your normal passives.</p>
+        </div>
+        ${profile.ultraTrueMaster
+          ? `<button class="btn secondary" disabled>2 Ultra Passive Slots Unlocked ✓</button>`
+          : `<button class="btn gold" ${profile.coins < ULTRA_TRUE_MASTER_COST ? "disabled" : ""} onclick="buyTrueMaster()">Buy for ${ULTRA_TRUE_MASTER_COST.toLocaleString()} 🪙</button>`
+        }
+      `;
+      grid.appendChild(tmCard);
+
+      // Tiered Ultra Passive cards
+      ULTRA_PASSIVE_ITEMS.forEach(item => {
+        const curLevel = Math.max(0, Math.min(5, Number(profile.ultraPassives[item.id]) || 0));
+        const equipped = curLevel >= 1 && profile.equippedUltraPassives.includes(item.id);
+
+        const tierBreakdown = item.valueLabels.map((lbl, idx) => {
+          const lvlNum = idx + 1;
+          const isCur = curLevel === lvlNum;
+          return isCur
+            ? `<b style="color:#fde047; text-decoration:underline;">Lv.${toRoman(lvlNum)}: ${lbl}</b>`
+            : `Lv.${toRoman(lvlNum)}: ${lbl}`;
+        }).join(" • ");
+
+        let statePill = "";
+        if (equipped) {
+          statePill = `<span class="pill gauntlet">Lv.${toRoman(curLevel)} • Equipped ✓</span>`;
+        } else if (curLevel >= 1) {
+          statePill = `<span class="pill" style="color:#fde047; border-color:rgba(251,191,36,0.5);">Level ${toRoman(curLevel)}</span>`;
+        } else {
+          statePill = `<span class="pill">Locked</span>`;
+        }
+
+        let buttonsHtml = "";
+        if (curLevel === 0) {
+          const unlockCost = item.costs[0];
+          buttonsHtml = `<button class="btn gold" ${profile.coins < unlockCost ? "disabled" : ""} onclick="buyOrUpgradeUltraPassive('${item.id}')">Unlock Lv. I (${unlockCost.toLocaleString()} 🪙)</button>`;
+        } else {
+          const equipBtn = equipped
+            ? `<button class="btn secondary" onclick="toggleEquipUltraPassive('${item.id}')">Unequip</button>`
+            : `<button class="btn" onclick="toggleEquipUltraPassive('${item.id}')">Equip ${item.shortName} ${toRoman(curLevel)}</button>`;
+
+          if (curLevel < 5) {
+            const nextCost = item.costs[curLevel];
+            const upgBtn = `<button class="btn gold" ${profile.coins < nextCost ? "disabled" : ""} onclick="buyOrUpgradeUltraPassive('${item.id}')">Upgrade → Lv. ${toRoman(curLevel + 1)} (${nextCost.toLocaleString()} 🪙)</button>`;
+            buttonsHtml = `<div style="display:flex; flex-direction:column; gap:6px;">${upgBtn}${equipBtn}</div>`;
+          } else {
+            buttonsHtml = `<div style="display:flex; flex-direction:column; gap:6px;"><button class="btn secondary" disabled>MAX LEVEL (V) ⭐</button>${equipBtn}</div>`;
+          }
+        }
+
+        const card = document.createElement("div");
+        card.className = `card ${equipped ? "gauntlet" : ""}`;
+        card.innerHTML = `
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <h4 style="color:#fde047;">${item.name}</h4>
+              ${statePill}
+            </div>
+            <p class="sub" style="margin-top:6px; margin-bottom:8px;">${item.desc}</p>
+            <div style="font-size:0.76rem; color:var(--muted); line-height:1.4;">${tierBreakdown}</div>
+          </div>
+          ${buttonsHtml}
+        `;
+        grid.appendChild(card);
+      });
+
+      ultraContainer.appendChild(grid);
+    }
   }
 
   // 3. Prestige Skins
@@ -1984,9 +2235,84 @@ function toggleEquipPassive(id) {
     }
     profile.equippedPassives.push(id);
   }
-  saveProfile();
+saveProfile();
   renderShop();
   showToast("Passive equipped!");
+}
+
+function unlockUltraPassivesTab() {
+  if (profile.ultraTabUnlocked) return;
+  const allNormalOwned = PASSIVE_ITEMS.every(p => profile.unlockedPassives.includes(p.id));
+  if (!allNormalOwned) {
+    showToast("Unlock all normal Passive Abilities first!");
+    return;
+  }
+  if (profile.coins < ULTRA_TAB_UNLOCK_COST) return;
+  profile.coins -= ULTRA_TAB_UNLOCK_COST;
+  profile.ultraTabUnlocked = true;
+  saveProfile();
+  renderShop();
+  showToast("🌟 Ultra Passives Vault unlocked!");
+}
+
+function buyTrueMaster() {
+  if (!profile.ultraTabUnlocked || profile.ultraTrueMaster) return;
+  if (profile.coins < ULTRA_TRUE_MASTER_COST) return;
+  profile.coins -= ULTRA_TRUE_MASTER_COST;
+  profile.ultraTrueMaster = true;
+  saveProfile();
+  renderShop();
+  showToast("👑 True Master unlocked! You can now equip 2 Ultra Passives at once!");
+}
+
+function buyOrUpgradeUltraPassive(id) {
+  if (!profile.ultraTabUnlocked) return;
+  const item = ULTRA_PASSIVE_ITEMS.find(u => u.id === id);
+  if (!item) return;
+  const curLevel = Math.max(0, Math.min(5, Number(profile.ultraPassives[id]) || 0));
+  if (curLevel >= 5) return;
+  const cost = item.costs[curLevel];
+  if (profile.coins < cost) return;
+
+  profile.coins -= cost;
+  const newLevel = curLevel + 1;
+  profile.ultraPassives[id] = newLevel;
+
+  const maxUltraSlots = profile.ultraTrueMaster ? 2 : 1;
+  if (curLevel === 0 && profile.equippedUltraPassives.length < maxUltraSlots && !profile.equippedUltraPassives.includes(id)) {
+    profile.equippedUltraPassives.push(id);
+  }
+  saveProfile();
+  renderShop();
+  showToast(curLevel === 0
+    ? `🌟 Unlocked ${item.shortName} ${toRoman(newLevel)}!`
+    : `⬆️ Upgraded ${item.shortName} to Level ${toRoman(newLevel)}!`);
+}
+
+function toggleEquipUltraPassive(id) {
+  if (!profile.ultraTabUnlocked || (profile.ultraPassives[id] || 0) < 1) return;
+  const maxUltraSlots = profile.ultraTrueMaster ? 2 : 1;
+
+  if (profile.equippedUltraPassives.includes(id)) {
+    profile.equippedUltraPassives = profile.equippedUltraPassives.filter(p => p !== id);
+    saveProfile();
+    renderShop();
+    showToast("Ultra Passive unequipped.");
+    return;
+  }
+
+  if (maxUltraSlots === 1) {
+    profile.equippedUltraPassives = [id];
+  } else {
+    if (profile.equippedUltraPassives.length >= 2) {
+      showToast("You already have 2 Ultra Passives equipped! Unequip one first.");
+      return;
+    }
+    profile.equippedUltraPassives.push(id);
+  }
+  saveProfile();
+  renderShop();
+  showToast("🌟 Ultra Passive equipped!");
 }
 
 function equipSkin(id) {
@@ -2364,21 +2690,13 @@ function recordMatchStatsAndBounty(placement, me) {
   });
 }
 
-function renderStatsTab() {
-  const container = document.getElementById("statsContainer");
-  if (!container) return;
+function getPlayerTopAndBottomCategories() {
   if (!profile.stats) profile.stats = getDefaultStats();
   const s = profile.stats;
-
- const accuracy = s.totalAnswered > 0 ? ((s.totalCorrect / s.totalAnswered) * 100).toFixed(1) : "0.0";
-  const winRate = s.gamesPlayed > 0 ? ((s.wins / s.gamesPlayed) * 100).toFixed(1) : "0.0";
-  const top3Rate = s.gamesPlayed > 0 ? ((s.top3 / s.gamesPlayed) * 100).toFixed(1) : "0.0";
-  const duelDenominator = Math.max(s.duelsPlayed || 0, s.duelsWon || 0);
-  const duelWinRate = duelDenominator > 0 ? ((s.duelsWon / duelDenominator) * 100).toFixed(1) : "0.0";
-  // Filter categories that have 15+ questions in questions.js
-  const qualCatSet = new Set(getCategoriesWithMinQuestions(15).map(c => c.category));
+  const qualList = getCategoriesWithMinQuestions(15);
+  const qualCatSet = new Set(qualList.map(c => c.category));
   const qualCountsMap = {};
-  getCategoriesWithMinQuestions(15).forEach(c => { qualCountsMap[c.category] = c.count; });
+  qualList.forEach(c => { qualCountsMap[c.category] = c.count; });
 
   const allQualifiedPlayed = Object.entries(s.categories || {})
     .filter(([cat, data]) => qualCatSet.has(cat) && data && data.total > 0)
@@ -2390,9 +2708,9 @@ function renderStatsTab() {
       poolSize: qualCountsMap[cat] || 15
     }));
 
-const minAnswersPerCategory = 5; // Change this to require more or fewer answers per category
+  const minAnswersPerCategory = 5;
   const rankedCats = allQualifiedPlayed.filter(c => c.total >= minAnswersPerCategory);
-const maxPerList = 10;
+  const maxPerList = 10;
   const bestLimit = Math.min(maxPerList, Math.ceil(rankedCats.length / 2));
   const bestCats = [...rankedCats]
     .sort((a, b) => (b.pct - a.pct) || (b.total - a.total))
@@ -2406,6 +2724,22 @@ const maxPerList = 10;
   const worstCats = [...worstPool]
     .sort((a, b) => (a.pct - b.pct) || (b.total - a.total))
     .slice(0, maxPerList);
+
+  return { bestCats, worstCats };
+}
+
+function renderStatsTab() {
+  const container = document.getElementById("statsContainer");
+  if (!container) return;
+  if (!profile.stats) profile.stats = getDefaultStats();
+  const s = profile.stats;
+
+ const accuracy = s.totalAnswered > 0 ? ((s.totalCorrect / s.totalAnswered) * 100).toFixed(1) : "0.0";
+  const winRate = s.gamesPlayed > 0 ? ((s.wins / s.gamesPlayed) * 100).toFixed(1) : "0.0";
+  const top3Rate = s.gamesPlayed > 0 ? ((s.top3 / s.gamesPlayed) * 100).toFixed(1) : "0.0";
+  const duelDenominator = Math.max(s.duelsPlayed || 0, s.duelsWon || 0);
+  const duelWinRate = duelDenominator > 0 ? ((s.duelsWon / duelDenominator) * 100).toFixed(1) : "0.0";
+ const { bestCats, worstCats } = getPlayerTopAndBottomCategories();
 
   const renderCatList = (list, isBest) => {
     if (list.length === 0) {
@@ -2644,7 +2978,7 @@ function generateBots(count, modeType) {
       }
     }
 
-    const initialPassives = [];
+   const initialPassives = [];
     if (diffObj.key === "Master") {
       if (Math.random() < 0.95) initialPassives.push("buffer");
       if (Math.random() < 0.75) {
@@ -2652,6 +2986,17 @@ function generateBots(count, modeType) {
         initialPassives.push(otherPool[Math.floor(Math.random() * otherPool.length)]);
       }
       if (initialPassives.length >= 2) initialPassives.unshift("dualWielding");
+    }
+
+    const initialUltraPassives = [];
+    let ultraSpawnChance = 0;
+    if (diffObj.key === "Master") ultraSpawnChance = 0.05;
+    else if (diffObj.key === "Hard" || diffObj.key === "Very Hard") ultraSpawnChance = 0.001;
+
+    if (ultraSpawnChance > 0 && Math.random() < ultraSpawnChance) {
+      const randUltraId = BOT_ULTRA_PASSIVE_POOL[Math.floor(Math.random() * BOT_ULTRA_PASSIVE_POOL.length)];
+      const randUltraLvl = Math.floor(Math.random() * 5) + 1;
+      initialUltraPassives.push({ id: randUltraId, level: randUltraLvl });
     }
 
     bots.push({
@@ -2665,6 +3010,8 @@ function generateBots(count, modeType) {
       hasJuggernaut: false,
       hasSpeedBlitz: false,
       passives: initialPassives,
+      ultraPassives: initialUltraPassives,
+      phoenixUsed: false,
       lastStandStreak: 0,
       bountyElims: 0,
       survivalFastWins: 0,
@@ -2739,8 +3086,12 @@ function startSinglePlayer(isSuperHard) {
     lives: 3,
     maxLives: 3,
     hasJuggernaut: false,
-    hasSpeedBlitz: false,
+   hasSpeedBlitz: false,
     passives: [...(profile.equippedPassives || [])],
+    ultraPassives: getPlayerEquippedUltraObjects(),
+    phoenixUsed: false,
+    _specialistArmed: initSpecialistForMatch(),
+    _specialistUsedThisMatch: false,
     lastStandStreak: 0,
     bountyElims: 0,
     survivalFastWins: 0,
@@ -2798,8 +3149,12 @@ function startSurvivalMode() {
     lives: 3,
     maxLives: 3,
     hasJuggernaut: false,
-    hasSpeedBlitz: false,
+  hasSpeedBlitz: false,
     passives: [...(profile.equippedPassives || [])],
+    ultraPassives: getPlayerEquippedUltraObjects(),
+    phoenixUsed: false,
+    _specialistArmed: initSpecialistForMatch(),
+    _specialistUsedThisMatch: false,
     lastStandStreak: 0,
     bountyElims: 0,
     survivalFastWins: 0,
@@ -2857,8 +3212,12 @@ function startMegaRoyale() {
     lives: 3,
     maxLives: 3,
     hasJuggernaut: false,
-    hasSpeedBlitz: false,
+  hasSpeedBlitz: false,
     passives: [...(profile.equippedPassives || [])],
+    ultraPassives: getPlayerEquippedUltraObjects(),
+    phoenixUsed: false,
+    _specialistArmed: initSpecialistForMatch(),
+    _specialistUsedThisMatch: false,
     lastStandStreak: 0,
     bountyElims: 0,
     survivalFastWins: 0,
@@ -2935,6 +3294,14 @@ function generateGauntletBosses() {
       passives.push(randomPid);
     }
 
+ const bossUltraPassives = [];
+    const bossUltraChance = (diffObj.key === "Hard" || diffObj.key === "Very Hard") ? 0.001 : 0;
+    if (bossUltraChance > 0 && Math.random() < bossUltraChance) {
+      const randUltraId = BOT_ULTRA_PASSIVE_POOL[Math.floor(Math.random() * BOT_ULTRA_PASSIVE_POOL.length)];
+      const randUltraLvl = Math.floor(Math.random() * 5) + 1;
+      bossUltraPassives.push({ id: randUltraId, level: randUltraLvl });
+    }
+
     bosses.push({
       id: "gauntlet_boss_" + i,
       name: shuffledNames[i % shuffledNames.length],
@@ -2946,6 +3313,8 @@ function generateGauntletBosses() {
       hasJuggernaut: false,
       hasSpeedBlitz: false,
       passives,
+      ultraPassives: bossUltraPassives,
+      phoenixUsed: false,
       lastStandStreak: 0,
       bountyElims: 0,
       survivalFastWins: 0,
@@ -2977,6 +3346,13 @@ function generateGauntletBosses() {
     ? masterSkinPool[Math.floor(Math.random() * masterSkinPool.length)].id
     : "cosmic";
 
+const masterUltraPassives = [];
+  if (Math.random() < 0.05) {
+    const randUltraId = BOT_ULTRA_PASSIVE_POOL[Math.floor(Math.random() * BOT_ULTRA_PASSIVE_POOL.length)];
+    const randUltraLvl = Math.floor(Math.random() * 5) + 1;
+    masterUltraPassives.push({ id: randUltraId, level: randUltraLvl });
+  }
+
   bosses.push({
     id: "gauntlet_boss_6",
     name: "Grandmaster",
@@ -2988,6 +3364,8 @@ function generateGauntletBosses() {
     hasJuggernaut: false,
     hasSpeedBlitz: false,
     passives: masterPassives,
+    ultraPassives: masterUltraPassives,
+    phoenixUsed: false,
     lastStandStreak: 0,
     bountyElims: 0,
     survivalFastWins: 0,
@@ -3035,8 +3413,12 @@ function startBossGauntlet() {
     lives: 3,
     maxLives: 3,
     hasJuggernaut: false,
-    hasSpeedBlitz: false,
+  hasSpeedBlitz: false,
     passives: [...(profile.equippedPassives || [])],
+    ultraPassives: getPlayerEquippedUltraObjects(),
+    phoenixUsed: false,
+    _specialistArmed: initSpecialistForMatch(),
+    _specialistUsedThisMatch: false,
     lastStandStreak: 0,
     bountyElims: 0,
     survivalFastWins: 0,
@@ -3086,6 +3468,31 @@ function startBossGauntlet() {
     rewardsAwarded: false
   };
   startNextRound();
+}
+
+function initSpecialistForMatch() {
+  const equippedUltras = getPlayerEquippedUltraObjects();
+  const specObj = equippedUltras.find(u => u.id === "specialist");
+  if (!specObj) return false;
+  const chance = getUltraPassiveValue("specialist", specObj.level);
+  return Math.random() < chance;
+}
+
+function pickQuestionFromCategoryList(categoryList) {
+  if (typeof QUESTIONS === "undefined" || !Array.isArray(QUESTIONS) || !Array.isArray(categoryList) || categoryList.length === 0) {
+    return null;
+  }
+  const catSet = new Set(categoryList);
+  const matching = [];
+  QUESTIONS.forEach((q, idx) => {
+    if (q && catSet.has(q.c)) matching.push({ q, idx });
+  });
+  if (matching.length === 0) return null;
+  let available = matching.filter(e => !gameState.usedQuestionIndices.has(e.idx));
+  if (available.length === 0) available = matching;
+  const picked = available[Math.floor(Math.random() * available.length)];
+  gameState.usedQuestionIndices.add(picked.idx);
+  return picked.q;
 }
 
 function pickRandomQuestion() {
@@ -3182,12 +3589,49 @@ gameState.currentQuestion = pickRandomQuestion();
     gameState.currentPairings = buildPairings(alive);
   }
 
-  // Ironclad passive: On every question, 10% chance for a free automatic Aegis Life Shield
+  // Specialist Ultra Passive: if primed at match start, swap the 1st Bottom 10 duel category to a Top 10 category for both players
+  if (gameState.mode !== "gauntlet" && gameState.currentQuestion) {
+    const { bestCats, worstCats } = getPlayerTopAndBottomCategories();
+    const bottomNames = new Set(worstCats.map(c => c.category));
+    const topNames = bestCats.map(c => c.category);
+    const myId = myPeerOrLocalId();
+    const me = alive.find(p => p.id === myId);
+    const inDuel = gameState.currentPairings.some(([a, b]) => (a === myId && b) || (b === myId && a));
+
+    if (me && inDuel && hasUltraPassive(me, "specialist") && me._specialistArmed && !me._specialistUsedThisMatch) {
+      const oldCat = gameState.currentQuestion.c;
+      if (bottomNames.has(oldCat) && topNames.length > 0) {
+        const swappedQ = pickQuestionFromCategoryList(topNames);
+        if (swappedQ) {
+          me._specialistUsedThisMatch = true;
+          gameState.currentQuestion = swappedQ;
+          gameState.nextQuestionCategory = swappedQ.c;
+          if (!gameState.preRoundBuffs[myId]) gameState.preRoundBuffs[myId] = {};
+          gameState.preRoundBuffs[myId].specialistTriggered = {
+            from: oldCat,
+            to: swappedQ.c,
+            level: getUltraPassiveLevel(me, "specialist")
+          };
+        }
+      }
+    }
+  }
+
+  // Ironclad & Streak Master: roll automatic round-start Aegis Life Shields
   alive.forEach(p => {
     if (hasPassive(p, "ironclad") && Math.random() < 0.1) {
       if (!gameState.preRoundBuffs[p.id]) gameState.preRoundBuffs[p.id] = {};
       gameState.preRoundBuffs[p.id].shield = true;
       gameState.preRoundBuffs[p.id].ironcladTriggered = true;
+    }
+    if (hasUltraPassive(p, "streakMaster") && (p.streak || 0) >= 5) {
+      const smLvl = getUltraPassiveLevel(p, "streakMaster");
+      const smChance = getUltraPassiveValue("streakMaster", smLvl);
+      if (Math.random() < smChance) {
+        if (!gameState.preRoundBuffs[p.id]) gameState.preRoundBuffs[p.id] = {};
+        gameState.preRoundBuffs[p.id].shield = true;
+        gameState.preRoundBuffs[p.id].streakMasterTriggered = smLvl;
+      }
     }
   });
 
@@ -3212,7 +3656,15 @@ function formatBuffLabels(buffObj, playerObj) {
     if (buffObj.suddenDeath) tags.push("⏱️ Sudden Death (10s)");
     if (buffObj.fiftyFiftyUsed) tags.push("✂️ 50/50");
     if (buffObj.freeze) tags.push("❄️ Cryo +3s");
-    if (buffObj.shield) tags.push(buffObj.ironcladTriggered ? "🛡️ Ironclad Shield" : "🛡️ Life Shield");
+  if (buffObj.shield) {
+      if (buffObj.streakMasterTriggered) {
+        tags.push(`🔥🛡️ Streak Master ${toRoman(buffObj.streakMasterTriggered)} Shield`);
+      } else if (buffObj.ironcladTriggered) {
+        tags.push("🛡️ Ironclad Shield");
+      } else {
+        tags.push("🛡️ Life Shield");
+      }
+    }
     if (buffObj.heartBargain) tags.push("💝 Heart Bargain");
     if (buffObj.doubleJeopardy) tags.push("⚡ Double Jeopardy");
     if (buffObj.juggernaut) tags.push("🦾 Juggernaut (5 ❤️)");
@@ -3231,7 +3683,8 @@ function triggerOpponentPowerupNotification(oppName, powerupType) {
     heartBargain: "💝 Heart Bargain (Gains +1 ❤️ if they beat you!)",
     freeze: "❄️ Cryo Delay (+3.0s added to your answer time!)",
     shield: "🛡️ Aegis Life Shield (Protected from losing a heart!)",
-    ironclad: "🛡️ Ironclad (10% proc triggered a free Aegis Life Shield for this question!)",
+   ironclad: "🛡️ Ironclad (10% proc triggered a free Aegis Life Shield for this question!)",
+    streakMaster: "🔥🛡️ Streak Master (5+ duel win streak triggered a free Aegis Life Shield!)",
     fiftyFifty: "✂️ 50/50 Sabotage (Eliminated 2 wrong choices for themselves!)",
     speedBlitz: "💨 Speed Blitz (-0.5s subtracted from their answer time all match!)",
     juggernaut: "🦾 Juggernaut (Started the match with 5 ❤️!)"
@@ -3254,8 +3707,16 @@ function showPreRoundVSScreen() {
   const alive = gameState.players.filter(p => p.lives > 0);
   const isSpectating = !me || me.lives <= 0;
 
-  // Apply local Ironclad proc if host/singleplayer rolled it for us
-  if (!isSpectating && gameState.preRoundBuffs?.[myId]?.ironcladTriggered) {
+// Apply local Ironclad, Streak Master & Specialist procs if rolled for us
+  if (!isSpectating && gameState.preRoundBuffs?.[myId]?.specialistTriggered) {
+    const sp = gameState.preRoundBuffs[myId].specialistTriggered;
+    showToast(`📚 Specialist ${toRoman(sp.level)} triggered! Swapped ${sp.from} → ${sp.to}!`);
+  }
+  if (!isSpectating && gameState.preRoundBuffs?.[myId]?.streakMasterTriggered) {
+    const smLvl = gameState.preRoundBuffs[myId].streakMasterTriggered;
+    gameState.roundBuffs.shield = true;
+    showToast(`🔥🛡️ Streak Master ${toRoman(smLvl)} triggered! Free Aegis Life Shield active!`);
+  } else if (!isSpectating && gameState.preRoundBuffs?.[myId]?.ironcladTriggered) {
     gameState.roundBuffs.shield = true;
     showToast("🛡️ Ironclad triggered! Free Aegis Life Shield active for this question!");
   }
@@ -3316,8 +3777,9 @@ function showPreRoundVSScreen() {
     rightPlayer = gameState.players.find(p => p.id === firstPair[1]) || null;
   }
 
-  // Populate Left Card
+ // Populate Left Card
   const leftPassiveEl = document.getElementById("vsLeftPassiveBadge");
+  const leftUltraPassiveEl = document.getElementById("vsLeftUltraPassiveBadge");
   const leftDiffEl = document.getElementById("vsLeftDiff");
   if (leftPlayer) {
     document.getElementById("vsLeftName").innerHTML = formatPlayerNameHTML(leftPlayer);
@@ -3327,6 +3789,15 @@ function showPreRoundVSScreen() {
       leftPassiveEl.style.display = "inline-flex";
     } else {
       leftPassiveEl.style.display = "none";
+    }
+    const leftUltraText = formatUltraPassivesText(leftPlayer.ultraPassives);
+    if (leftUltraPassiveEl) {
+      if (leftUltraText) {
+        leftUltraPassiveEl.textContent = `🌟 ${leftUltraText}`;
+        leftUltraPassiveEl.style.display = "inline-flex";
+      } else {
+        leftUltraPassiveEl.style.display = "none";
+      }
     }
 
     const skinObj = SKIN_ITEMS.find(s => s.id === leftPlayer.skin) || SKIN_ITEMS[0];
@@ -3353,8 +3824,9 @@ function showPreRoundVSScreen() {
     document.getElementById("vsLeftLivesText").textContent = `${leftPlayer.lives} ${leftPlayer.lives === 1 ? "Life" : "Lives"} Left`;
   }
 
-  // Populate Right Card
+// Populate Right Card
   const rightPassiveEl = document.getElementById("vsRightPassiveBadge");
+  const rightUltraPassiveEl = document.getElementById("vsRightUltraPassiveBadge");
   const rightSkinEl = document.getElementById("vsRightSkin");
   if (rightPlayer) {
     document.getElementById("vsRightTag").textContent = isSpectating ? "SURVIVOR 2" : "OPPONENT";
@@ -3365,6 +3837,15 @@ function showPreRoundVSScreen() {
       rightPassiveEl.style.display = "inline-flex";
     } else {
       rightPassiveEl.style.display = "none";
+    }
+    const rightUltraText = formatUltraPassivesText(rightPlayer.ultraPassives);
+    if (rightUltraPassiveEl) {
+      if (rightUltraText) {
+        rightUltraPassiveEl.textContent = `🌟 ${rightUltraText}`;
+        rightUltraPassiveEl.style.display = "inline-flex";
+      } else {
+        rightUltraPassiveEl.style.display = "none";
+      }
     }
 
     const oppSkinObj = SKIN_ITEMS.find(s => s.id === rightPlayer.skin) || SKIN_ITEMS[0];
@@ -3381,8 +3862,9 @@ function showPreRoundVSScreen() {
     document.getElementById("vsRightLivesText").textContent = `${rightPlayer.lives} ${rightPlayer.lives === 1 ? "Life" : "Lives"} Left`;
   } else {
     document.getElementById("vsRightTag").textContent = "BYE ROUND";
-    document.getElementById("vsRightName").textContent = "No Opponent";
+   document.getElementById("vsRightName").textContent = "No Opponent";
     rightPassiveEl.style.display = "none";
+    if (rightUltraPassiveEl) rightUltraPassiveEl.style.display = "none";
     rightSkinEl.style.display = "none";
     document.getElementById("vsRightDiff").textContent = "Safe This Round";
     document.getElementById("vsRightHearts").textContent = "🛡️";
@@ -3399,8 +3881,12 @@ function showPreRoundVSScreen() {
   }
 
   // Notify if facing an Ironclad shield, Juggernaut Round 1 bot, or 4% bot power-up (Double Jeopardy, Heart Bargain, Aegis Life Shield, or Sudden Death)
-  if (!isSpectating && rightPlayer) {
-    if (gameState.preRoundBuffs?.[rightPlayer.id]?.ironcladTriggered) {
+ if (!isSpectating && rightPlayer) {
+    if (gameState.preRoundBuffs?.[rightPlayer.id]?.streakMasterTriggered) {
+      gameState.botPuTimeout = setTimeout(() => {
+        triggerOpponentPowerupNotification(rightPlayer.name, "streakMaster");
+      }, 650);
+    } else if (gameState.preRoundBuffs?.[rightPlayer.id]?.ironcladTriggered) {
       gameState.botPuTimeout = setTimeout(() => {
         triggerOpponentPowerupNotification(rightPlayer.name, "ironclad");
       }, 650);
@@ -4006,14 +4492,26 @@ const q = gameState.currentQuestion;
     const prevLivesA = pA.lives;
     const prevLivesB = pB.lives;
 
+ let tookHeartA = false;
+    let tookHeartB = false;
+
     if (loseA) {
       if (bufferA) {
         reason += ` (⏳ <b>${pA.name}</b>'s <b>Buffer</b> triggered within ${diffA.toFixed(2)}s — no life lost!)`;
       } else if (buffsA.shield) {
         reason += ` (<b>${pA.name}</b>'s Life Shield blocked the damage!)`;
       } else {
+        tookHeartA = true;
         pA.lives = Math.max(0, pA.lives - damageToA);
         pA.lostAnyHeart = true;
+        if (pA.lives === 0 && hasUltraPassive(pA, "phoenix") && !pA.phoenixUsed) {
+          const phLvl = getUltraPassiveLevel(pA, "phoenix");
+          if (Math.random() < getUltraPassiveValue("phoenix", phLvl)) {
+            pA.lives = 1;
+            pA.phoenixUsed = true;
+            reason += ` 🔥🦅 <b>${pA.name}</b>'s <b>Phoenix ${toRoman(phLvl)}</b> triggered — survived at 1 ❤️!`;
+          }
+        }
         if (pA.lives === 0 && pA.eliminatedRound === null) pA.eliminatedRound = gameState.round;
       }
     }
@@ -4023,8 +4521,17 @@ const q = gameState.currentQuestion;
       } else if (buffsB.shield) {
         reason += ` (<b>${pB.name}</b>'s Life Shield blocked the damage!)`;
       } else {
+        tookHeartB = true;
         pB.lives = Math.max(0, pB.lives - damageToB);
         pB.lostAnyHeart = true;
+        if (pB.lives === 0 && hasUltraPassive(pB, "phoenix") && !pB.phoenixUsed) {
+          const phLvl = getUltraPassiveLevel(pB, "phoenix");
+          if (Math.random() < getUltraPassiveValue("phoenix", phLvl)) {
+            pB.lives = 1;
+            pB.phoenixUsed = true;
+            reason += ` 🔥🦅 <b>${pB.name}</b>'s <b>Phoenix ${toRoman(phLvl)}</b> triggered — survived at 1 ❤️!`;
+          }
+        }
         if (pB.lives === 0 && pB.eliminatedRound === null) pB.eliminatedRound = gameState.round;
       }
     }
@@ -4043,9 +4550,27 @@ const q = gameState.currentQuestion;
       }
     }
 
-    // Did player answer right and before their opponent?
+ // Did player answer right and before their opponent?
     const beatOppA = rightA && (!rightB || timeA < timeB);
     const beatOppB = rightB && (!rightA || timeB < timeA);
+
+    // Life Leecher Ultra Passive: roll when beating opponent and taking one of their hearts (can overheal)
+    if (beatOppA && tookHeartB && hasUltraPassive(pA, "lifeLeecher")) {
+      const llLvl = getUltraPassiveLevel(pA, "lifeLeecher");
+      if (Math.random() < getUltraPassiveValue("lifeLeecher", llLvl)) {
+        pA.lives += 1;
+        pA.maxLives = Math.max(pA.maxLives || 3, pA.lives);
+        reason += ` 🩸 <b>${pA.name}</b>'s <b>Life Leecher ${toRoman(llLvl)}</b> stole +1 ❤️!`;
+      }
+    }
+    if (beatOppB && tookHeartA && hasUltraPassive(pB, "lifeLeecher")) {
+      const llLvl = getUltraPassiveLevel(pB, "lifeLeecher");
+      if (Math.random() < getUltraPassiveValue("lifeLeecher", llLvl)) {
+        pB.lives += 1;
+        pB.maxLives = Math.max(pB.maxLives || 3, pB.lives);
+        reason += ` 🩸 <b>${pB.name}</b>'s <b>Life Leecher ${toRoman(llLvl)}</b> stole +1 ❤️!`;
+      }
+    }
 
     // Survival Mode bonus: +1 coins per question answered correctly and before your opponent
     if (gameState.survivalMode && beatOppA) {
@@ -4295,14 +4820,17 @@ function renderScoreboard(duelLogs) {
     const diffLabel = p.isBot ? `<span class="diff-tag">${p.difficulty}</span>` : `<span class="diff-tag" style="color:var(--accent);">Human</span>`;
     const botSkinObj = (p.isBot && p.skin && p.skin !== "default") ? SKIN_ITEMS.find(s => s.id === p.skin) : null;
     const botSkinTag = botSkinObj ? `<span class="skin-badge ${botSkinObj.css}" style="padding:1px 6px; font-size:0.68rem;">${botSkinObj.name}</span>` : "";
-    const passiveLabel = formatPassivesText(p.passives);
+   const passiveLabel = formatPassivesText(p.passives);
     const passiveSubHtml = passiveLabel ? `<div class="sb-passive-sub">🔮 ${escapeHtml(passiveLabel)}</div>` : "";
+    const ultraLabel = formatUltraPassivesText(p.ultraPassives);
+    const ultraSubHtml = ultraLabel ? `<div class="sb-ultra-passive-sub">🌟 ${escapeHtml(ultraLabel)}</div>` : "";
     item.innerHTML = `
       <div style="display:flex; flex-direction:column; min-width:0; flex:1;">
         <div style="display:flex; align-items:center; gap:5px; min-width:0; flex-wrap:wrap;">
           <b style="min-width:0; display:inline-flex; max-width:100%;">${formatPlayerNameHTML(p)}</b> ${botSkinTag} ${diffLabel}
         </div>
         ${passiveSubHtml}
+        ${ultraSubHtml}
       </div>
       <div style="flex-shrink:0;">${p.lives > 0 ? renderHearts(p.lives, p.maxLives || 3) : "💀"}</div>
     `;
@@ -4806,9 +5334,10 @@ function probePublicSlot(slotNum) {
     conn.send({
       type: "JOIN_PUBLIC_HELLO",
       id: probePeer.id,
-      name: profile.name || "Player",
+     name: profile.name || "Player",
       skin: profile.equippedSkin,
       passives: [...(profile.equippedPassives || [])],
+      ultraPassives: getPlayerEquippedUltraObjects(),
       streak: profile.currentStreak || 0
     });
   });
@@ -5103,10 +5632,11 @@ function joinOnlineRoom() {
       hostConn.send({
         type: "JOIN_HELLO",
         id: peer.id,
-        name: profile.name || "Player",
-        skin: profile.equippedSkin,
-        passives: [...(profile.equippedPassives || [])],
-        streak: profile.currentStreak || 0
+      name: profile.name || "Player",
+      skin: profile.equippedSkin,
+      passives: [...(profile.equippedPassives || [])],
+      ultraPassives: getPlayerEquippedUltraObjects(),
+      streak: profile.currentStreak || 0
       });
     });
     hostConn.on("data", data => handleClientReceive(data));
@@ -5156,12 +5686,13 @@ function handleHostReceive(conn, data) {
       return;
     }
 
-    clientConns.push({
+  clientConns.push({
       conn,
       id: data.id,
       name: data.name,
       skin: data.skin,
       passives: Array.isArray(data.passives) ? data.passives : [],
+      ultraPassives: Array.isArray(data.ultraPassives) ? data.ultraPassives : [],
       streak: Number(data.streak) || 0
     });
     updateOnlineWaitingList();
@@ -5195,12 +5726,13 @@ function handleHostReceive(conn, data) {
 
     if (clientConns.length >= 19) return;
 
-    clientConns.push({
+   clientConns.push({
       conn,
       id: data.id,
       name: data.name,
       skin: data.skin,
       passives: Array.isArray(data.passives) ? data.passives : [],
+      ultraPassives: Array.isArray(data.ultraPassives) ? data.ultraPassives : [],
       streak: Number(data.streak) || 0
     });
     updateOnlineWaitingList();
@@ -5406,6 +5938,7 @@ function getLobbyHumansList() {
     name: profile.name || "Host",
     skin: profile.equippedSkin,
     passives: [...(profile.equippedPassives || [])],
+    ultraPassives: getPlayerEquippedUltraObjects(),
     streak: profile.currentStreak || 0
   }];
   clientConns.forEach(c => {
@@ -5416,6 +5949,7 @@ function getLobbyHumansList() {
       name: c.name,
       skin: c.skin,
       passives: Array.isArray(c.passives) ? c.passives : [],
+      ultraPassives: Array.isArray(c.ultraPassives) ? c.ultraPassives : [],
       streak: c.streak || 0
     });
   });
@@ -5446,12 +5980,15 @@ function renderLobbyHumans(humans) {
     const div = document.createElement("div");
     div.className = "sb-item me";
     const nameHtml = formatPlayerNameHTML({ name: h.name, isBot: false, streak: h.streak || 0 });
-    const passiveLabel = formatPassivesText(h.passives);
+   const passiveLabel = formatPassivesText(h.passives);
     const passiveHtml = passiveLabel ? `<div class="sb-passive-sub">🔮 ${escapeHtml(passiveLabel)}</div>` : "";
+    const ultraLabel = formatUltraPassivesText(h.ultraPassives);
+    const ultraHtml = ultraLabel ? `<div class="sb-ultra-passive-sub">🌟 ${escapeHtml(ultraLabel)}</div>` : "";
     div.innerHTML = `
       <div style="display:flex; flex-direction:column; min-width:0; flex:1;">
         <b style="min-width:0; display:inline-flex; max-width:100%;">${nameHtml}</b>
         ${passiveHtml}
+        ${ultraHtml}
       </div>
       <span class="diff-tag">${idx === 0 ? "HOST" : "PLAYER"}</span>
     `;
@@ -5473,8 +6010,12 @@ function hostStartOnlineMatch() {
     lives: 3,
     maxLives: 3,
     hasJuggernaut: false,
-    hasSpeedBlitz: false,
+   hasSpeedBlitz: false,
     passives: Array.isArray(h.passives) ? [...h.passives] : [],
+    ultraPassives: Array.isArray(h.ultraPassives) ? [...h.ultraPassives] : [],
+    phoenixUsed: false,
+    _specialistArmed: i === 0 ? initSpecialistForMatch() : false,
+    _specialistUsedThisMatch: false,
     lastStandStreak: 0,
     bountyElims: 0,
     survivalFastWins: 0,
