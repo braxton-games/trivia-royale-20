@@ -2615,7 +2615,7 @@ function generateBots(count, modeType) {
       } else {
         diffObj = Math.random() < 0.35 ? DIFFICULTIES[5] : DIFFICULTIES[4]; // 35% Very Hard, 65% Hard
       }
-    } else if (modeType === "online") {
+   } else if (modeType === "online" || modeType === "survival") {
       diffObj = DIFFICULTIES[Math.floor(Math.random() * 5)]; // Never Very Hard
     } else {
       const reduction = VERY_HARD_REDUCTION[modeType] || 0;
@@ -2810,7 +2810,7 @@ function startSurvivalMode() {
     lostAnyHeart: false,
     isMe: true
   };
-  const bots = generateBots(19, "normal");
+const bots = generateBots(19, "survival");
   gameState = {
     mode: "survival",
     superHard: false,
@@ -3173,19 +3173,7 @@ function startNextRound() {
   };
   gameState.preRoundBuffs = {};
   gameState.roundSubmissions = {};
- if (gameState.survivalMode || gameState.mode === "survival") {
-    alive.forEach(p => {
-      if (p.isBot && p.diffSpec && !p._survivalAccAdjusted) {
-        p.diffSpec = {
-          ...p.diffSpec,
-          accuracy: Math.max(0.22, p.diffSpec.accuracy * 0.81)
-        };
-        p._survivalAccAdjusted = true;
-      }
-    });
-  }
-
-  gameState.currentQuestion = pickRandomQuestion();
+gameState.currentQuestion = pickRandomQuestion();
   gameState.nextQuestionCategory = gameState.currentQuestion ? gameState.currentQuestion.c : "Trivia";
   if (gameState.mode === "gauntlet") {
     const curBoss = gameState.gauntletBosses[gameState.gauntletStage];
