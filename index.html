@@ -3178,7 +3178,7 @@ function startNextRound() {
       if (p.isBot && p.diffSpec && !p._survivalAccAdjusted) {
         p.diffSpec = {
           ...p.diffSpec,
-          accuracy: Math.max(0.22, p.diffSpec.accuracy * 0.82)
+          accuracy: Math.max(0.22, p.diffSpec.accuracy * 0.12)
         };
         p._survivalAccAdjusted = true;
       }
