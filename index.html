@@ -1029,7 +1029,7 @@
             <li><b>6-Second Matchup &amp; Category Preview:</b> Before every question, a 6-second VS screen reveals your opponent, the <b>next question's category</b>, equipped passive abilities, both players' remaining lives, and lets you arm Consumable Power-Ups.</li>
             <li><b>1v1 Pairings:</b> Each round, surviving players face off with a <b>20-second timer</b> (or <b>10 seconds</b> if either player activates <b>Sudden Death</b>). If an odd number remain, one player receives a Bye.</li>
             <li><b>Winning a Duel (Standard):</b> Fastest <b>correct</b> answer wins. The loser loses 1 life (or 2 lives with <b>Double Jeopardy</b> or <b>Buzzer Beater</b>).</li>
-            <li><b>Survival Mode (🛡️):</b> Available in Single Player and Private Online Rooms. Players and bots <b>only lose a heart if they get the question wrong or run out of time</b>—if both answer right, neither loses a life! Plus, answering correctly <b>before your opponent</b> awards <b>+2 🪙</b> per question.</li>
+            <li><b>Survival Mode (🛡️):</b> Available in Single Player and Private Online Rooms. Players and bots <b>only lose a heart if they get the question wrong or run out of time</b>—if both answer right, neither loses a life! Plus, answering correctly <b>before your opponent</b> awards <b>+1 🪙</b> per question.</li>
             <li><b>Passive Abilities (🔮):</b> Permanent non-consumable perks bought in the Shop. Equip 1 at a time (or 2 with <b>Dual Wielding</b>). Bots also have a 7% independent chance each to spawn with <i>Ironclad</i>, <i>Buzzer Beater</i>, <i>Last Stand</i>, <i>Lucky Draw</i>, <i>Buffer</i>, <i>Vampire</i>, or <i>Mulligan</i> (max 1 bot per ability).</li>
             <li><b>Bot Prestige Skins:</b> Bots have a chance to spawn wearing random Prestige Skins based on difficulty: <b>Very Hard (30%)</b>, <b>Hard (10%)</b>, and <b>Medium (3%)</b>.</li>
             <li><b>Answer Streaks (🔥):</b> Players who answer 3+ questions in a row right and before their opponent earn a flame badge showing their live streak, which carries across games.</li>
@@ -3275,7 +3275,7 @@ function showPreRoundVSScreen() {
   const vsSubtitleEl = document.getElementById("vsSubtitleText");
   if (vsSubtitleEl) {
     vsSubtitleEl.textContent = gameState.survivalMode
-      ? "Survival Mode: Only lose a ❤️ on wrong answers/timeouts — answer correctly before your opponent for +2 🪙!"
+      ? "Survival Mode: Only lose a ❤️ on wrong answers/timeouts — answer correctly before your opponent for +1 🪙!"
       : "Activate Power-Ups now before the question starts!";
   }
 
@@ -3711,7 +3711,7 @@ if (isSpectating && (gameState.mode === "single" || gameState.mode === "superhar
     document.getElementById("arenaOppBuffsList").textContent = oppTags.length ? oppTags.join(", ") : "None";
 
     const modeNotices = [];
-    if (gameState.survivalMode) modeNotices.push("🛡️ SURVIVAL MODE (+2 🪙 faster correct)");
+    if (gameState.survivalMode) modeNotices.push("🛡️ SURVIVAL MODE (+1 🪙 faster correct)");
     if (isMySuddenDeath) modeNotices.push("⏱️ SUDDEN DEATH: 10s CLOCK!");
     const noticeEl = document.getElementById("activeBuffNotice");
     noticeEl.textContent = modeNotices.join(" • ");
@@ -4047,14 +4047,14 @@ const q = gameState.currentQuestion;
     const beatOppA = rightA && (!rightB || timeA < timeB);
     const beatOppB = rightB && (!rightA || timeB < timeA);
 
-    // Survival Mode bonus: +2 coins per question answered correctly and before your opponent
+    // Survival Mode bonus: +1 coins per question answered correctly and before your opponent
     if (gameState.survivalMode && beatOppA) {
       pA.survivalFastWins = (pA.survivalFastWins || 0) + 1;
-      reason += ` 🪙 <b>${pA.name}</b> answered correctly first (+2 🪙)!`;
+      reason += ` 🪙 <b>${pA.name}</b> answered correctly first (+1 🪙)!`;
     }
     if (gameState.survivalMode && beatOppB) {
       pB.survivalFastWins = (pB.survivalFastWins || 0) + 1;
-      reason += ` 🪙 <b>${pB.name}</b> answered correctly first (+2 🪙)!`;
+      reason += ` 🪙 <b>${pB.name}</b> answered correctly first (+1 🪙)!`;
     }
 
     // Eliminating blow passives: Bounty Hunter & Vampire (40% chance to recover 1 heart)
@@ -4472,9 +4472,9 @@ const isGauntlet = gameState.mode === "gauntlet";
   const bountyCoins = hasBountyHunter ? (bountyCount * 2) : 0;
   const bountyXp = hasBountyHunter ? (bountyCount * 2) : 0;
 
-  // Survival Mode bonus: +2 coins per question answered correctly and before your opponent
+  // Survival Mode bonus: +1 coin per question answered correctly and before your opponent
   const survivalFastCount = (gameState.survivalMode && me) ? (me.survivalFastWins || 0) : 0;
-  const survivalSpeedCoins = survivalFastCount * 2;
+  const survivalSpeedCoins = survivalFastCount * 1;
 
   const earned = placementCoins + bountyCoins + survivalSpeedCoins;
 
@@ -4976,7 +4976,7 @@ function updatePrivateRoomModeUI() {
   if (survBtn) survBtn.classList.toggle("active-survival", privateRoomSurvivalMode);
   if (descEl) {
     descEl.textContent = privateRoomSurvivalMode
-      ? "Survival Mode: Only lose a ❤️ on wrong answers/timeouts, plus +2 🪙 per faster correct answer!"
+      ? "Survival Mode: Only lose a ❤️ on wrong answers/timeouts, plus +1 🪙 per faster correct answer!"
       : "Standard Royale: Slower correct answer loses 1 ❤️.";
   }
 }
