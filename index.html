@@ -532,9 +532,102 @@
     border-color: var(--accent);
     box-shadow: 0 0 20px rgba(56, 189, 248, 0.16);
   }
-  .vs-fighter-card.opp-card {
+ .vs-fighter-card.opp-card {
     border-color: var(--orange);
     box-shadow: 0 0 20px rgba(249, 115, 22, 0.16);
+  }
+
+  /* Animated VS Nameplate Auras */
+  @keyframes auraEmerald {
+    0%, 100% { border-color: #10b981; box-shadow: 0 0 14px rgba(16, 185, 129, 0.45), inset 0 0 10px rgba(16, 185, 129, 0.15); }
+    50% { border-color: #6ee7b7; box-shadow: 0 0 26px rgba(52, 211, 153, 0.85), inset 0 0 16px rgba(52, 211, 153, 0.25); }
+  }
+  @keyframes auraInferno {
+    0%, 100% { border-color: #f97316; box-shadow: 0 0 16px rgba(249, 115, 22, 0.6), 0 0 28px rgba(239, 68, 68, 0.35); }
+    33% { border-color: #ef4444; box-shadow: 0 0 24px rgba(239, 68, 68, 0.85), 0 0 36px rgba(245, 158, 11, 0.45); }
+    66% { border-color: #fbbf24; box-shadow: 0 0 20px rgba(251, 191, 36, 0.75), 0 0 32px rgba(234, 88, 12, 0.5); }
+  }
+  @keyframes auraDiamond {
+    0%, 100% { border-color: #bae6fd; box-shadow: 0 0 16px rgba(186, 230, 253, 0.55), inset 0 0 12px rgba(255, 255, 255, 0.15); }
+    50% { border-color: #ffffff; box-shadow: 0 0 28px rgba(125, 211, 252, 0.95), 0 0 40px rgba(255, 255, 255, 0.5); }
+  }
+  @keyframes auraLightning {
+    0%, 100% { border-color: #38bdf8; box-shadow: 0 0 16px rgba(56, 189, 248, 0.65); }
+    20% { border-color: #e0f2fe; box-shadow: 0 0 30px rgba(125, 211, 252, 1), 0 0 42px rgba(139, 92, 246, 0.7); }
+    40% { border-color: #818cf8; box-shadow: 0 0 14px rgba(129, 140, 248, 0.5); }
+    75% { border-color: #f0f9ff; box-shadow: 0 0 28px rgba(56, 189, 248, 0.95); }
+  }
+  @keyframes auraCrimson {
+    0%, 100% { border-color: #b91c1c; box-shadow: 0 0 14px rgba(185, 28, 28, 0.55); }
+    50% { border-color: #f87171; box-shadow: 0 0 28px rgba(239, 68, 68, 0.9), inset 0 0 14px rgba(220, 38, 38, 0.25); }
+  }
+  @keyframes auraIcy {
+    0%, 100% { border-color: #06b6d4; box-shadow: 0 0 16px rgba(6, 182, 212, 0.55), inset 0 0 12px rgba(165, 243, 252, 0.18); }
+    50% { border-color: #a5f3fc; box-shadow: 0 0 28px rgba(34, 211, 238, 0.9), inset 0 0 18px rgba(207, 250, 254, 0.3); }
+  }
+  @keyframes auraPrismatic {
+    0% { border-color: #ef4444; box-shadow: 0 0 22px rgba(239, 68, 68, 0.75); }
+    20% { border-color: #f59e0b; box-shadow: 0 0 22px rgba(245, 158, 11, 0.75); }
+    40% { border-color: #22c55e; box-shadow: 0 0 22px rgba(34, 197, 94, 0.75); }
+    60% { border-color: #38bdf8; box-shadow: 0 0 22px rgba(56, 189, 248, 0.75); }
+    80% { border-color: #a855f7; box-shadow: 0 0 22px rgba(168, 85, 247, 0.75); }
+    100% { border-color: #ef4444; box-shadow: 0 0 22px rgba(239, 68, 68, 0.75); }
+  }
+  @keyframes auraCelestial {
+    0%, 100% { border-color: #fde047; box-shadow: 0 0 20px rgba(253, 224, 71, 0.7), 0 0 34px rgba(255, 255, 255, 0.35); }
+    50% { border-color: #ffffff; box-shadow: 0 0 32px rgba(251, 191, 36, 0.95), 0 0 46px rgba(254, 249, 195, 0.7); }
+  }
+  @keyframes auraBlackhole {
+    0%, 100% { border-color: #18181b; box-shadow: 0 0 18px rgba(249, 115, 22, 0.85), 0 0 32px rgba(147, 51, 234, 0.65), inset 0 0 18px rgba(0, 0, 0, 0.9); }
+    50% { border-color: #fb923c; box-shadow: 0 0 26px rgba(234, 88, 12, 1), 0 0 42px rgba(168, 85, 247, 0.85), inset 0 0 22px rgba(0, 0, 0, 0.95); }
+  }
+
+  .aura-emerald { animation: auraEmerald 2.4s infinite ease-in-out; }
+  .aura-inferno { animation: auraInferno 1.6s infinite ease-in-out; }
+  .aura-diamond { animation: auraDiamond 2.2s infinite ease-in-out; }
+  .aura-lightning { animation: auraLightning 1.4s infinite linear; }
+  .aura-crimson { animation: auraCrimson 1.8s infinite ease-in-out; }
+  .aura-icy { animation: auraIcy 2.5s infinite ease-in-out; }
+  .aura-prismatic { animation: auraPrismatic 3.6s infinite linear; }
+  .aura-celestial { animation: auraCelestial 2.2s infinite ease-in-out; }
+  .aura-blackhole { background: radial-gradient(circle at center, #050508 35%, #181024 100%) !important; animation: auraBlackhole 2.0s infinite ease-in-out; }
+
+  .aura-preview-box {
+    background: #0f172a;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 0.9rem;
+    margin: 8px 0;
+  }
+
+  /* Custom Elimination Banner Callout */
+  .elim-banner-callout {
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.18), rgba(239, 68, 68, 0.16));
+    color: #fef3c7;
+  }
+  .elim-banner-callout.banner-shadow {
+    border-color: rgba(168, 85, 247, 0.65);
+    background: linear-gradient(90deg, rgba(88, 28, 135, 0.35), rgba(15, 23, 42, 0.85));
+    color: #f3e8ff;
+  }
+  .elim-banner-callout.banner-lightning {
+    border-color: rgba(56, 189, 248, 0.7);
+    background: linear-gradient(90deg, rgba(14, 116, 144, 0.35), rgba(30, 58, 138, 0.45));
+    color: #e0f2fe;
+  }
+  .elim-banner-callout.banner-erased {
+    border-color: rgba(244, 63, 94, 0.75);
+    background: linear-gradient(90deg, rgba(136, 19, 55, 0.4), rgba(17, 24, 39, 0.9));
+    color: #ffe4e6;
   }
   .vs-emblem {
     background: linear-gradient(135deg, #ef4444, #b91c1c);
@@ -937,9 +1030,10 @@
         </div>
       </div>
 
-     <div class="nav-tabs">
+   <div class="nav-tabs">
         <button class="tab-btn active" onclick="switchHomeTab('playTab', this)">⚔️ Play Modes</button>
         <button class="tab-btn" onclick="switchHomeTab('shopTab', this)">🛒 Power-Up &amp; Skin Shop</button>
+        <button class="tab-btn" onclick="switchHomeTab('cosmeticsTab', this)">🎨 Auras &amp; Banners</button>
         <button class="tab-btn" onclick="switchHomeTab('statsTab', this)">📊 Stats</button>
         <button class="tab-btn" onclick="switchHomeTab('rulesTab', this)">📜 Rules &amp; Rewards</button>
       </div>
@@ -1043,6 +1137,11 @@
           <div class="theme-filter-bar" id="skinThemeFilters"></div>
           <div id="skinShopContainer"></div>
         </div>
+      </div>
+
+   <!-- AURAS & BANNERS TAB -->
+      <div id="cosmeticsTab" class="home-tab" style="display:none;">
+        <div id="cosmeticsContainer"></div>
       </div>
 
      <!-- STATS TAB -->
@@ -1183,8 +1282,8 @@
         </div>
         <p id="vsSubtitleText" class="sub" style="margin-bottom:8px;">Activate Power-Ups now before the question starts!</p>
 
-        <div class="vs-cards-row">
-          <div class="vs-fighter-card me-card">
+      <div class="vs-cards-row">
+          <div id="vsLeftCard" class="vs-fighter-card me-card">
             <div id="vsLeftTag" style="font-size:0.78rem; color:var(--accent); font-weight:800;">YOU</div>
 <div class="vs-name-row">
               <div id="vsLeftName" style="font-size:1.25rem; font-weight:900; max-width:100%;">Player</div>
@@ -1197,9 +1296,9 @@
             <div id="vsLeftLivesText" style="font-size:0.86rem; color:var(--muted); font-weight:700;">3 Lives Left</div>
           </div>
 
-          <div class="vs-emblem">VS</div>
+ <div class="vs-emblem">VS</div>
 
-          <div class="vs-fighter-card opp-card">
+          <div id="vsRightCard" class="vs-fighter-card opp-card">
             <div id="vsRightTag" style="font-size:0.78rem; color:var(--orange); font-weight:800;">OPPONENT</div>
    <div class="vs-name-row">
               <div id="vsRightName" style="font-size:1.25rem; font-weight:900; max-width:100%;">Bot</div>
@@ -1608,7 +1707,33 @@ const SKIN_ITEMS = [
   { id: "sw_vader", theme: "Star Wars", name: "🌑 Darth Vader", css: "skin-sw-vader", unlockLevel: 45, desc: "Dark Lord of the Sith obsidian armor tag." },
   { id: "sw_windu", theme: "Star Wars", name: "🟣 Mace Windu", css: "skin-sw-windu", unlockLevel: 55, desc: "Amethyst-blade Jedi Council champion badge." },
   { id: "sw_sidious", theme: "Star Wars", name: "⚡ Darth Sidious", css: "skin-sw-sidious", unlockLevel: 60, desc: "Galactic Emperor Force-lightning prestige." },
-  { id: "sw_yoda", theme: "Star Wars", name: "🟢 Grandmaster Yoda", css: "skin-sw-yoda", unlockLevel: 70, desc: "900-year-old Jedi Grand Master emerald aura." }
+{ id: "sw_yoda", theme: "Star Wars", name: "🟢 Grandmaster Yoda", css: "skin-sw-yoda", unlockLevel: 70, desc: "900-year-old Jedi Grand Master emerald aura." }
+];
+
+const AURA_ITEMS = [
+  { id: "default", name: "Standard Border", css: "", reqType: "default", target: 0, reqText: "Unlocked by default", desc: "Clean standard matchup card border." },
+  { id: "emerald", name: "🌿 Emerald Pulse", css: "aura-emerald", reqType: "level", target: 15, reqText: "Reach Level 15", desc: "Soft pulsing green energy border on your VS nameplate." },
+  { id: "inferno", name: "🔥 Inferno Flame", css: "aura-inferno", reqType: "level", target: 50, reqText: "Reach Level 50", desc: "Animated flickering orange-red ember border." },
+  { id: "diamond", name: "💎 Diamond Mirage", css: "aura-diamond", reqType: "wins", target: 100, reqText: "Win 100 total matches", desc: "Shimmering platinum-cyan crystalline shine." },
+  { id: "lightning", name: "⚡ Lightning Storm", css: "aura-lightning", reqType: "level", target: 100, reqText: "Reach Level 100", desc: "Crackling electric blue and violet static surge." },
+  { id: "crimson", name: "🩸 Crimson Fury", css: "aura-crimson", reqType: "eliminations", target: 500, reqText: "Eliminate 500 opponents", desc: "Deep scarlet heartbeat glow forged from knockouts." },
+  { id: "icy", name: "❄️ Icy Frost", css: "aura-icy", reqType: "hardBotWins", target: 2000, reqText: "Win 2,000 duels against Hard bots", desc: "Sub-zero glacier blue frosted aura." },
+  { id: "prismatic", name: "🌈 Prismatic Rainbow", css: "aura-prismatic", reqType: "totalCorrect", target: 5000, reqText: "Answer 5,000 questions correctly", desc: "Smoothly rotating full-spectrum RGB neon border." },
+  { id: "celestial", name: "👑 Celestial Sovereign", css: "aura-celestial", reqType: "level", target: 250, reqText: "Reach Level 250", desc: "Radiant golden-white divine halo glow." },
+  { id: "blackhole", name: "🕳️ Black Hole", css: "aura-blackhole", reqType: "masterBotWins", target: 1000, reqText: "Win 1,000 duels against Master bots", desc: "Pitch-black event horizon with a fiery accretion-disk glow." }
+];
+
+const BANNER_ITEMS = [
+  { id: "default", name: "Standard Knockout", css: "", icon: "💥", reqType: "default", target: 0, reqText: "Unlocked by default", template: null, desc: "Standard round elimination message." },
+  { id: "streak_ender", name: "🔥 Streak Ender", css: "", icon: "🔥", reqType: "longestStreak", target: 10, reqText: "Reach a 10-duel win streak", template: "{you} snapped {opp}'s run in half!", desc: "Displays a fiery knockout callout when you eliminate an opponent." },
+  { id: "shadow_realm", name: "💀 Shadow Realm", css: "banner-shadow", icon: "💀", reqType: "eliminations", target: 100, reqText: "Eliminate 100 opponents", template: "{opp} was banished to the Shadow Realm by {you}!", desc: "Banish eliminated opponents into dark purple text." },
+  { id: "outclassed", name: "⚔️ Outclassed", css: "", icon: "⚔️", reqType: "level", target: 20, reqText: "Reach Level 20", template: "{opp} was completely outclassed by {you}!", desc: "A clean duelists' knockout proclamation." },
+  { id: "royal_execution", name: "👑 Royal Execution", css: "", icon: "👑", reqType: "wins", target: 50, reqText: "Win 50 total matches", template: "{opp} knelt before the crown of {you}!", desc: "Gilded victory banner for seasoned champions." },
+  { id: "struck_down", name: "⚡ Struck Down", css: "banner-lightning", icon: "⚡", reqType: "level", target: 65, reqText: "Reach Level 65", template: "{you} obliterated {opp} in a flash!", desc: "High-voltage cyan knockout banner." },
+  { id: "titan", name: "🌪️ Titan", css: "", icon: "🌪️", reqType: "megaWins", target: 1, reqText: "Win 1st Place in Mega Royale (100P)", template: "{you} crushed {opp}!", desc: "Earned by conquering a 100-player Mega Royale." },
+  { id: "boss_slayer", name: "🗡️ Boss Slayer", css: "", icon: "🗡️", reqType: "gauntletsWon", target: 20, reqText: "Conquer 20 Boss Gauntlets", template: "{you} slayed {opp} like a final boss!", desc: "Proof of 20 full 7-boss Gauntlet clears." },
+  { id: "untouchable", name: "☠️ Untouchable", css: "banner-shadow", icon: "☠️", reqType: "level", target: 200, reqText: "Reach Level 200", template: "{opp} fell without leaving a mark on {you}!", desc: "Prestige Level 200 knockout banner." },
+  { id: "erased", name: "🌌 Erased from Existence", css: "banner-erased", icon: "🌌", reqType: "veryHardBotWins", target: 1000, reqText: "Win 1,000 duels against Very Hard bots", template: "{you} erased {opp} from existence!", desc: "Crimson cosmic knockout callout." }
 ];
 
 let selectedSkinThemeFilter = "ALL";
@@ -1635,8 +1760,12 @@ unlockedPassives: [],
   ultraPassives: {},
   ultraTrueMaster: false,
   equippedUltraPassives: [],
- unlockedSkins: ["default"],
+unlockedSkins: ["default"],
   equippedSkin: "default",
+  unlockedAuras: ["default"],
+  equippedAura: "default",
+  unlockedBanners: ["default"],
+  equippedBanner: "default",
 currentStreak: 0,
   longestStreak: 0,
   dailyBounty: null,
@@ -1756,6 +1885,183 @@ function syncLevelUnlockedSkins() {
   return newlyUnlocked;
 }
 
+function getCosmeticStatValue(reqType) {
+  const s = profile.stats || getDefaultStats();
+  switch (reqType) {
+    case "default": return 1;
+    case "level": return profile.level || 0;
+    case "wins": return s.wins || 0;
+    case "eliminations": return s.eliminations || 0;
+    case "totalCorrect": return s.totalCorrect || 0;
+    case "longestStreak": return Math.max(profile.longestStreak || 0, profile.currentStreak || 0);
+    case "megaWins": return (s.modeStats && s.modeStats.mega && s.modeStats.mega.wins) || 0;
+    case "gauntletsWon": return s.gauntletsWon || 0;
+    case "hardBotWins": return (s.opponentStats && s.opponentStats.bots && s.opponentStats.bots["Hard"] && s.opponentStats.bots["Hard"].wins) || 0;
+    case "veryHardBotWins": return (s.opponentStats && s.opponentStats.bots && s.opponentStats.bots["Very Hard"] && s.opponentStats.bots["Very Hard"].wins) || 0;
+    case "masterBotWins": return (s.opponentStats && s.opponentStats.bots && s.opponentStats.bots["Master"] && s.opponentStats.bots["Master"].wins) || 0;
+    default: return 0;
+  }
+}
+
+function isCosmeticUnlocked(item) {
+  if (!item || item.reqType === "default") return true;
+  return getCosmeticStatValue(item.reqType) >= (item.target || 0);
+}
+
+function syncUnlockedCosmetics(notify = false) {
+  if (!Array.isArray(profile.unlockedAuras)) profile.unlockedAuras = ["default"];
+  if (!Array.isArray(profile.unlockedBanners)) profile.unlockedBanners = ["default"];
+
+  AURA_ITEMS.forEach(aura => {
+    if (isCosmeticUnlocked(aura) && !profile.unlockedAuras.includes(aura.id)) {
+      profile.unlockedAuras.push(aura.id);
+      if (notify) showToast(`✨ Unlocked VS Aura: ${aura.name}!`);
+    }
+  });
+
+  BANNER_ITEMS.forEach(banner => {
+    if (isCosmeticUnlocked(banner) && !profile.unlockedBanners.includes(banner.id)) {
+      profile.unlockedBanners.push(banner.id);
+      if (notify) showToast(`💥 Unlocked Elimination Banner: ${banner.name}!`);
+    }
+  });
+}
+
+function renderEliminationBannerHTML(bannerId, winnerName, loserName) {
+  const banner = BANNER_ITEMS.find(b => b.id === bannerId);
+  if (!banner || !banner.template) return "";
+  const formatted = escapeHtml(banner.template)
+    .replace("{you}", `<b>${escapeHtml(winnerName)}</b>`)
+    .replace("{opp}", `<b>${escapeHtml(loserName)}</b>`);
+  return `<div class="elim-banner-callout ${banner.css}">${banner.icon} ${formatted}</div>`;
+}
+
+function equipAura(id) {
+  const aura = AURA_ITEMS.find(a => a.id === id);
+  if (!aura) return;
+  if (!isCosmeticUnlocked(aura) && !(profile.unlockedAuras || []).includes(id)) {
+    showToast(`Locked: ${aura.reqText}`);
+    return;
+  }
+  profile.equippedAura = id;
+  saveProfile();
+  renderCosmeticsTab();
+  showToast(`Equipped Aura: ${aura.name}`);
+}
+
+function equipBanner(id) {
+  const banner = BANNER_ITEMS.find(b => b.id === id);
+  if (!banner) return;
+  if (!isCosmeticUnlocked(banner) && !(profile.unlockedBanners || []).includes(id)) {
+    showToast(`Locked: ${banner.reqText}`);
+    return;
+  }
+  profile.equippedBanner = id;
+  saveProfile();
+  renderCosmeticsTab();
+  showToast(`Equipped Banner: ${banner.name}`);
+}
+
+function renderCosmeticsTab() {
+  const container = document.getElementById("cosmeticsContainer");
+  if (!container) return;
+  syncUnlockedCosmetics(false);
+
+  const playerName = escapeHtml(profile.name || "Player");
+
+  const auraCardsHtml = AURA_ITEMS.map(aura => {
+    const unlocked = isCosmeticUnlocked(aura) || (profile.unlockedAuras || []).includes(aura.id);
+    const equipped = (profile.equippedAura || "default") === aura.id;
+    const curVal = aura.reqType === "default" ? 1 : Math.min(aura.target, getCosmeticStatValue(aura.reqType));
+    const pct = aura.reqType === "default" ? 100 : Math.min(100, Math.round((curVal / aura.target) * 100));
+
+    const progressHtml = aura.reqType === "default"
+      ? `<div style="font-size:0.78rem; color:var(--green); font-weight:700;">Starter Border</div>`
+      : `
+        <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:var(--muted); margin-bottom:4px;">
+          <span>${escapeHtml(aura.reqText)}</span>
+          <span style="font-weight:800; color:${unlocked ? "var(--green)" : "var(--gold)"};">${curVal.toLocaleString()} / ${aura.target.toLocaleString()}</span>
+        </div>
+        <div class="bounty-bar-track" style="height:6px;">
+          <div class="bounty-bar-fill" style="width:${pct}%; ${unlocked ? "background:var(--green);" : ""}"></div>
+        </div>
+      `;
+
+    let btnHtml = "";
+    if (equipped) btnHtml = `<button class="btn secondary" disabled>Equipped ✓</button>`;
+    else if (unlocked) btnHtml = `<button class="btn" onclick="equipAura('${aura.id}')">Equip Aura</button>`;
+    else btnHtml = `<button class="btn secondary" disabled>🔒 Locked</button>`;
+
+    return `
+      <div class="card ${equipped ? "highlight" : ""}">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <h4>${escapeHtml(aura.name)}</h4>
+            <span class="pill" style="font-size:0.72rem; ${unlocked ? "color:var(--green); border-color:var(--green);" : ""}">${unlocked ? "Unlocked" : `${pct}%`}</span>
+          </div>
+          <div class="aura-preview-box ${aura.css}">${playerName}</div>
+          <p class="sub" style="margin-bottom:8px; font-size:0.84rem;">${escapeHtml(aura.desc)}</p>
+          ${progressHtml}
+        </div>
+        ${btnHtml}
+      </div>
+    `;
+  }).join("");
+
+  const bannerCardsHtml = BANNER_ITEMS.map(banner => {
+    const unlocked = isCosmeticUnlocked(banner) || (profile.unlockedBanners || []).includes(banner.id);
+    const equipped = (profile.equippedBanner || "default") === banner.id;
+    const curVal = banner.reqType === "default" ? 1 : Math.min(banner.target, getCosmeticStatValue(banner.reqType));
+    const pct = banner.reqType === "default" ? 100 : Math.min(100, Math.round((curVal / banner.target) * 100));
+
+    const previewLine = banner.template
+      ? renderEliminationBannerHTML(banner.id, profile.name || "Player", "TriviaWolf")
+      : `<div class="elim-banner-callout" style="border-color:var(--border); background:#0f172a; color:var(--muted);">Standard elimination summary text</div>`;
+
+    const progressHtml = banner.reqType === "default"
+      ? `<div style="font-size:0.78rem; color:var(--green); font-weight:700;">Starter Banner</div>`
+      : `
+        <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:var(--muted); margin-bottom:4px;">
+          <span>${escapeHtml(banner.reqText)}</span>
+          <span style="font-weight:800; color:${unlocked ? "var(--green)" : "var(--gold)"};">${curVal.toLocaleString()} / ${banner.target.toLocaleString()}</span>
+        </div>
+        <div class="bounty-bar-track" style="height:6px;">
+          <div class="bounty-bar-fill" style="width:${pct}%; ${unlocked ? "background:var(--green);" : ""}"></div>
+        </div>
+      `;
+
+    let btnHtml = "";
+    if (equipped) btnHtml = `<button class="btn secondary" disabled>Equipped ✓</button>`;
+    else if (unlocked) btnHtml = `<button class="btn" onclick="equipBanner('${banner.id}')">Equip Banner</button>`;
+    else btnHtml = `<button class="btn secondary" disabled>🔒 Locked</button>`;
+
+    return `
+      <div class="card ${equipped ? "highlight" : ""}">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <h4>${escapeHtml(banner.name)}</h4>
+            <span class="pill" style="font-size:0.72rem; ${unlocked ? "color:var(--green); border-color:var(--green);" : ""}">${unlocked ? "Unlocked" : `${pct}%`}</span>
+          </div>
+          ${previewLine}
+          <p class="sub" style="margin-top:8px; margin-bottom:8px; font-size:0.84rem;">${escapeHtml(banner.desc)}</p>
+          ${progressHtml}
+        </div>
+        ${btnHtml}
+      </div>
+    `;
+  }).join("");
+
+  container.innerHTML = `
+    <h3 style="margin-bottom:4px;">✨ Animated VS Nameplate Auras</h3>
+    <p class="sub" style="margin-bottom:12px;">Glowing animated borders displayed around your fighter card during the 6-second pre-question VS screen.</p>
+    <div class="grid-3" style="margin-bottom:20px;">${auraCardsHtml}</div>
+
+    <h3 style="margin-bottom:4px;">💥 Custom Elimination Banners</h3>
+    <p class="sub" style="margin-bottom:12px;">Custom knockout callouts shown on the Round Scoreboard whenever you deal the eliminating blow.</p>
+    <div class="grid-3">${bannerCardsHtml}</div>
+  `;
+}
+
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, "&amp;")
@@ -1848,7 +2154,13 @@ if (typeof profile.stats.duelsPlayed !== "number") {
     profile.stats.gauntletsWon = 0;
   }
 
+ if (!Array.isArray(profile.unlockedAuras)) profile.unlockedAuras = ["default"];
+  if (!Array.isArray(profile.unlockedBanners)) profile.unlockedBanners = ["default"];
+  if (!profile.equippedAura) profile.equippedAura = "default";
+  if (!profile.equippedBanner) profile.equippedBanner = "default";
+
   syncLevelUnlockedSkins();
+  syncUnlockedCosmetics(false);
   ensureDailyBounty();
   ensureDailyGauntlet();
   document.getElementById("playerNameInput").value = profile.name;
@@ -2354,8 +2666,10 @@ if (tabId === "playTab") {
     renderDailyBounty();
     updateSuperHardCardUI();
     updateBossGauntletCardUI();
-  } else if (tabId === "shopTab") {
+ } else if (tabId === "shopTab") {
     renderShop();
+  } else if (tabId === "cosmeticsTab") {
+    renderCosmeticsTab();
   } else if (tabId === "statsTab") {
     renderStatsTab();
   }
@@ -3096,8 +3410,10 @@ function startSinglePlayer(isSuperHard) {
     lastStandStreak: 0,
     bountyElims: 0,
     survivalFastWins: 0,
-    eliminatedRound: null,
+  eliminatedRound: null,
     skin: profile.equippedSkin,
+    aura: profile.equippedAura || "default",
+    banner: profile.equippedBanner || "default",
     streak: profile.currentStreak || 0,
     correctAnswers: 0,
     lostAnyHeart: false,
@@ -3160,8 +3476,10 @@ function startSurvivalMode() {
     lastStandStreak: 0,
     bountyElims: 0,
     survivalFastWins: 0,
-    eliminatedRound: null,
+  eliminatedRound: null,
     skin: profile.equippedSkin,
+    aura: profile.equippedAura || "default",
+    banner: profile.equippedBanner || "default",
     streak: profile.currentStreak || 0,
     correctAnswers: 0,
     lostAnyHeart: false,
@@ -3224,8 +3542,10 @@ function startMegaRoyale() {
     lastStandStreak: 0,
     bountyElims: 0,
     survivalFastWins: 0,
-    eliminatedRound: null,
+  eliminatedRound: null,
     skin: profile.equippedSkin,
+    aura: profile.equippedAura || "default",
+    banner: profile.equippedBanner || "default",
     streak: profile.currentStreak || 0,
     correctAnswers: 0,
     lostAnyHeart: false,
@@ -3428,8 +3748,10 @@ function startBossGauntlet() {
     lastStandStreak: 0,
     bountyElims: 0,
     survivalFastWins: 0,
-    eliminatedRound: null,
+  eliminatedRound: null,
     skin: profile.equippedSkin,
+    aura: profile.equippedAura || "default",
+    banner: profile.equippedBanner || "default",
     streak: profile.currentStreak || 0,
     correctAnswers: 0,
     lostAnyHeart: false,
@@ -3783,7 +4105,16 @@ function showPreRoundVSScreen() {
     rightPlayer = gameState.players.find(p => p.id === firstPair[1]) || null;
   }
 
- // Populate Left Card
+const leftCardEl = document.getElementById("vsLeftCard");
+  const rightCardEl = document.getElementById("vsRightCard");
+  if (leftCardEl) {
+    leftCardEl.className = "vs-fighter-card me-card" + (leftPlayer && leftPlayer.aura && leftPlayer.aura !== "default" ? ` ${leftPlayer.aura}` : "");
+  }
+  if (rightCardEl) {
+    rightCardEl.className = "vs-fighter-card opp-card" + (rightPlayer && rightPlayer.aura && rightPlayer.aura !== "default" ? ` ${rightPlayer.aura}` : "");
+  }
+
+  // Populate Left Card
   const leftPassiveEl = document.getElementById("vsLeftPassiveBadge");
   const leftUltraPassiveEl = document.getElementById("vsLeftUltraPassiveBadge");
   const leftDiffEl = document.getElementById("vsLeftDiff");
@@ -4589,10 +4920,15 @@ const q = gameState.currentQuestion;
       reason += ` 🪙 <b>${pB.name}</b> answered correctly first (+1 🪙)!`;
     }
 
-    // Eliminating blow passives: Bounty Hunter & Vampire (40% chance to recover 1 heart)
+   let elimBannerHtml = "";
+
+    // Eliminating blow passives & custom elimination banners
     if (beatOppA && prevLivesB > 0 && pB.lives === 0) {
       pA.bountyElims = (pA.bountyElims || 0) + 1;
-     if (hasPassive(pA, "bountyHunter")) {
+      if (pA.banner && pA.banner !== "default") {
+        elimBannerHtml += renderEliminationBannerHTML(pA.banner, pA.name, pB.name);
+      }
+      if (hasPassive(pA, "bountyHunter")) {
         reason += ` 🎯 <b>${pA.name}</b>'s <b>Bounty Hunter</b> triggered (+3 🪙, +3 XP)!`;
       }
       if (hasPassive(pA, "vampire") && pA.lives < (pA.maxLives || 3) && Math.random() < 0.4) {
@@ -4602,6 +4938,9 @@ const q = gameState.currentQuestion;
     }
     if (beatOppB && prevLivesA > 0 && pA.lives === 0) {
       pB.bountyElims = (pB.bountyElims || 0) + 1;
+      if (pB.banner && pB.banner !== "default") {
+        elimBannerHtml += renderEliminationBannerHTML(pB.banner, pB.name, pA.name);
+      }
       if (hasPassive(pB, "bountyHunter")) {
         reason += ` 🎯 <b>${pB.name}</b>'s <b>Bounty Hunter</b> triggered (+3 🪙, +3 XP)!`;
       }
@@ -4658,10 +4997,10 @@ const q = gameState.currentQuestion;
         : ` 💝 <b>${pB.name}</b>'s <b>Heart Bargain</b> succeeded (already at full ${maxB} ❤️)!`;
     }
 
-    const summary = `Correct Answer: <b>${q.opts[q.a]}</b><br>${reason}`;
+ const summary = `Correct Answer: <b>${q.opts[q.a]}</b><br>${reason}${elimBannerHtml}`;
     duelLogs[idA] = summary;
     duelLogs[idB] = summary;
-    if (generalLog.endsWith("<br>")) generalLog += reason;
+    if (generalLog.endsWith("<br>")) generalLog += reason + elimBannerHtml;
   });
 
   duelLogs["_spectator"] = generalLog;
@@ -4698,10 +5037,11 @@ const myId = myPeerOrLocalId();
     if (opp) {
       recordDuelMatchupResult(me, opp);
     }
-    profile.currentStreak = me.streak || 0;
+ profile.currentStreak = me.streak || 0;
     if (profile.currentStreak > (profile.longestStreak || 0)) {
       profile.longestStreak = profile.currentStreak;
     }
+    syncUnlockedCosmetics(true);
     saveProfile();
   }
 
@@ -5102,7 +5442,8 @@ const isGauntlet = gameState.mode === "gauntlet";
     levelsGained = (profile.level || 0) - startLevel;
     levelUpCoins = levelsGained * 100;
     profile.coins += earned + levelUpCoins;
-   unlockedThisMatch = syncLevelUnlockedSkins();
+  unlockedThisMatch = syncLevelUnlockedSkins();
+    syncUnlockedCosmetics(true);
     gameState.rewardsAwarded = true;
     if (isGauntlet) {
       if (gauntletCleared) {
@@ -5341,8 +5682,10 @@ function probePublicSlot(slotNum) {
     conn.send({
       type: "JOIN_PUBLIC_HELLO",
       id: probePeer.id,
-     name: profile.name || "Player",
+   name: profile.name || "Player",
       skin: profile.equippedSkin,
+      aura: profile.equippedAura || "default",
+      banner: profile.equippedBanner || "default",
       passives: [...(profile.equippedPassives || [])],
       ultraPassives: getPlayerEquippedUltraObjects(),
       streak: profile.currentStreak || 0
@@ -5639,8 +5982,10 @@ function joinOnlineRoom() {
       hostConn.send({
         type: "JOIN_HELLO",
         id: peer.id,
-      name: profile.name || "Player",
+ name: profile.name || "Player",
       skin: profile.equippedSkin,
+      aura: profile.equippedAura || "default",
+      banner: profile.equippedBanner || "default",
       passives: [...(profile.equippedPassives || [])],
       ultraPassives: getPlayerEquippedUltraObjects(),
       streak: profile.currentStreak || 0
@@ -5693,11 +6038,13 @@ function handleHostReceive(conn, data) {
       return;
     }
 
-  clientConns.push({
+ clientConns.push({
       conn,
       id: data.id,
       name: data.name,
       skin: data.skin,
+      aura: data.aura || "default",
+      banner: data.banner || "default",
       passives: Array.isArray(data.passives) ? data.passives : [],
       ultraPassives: Array.isArray(data.ultraPassives) ? data.ultraPassives : [],
       streak: Number(data.streak) || 0
@@ -5733,11 +6080,13 @@ function handleHostReceive(conn, data) {
 
     if (clientConns.length >= 19) return;
 
-   clientConns.push({
+  clientConns.push({
       conn,
       id: data.id,
       name: data.name,
       skin: data.skin,
+      aura: data.aura || "default",
+      banner: data.banner || "default",
       passives: Array.isArray(data.passives) ? data.passives : [],
       ultraPassives: Array.isArray(data.ultraPassives) ? data.ultraPassives : [],
       streak: Number(data.streak) || 0
@@ -5940,10 +6289,12 @@ function sendToHost(payload) {
 
 function getLobbyHumansList() {
   const seenIds = new Set([peer.id]);
-  const list = [{
+ const list = [{
     id: peer.id,
     name: profile.name || "Host",
     skin: profile.equippedSkin,
+    aura: profile.equippedAura || "default",
+    banner: profile.equippedBanner || "default",
     passives: [...(profile.equippedPassives || [])],
     ultraPassives: getPlayerEquippedUltraObjects(),
     streak: profile.currentStreak || 0
@@ -5955,6 +6306,8 @@ function getLobbyHumansList() {
       id: c.id,
       name: c.name,
       skin: c.skin,
+      aura: c.aura || "default",
+      banner: c.banner || "default",
       passives: Array.isArray(c.passives) ? c.passives : [],
       ultraPassives: Array.isArray(c.ultraPassives) ? c.ultraPassives : [],
       streak: c.streak || 0
@@ -6027,8 +6380,10 @@ function hostStartOnlineMatch() {
     lastStandStreak: 0,
     bountyElims: 0,
     survivalFastWins: 0,
-    eliminatedRound: null,
+   eliminatedRound: null,
     skin: h.skin,
+    aura: i === 0 ? (profile.equippedAura || "default") : (h.aura || "default"),
+    banner: i === 0 ? (profile.equippedBanner || "default") : (h.banner || "default"),
     streak: i === 0 ? (profile.currentStreak || 0) : (h.streak || 0),
     correctAnswers: 0,
     lostAnyHeart: false,
