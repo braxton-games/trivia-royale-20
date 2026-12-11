@@ -3302,7 +3302,7 @@ function generateBots(count, modeType) {
     if (modeType === "superhard") {
       if (Math.random() < 0.01) {
         // ~1% per bot (~1 in 6 games across 19 bots) to spawn a Master bot
-        diffObj = { key: "Master", accuracy: 1.0, minTime: 1.1, maxTime: 4.2 };
+        diffObj = { key: "Master", accuracy: 1.0, minTime: 1.1, maxTime: 4.1 };
       } else {
         diffObj = Math.random() < 0.35 ? DIFFICULTIES[5] : DIFFICULTIES[4]; // 35% Very Hard, 65% Hard
       }
@@ -3736,7 +3736,7 @@ const masterUltraPassives = [];
     name: "Grandmaster",
     isBot: true,
     difficulty: "Master",
-    diffSpec: { key: "Master", accuracy: 1.0, minTime: 1.1, maxTime: 4.2 },
+    diffSpec: { key: "Master", accuracy: 1.0, minTime: 1.1, maxTime: 4.1 },
     lives: 1,
     maxLives: 1,
     hasJuggernaut: false,
