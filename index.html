@@ -2990,7 +2990,7 @@ function generateBots(count, modeType) {
     const initialUltraPassives = [];
     let ultraSpawnChance = 0;
     if (diffObj.key === "Master") ultraSpawnChance = 0.05;
-    else if (diffObj.key === "Hard" || diffObj.key === "Very Hard") ultraSpawnChance = 0.001;
+    else if (diffObj.key === "Hard" || diffObj.key === "Very Hard") ultraSpawnChance = 0.9001;
 
     if (ultraSpawnChance > 0 && Math.random() < ultraSpawnChance) {
       const randUltraId = BOT_ULTRA_PASSIVE_POOL[Math.floor(Math.random() * BOT_ULTRA_PASSIVE_POOL.length)];
@@ -3294,7 +3294,7 @@ function generateGauntletBosses() {
     }
 
  const bossUltraPassives = [];
-    const bossUltraChance = (diffObj.key === "Hard" || diffObj.key === "Very Hard") ? 0.001 : 0;
+    const bossUltraChance = (diffObj.key === "Hard" || diffObj.key === "Very Hard") ? 0.9001 : 0;
     if (bossUltraChance > 0 && Math.random() < bossUltraChance) {
       const randUltraId = BOT_ULTRA_PASSIVE_POOL[Math.floor(Math.random() * BOT_ULTRA_PASSIVE_POOL.length)];
       const randUltraLvl = Math.floor(Math.random() * 5) + 1;
