@@ -1425,19 +1425,19 @@ const PASSIVE_ITEMS = [
     cost: 3500,
     desc: "Earn +20% bonus coins from match placement payouts."
   },
-  {
+ {
     id: "bountyHunter",
     name: "🎯 Bounty Hunter",
     shortName: "Bounty Hunter",
     cost: 3500,
-    desc: "Earn +2 coins and +2 XP every time you land the eliminating blow on an opponent."
+    desc: "Earn +3 coins and +3 XP every time you land the eliminating blow on an opponent."
   },
   {
     id: "buffer",
     name: "⏳ Buffer",
     shortName: "Buffer",
     cost: 4000,
-    desc: "If you answer correctly less than 1.0 second after your opponent answers correctly, you won't lose a life."
+    desc: "Once per match, if you answer correctly less than 1.5 seconds after your opponent answers correctly, you won't lose a life."
   },
   {
     id: "lastStand",
@@ -3010,7 +3010,8 @@ function generateBots(count, modeType) {
       hasSpeedBlitz: false,
       passives: initialPassives,
       ultraPassives: initialUltraPassives,
-      phoenixUsed: false,
+    phoenixUsed: false,
+      bufferUsed: false,
       lastStandStreak: 0,
       bountyElims: 0,
       survivalFastWins: 0,
@@ -3088,7 +3089,8 @@ function startSinglePlayer(isSuperHard) {
    hasSpeedBlitz: false,
     passives: [...(profile.equippedPassives || [])],
     ultraPassives: getPlayerEquippedUltraObjects(),
-    phoenixUsed: false,
+   phoenixUsed: false,
+      bufferUsed: false,
     _specialistArmed: initSpecialistForMatch(),
     _specialistUsedThisMatch: false,
     lastStandStreak: 0,
@@ -3151,7 +3153,8 @@ function startSurvivalMode() {
   hasSpeedBlitz: false,
     passives: [...(profile.equippedPassives || [])],
     ultraPassives: getPlayerEquippedUltraObjects(),
-    phoenixUsed: false,
+   phoenixUsed: false,
+      bufferUsed: false,
     _specialistArmed: initSpecialistForMatch(),
     _specialistUsedThisMatch: false,
     lastStandStreak: 0,
@@ -3214,7 +3217,8 @@ function startMegaRoyale() {
   hasSpeedBlitz: false,
     passives: [...(profile.equippedPassives || [])],
     ultraPassives: getPlayerEquippedUltraObjects(),
-    phoenixUsed: false,
+   phoenixUsed: false,
+      bufferUsed: false,
     _specialistArmed: initSpecialistForMatch(),
     _specialistUsedThisMatch: false,
     lastStandStreak: 0,
@@ -3313,7 +3317,8 @@ function generateGauntletBosses() {
       hasSpeedBlitz: false,
       passives,
       ultraPassives: bossUltraPassives,
-      phoenixUsed: false,
+     phoenixUsed: false,
+      bufferUsed: false,
       lastStandStreak: 0,
       bountyElims: 0,
       survivalFastWins: 0,
@@ -3364,7 +3369,8 @@ const masterUltraPassives = [];
     hasSpeedBlitz: false,
     passives: masterPassives,
     ultraPassives: masterUltraPassives,
-    phoenixUsed: false,
+   phoenixUsed: false,
+      bufferUsed: false,
     lastStandStreak: 0,
     bountyElims: 0,
     survivalFastWins: 0,
@@ -3415,7 +3421,8 @@ function startBossGauntlet() {
   hasSpeedBlitz: false,
     passives: [...(profile.equippedPassives || [])],
     ultraPassives: getPlayerEquippedUltraObjects(),
-    phoenixUsed: false,
+  phoenixUsed: false,
+      bufferUsed: false,
     _specialistArmed: initSpecialistForMatch(),
     _specialistUsedThisMatch: false,
     lastStandStreak: 0,
@@ -4427,11 +4434,11 @@ const q = gameState.currentQuestion;
     const buzzerA = hasPassive(pA, "buzzerBeater") && rightA && !rightB && timeLeftA < 3.0 && timeLeftA >= 0;
     const buzzerB = hasPassive(pB, "buzzerBeater") && rightB && !rightA && timeLeftB < 3.0 && timeLeftB >= 0;
 
-    // Buffer check: answered correctly < 1.0s after opponent also answered correctly (Standard modes)
+  // Buffer check: once per match, answered correctly < 1.5s after opponent also answered correctly (Standard modes)
     const diffA = Math.round((timeA - timeB) * 100) / 100;
     const diffB = Math.round((timeB - timeA) * 100) / 100;
-    const bufferA = !gameState.survivalMode && rightA && rightB && timeB < timeA && hasPassive(pA, "buffer") && diffA < 1.0;
-    const bufferB = !gameState.survivalMode && rightA && rightB && timeA < timeB && hasPassive(pB, "buffer") && diffB < 1.0;
+    const bufferA = !gameState.survivalMode && rightA && rightB && timeB < timeA && hasPassive(pA, "buffer") && !pA.bufferUsed && diffA < 1.5;
+    const bufferB = !gameState.survivalMode && rightA && rightB && timeA < timeB && hasPassive(pB, "buffer") && !pB.bufferUsed && diffB < 1.5;
 
     const isDoubleJeopardy = !!(buffsA.doubleJeopardy || buffsB.doubleJeopardy);
     const basePenalty = isDoubleJeopardy ? 2 : 1;
@@ -4494,11 +4501,12 @@ const q = gameState.currentQuestion;
  let tookHeartA = false;
     let tookHeartB = false;
 
-    if (loseA) {
-      if (bufferA) {
-        reason += ` (⏳ <b>${pA.name}</b>'s <b>Buffer</b> triggered within ${diffA.toFixed(2)}s — no life lost!)`;
-      } else if (buffsA.shield) {
+ if (loseA) {
+      if (buffsA.shield) {
         reason += ` (<b>${pA.name}</b>'s Life Shield blocked the damage!)`;
+      } else if (bufferA) {
+        pA.bufferUsed = true;
+        reason += ` (⏳ <b>${pA.name}</b>'s <b>Buffer</b> triggered within ${diffA.toFixed(2)}s — no life lost!)`;
       } else {
         tookHeartA = true;
         pA.lives = Math.max(0, pA.lives - damageToA);
@@ -4515,10 +4523,11 @@ const q = gameState.currentQuestion;
       }
     }
     if (loseB) {
-      if (bufferB) {
-        reason += ` (⏳ <b>${pB.name}</b>'s <b>Buffer</b> triggered within ${diffB.toFixed(2)}s — no life lost!)`;
-      } else if (buffsB.shield) {
+      if (buffsB.shield) {
         reason += ` (<b>${pB.name}</b>'s Life Shield blocked the damage!)`;
+      } else if (bufferB) {
+        pB.bufferUsed = true;
+        reason += ` (⏳ <b>${pB.name}</b>'s <b>Buffer</b> triggered within ${diffB.toFixed(2)}s — no life lost!)`;
       } else {
         tookHeartB = true;
         pB.lives = Math.max(0, pB.lives - damageToB);
@@ -4534,7 +4543,6 @@ const q = gameState.currentQuestion;
         if (pB.lives === 0 && pB.eliminatedRound === null) pB.eliminatedRound = gameState.round;
       }
     }
-
     // Lucky Draw passive: exact tie -> gain +1 heart (works even at 3 hearts)
     if (isExactTie) {
       if (hasPassive(pA, "luckyDraw")) {
@@ -4584,8 +4592,8 @@ const q = gameState.currentQuestion;
     // Eliminating blow passives: Bounty Hunter & Vampire (40% chance to recover 1 heart)
     if (beatOppA && prevLivesB > 0 && pB.lives === 0) {
       pA.bountyElims = (pA.bountyElims || 0) + 1;
-      if (hasPassive(pA, "bountyHunter")) {
-        reason += ` 🎯 <b>${pA.name}</b>'s <b>Bounty Hunter</b> triggered (+2 🪙, +2 XP)!`;
+     if (hasPassive(pA, "bountyHunter")) {
+        reason += ` 🎯 <b>${pA.name}</b>'s <b>Bounty Hunter</b> triggered (+3 🪙, +3 XP)!`;
       }
       if (hasPassive(pA, "vampire") && pA.lives < (pA.maxLives || 3) && Math.random() < 0.4) {
         pA.lives += 1;
@@ -4595,7 +4603,7 @@ const q = gameState.currentQuestion;
     if (beatOppB && prevLivesA > 0 && pA.lives === 0) {
       pB.bountyElims = (pB.bountyElims || 0) + 1;
       if (hasPassive(pB, "bountyHunter")) {
-        reason += ` 🎯 <b>${pB.name}</b>'s <b>Bounty Hunter</b> triggered (+2 🪙, +2 XP)!`;
+        reason += ` 🎯 <b>${pB.name}</b>'s <b>Bounty Hunter</b> triggered (+3 🪙, +3 XP)!`;
       }
       if (hasPassive(pB, "vampire") && pB.lives < (pB.maxLives || 3) && Math.random() < 0.4) {
         pB.lives += 1;
@@ -4993,11 +5001,11 @@ const isGauntlet = gameState.mode === "gauntlet";
     placementCoins = Math.round(placementCoins * 1.2);
   }
 
-  // Bounty Hunter passive: +2 coins and +2 XP per eliminating blow
+  // Bounty Hunter passive: +3 coins and +3 XP per eliminating blow
   const hasBountyHunter = hasPassive(me, "bountyHunter");
   const bountyCount = me ? (me.bountyElims || 0) : 0;
-  const bountyCoins = hasBountyHunter ? (bountyCount * 2) : 0;
-  const bountyXp = hasBountyHunter ? (bountyCount * 2) : 0;
+  const bountyCoins = hasBountyHunter ? (bountyCount * 3) : 0;
+  const bountyXp = hasBountyHunter ? (bountyCount * 3) : 0;
 
   // Survival Mode bonus: +1 coin per question answered correctly and before your opponent
   const survivalFastCount = (gameState.survivalMode && me) ? (me.survivalFastWins || 0) : 0;
@@ -6012,7 +6020,8 @@ function hostStartOnlineMatch() {
    hasSpeedBlitz: false,
     passives: Array.isArray(h.passives) ? [...h.passives] : [],
     ultraPassives: Array.isArray(h.ultraPassives) ? [...h.ultraPassives] : [],
-    phoenixUsed: false,
+   phoenixUsed: false,
+      bufferUsed: false,
     _specialistArmed: i === 0 ? initSpecialistForMatch() : false,
     _specialistUsedThisMatch: false,
     lastStandStreak: 0,
