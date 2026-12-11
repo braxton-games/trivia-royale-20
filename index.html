@@ -1717,8 +1717,8 @@ const AURA_ITEMS = [
   { id: "diamond", name: "💎 Diamond Mirage", css: "aura-diamond", reqType: "wins", target: 100, reqText: "Win 100 total matches", desc: "Shimmering platinum-cyan crystalline shine." },
   { id: "lightning", name: "⚡ Lightning Storm", css: "aura-lightning", reqType: "level", target: 100, reqText: "Reach Level 100", desc: "Crackling electric blue and violet static surge." },
   { id: "crimson", name: "🩸 Crimson Fury", css: "aura-crimson", reqType: "eliminations", target: 500, reqText: "Eliminate 500 opponents", desc: "Deep scarlet heartbeat glow forged from knockouts." },
-  { id: "icy", name: "❄️ Icy Frost", css: "aura-icy", reqType: "hardBotWins", target: 2000, reqText: "Win 2,000 duels against Hard bots", desc: "Sub-zero glacier blue frosted aura." },
-  { id: "prismatic", name: "🌈 Prismatic Rainbow", css: "aura-prismatic", reqType: "totalCorrect", target: 5000, reqText: "Answer 5,000 questions correctly", desc: "Smoothly rotating full-spectrum RGB neon border." },
+  { id: "icy", name: "❄️ Icy Frost", css: "aura-icy", reqType: "totalCorrect", target: 5000, reqText: "Answer 5,000 questions correctly", desc: "Sub-zero glacier blue frosted aura." },
+  { id: "prismatic", name: "🌈 Prismatic Rainbow", css: "aura-prismatic", reqType: "hardBotWins", target: 2000, reqText: "Win 2,000 duels against Hard bots", desc: "Smoothly rotating full-spectrum RGB neon border." },
   { id: "celestial", name: "👑 Celestial Sovereign", css: "aura-celestial", reqType: "level", target: 250, reqText: "Reach Level 250", desc: "Radiant golden-white divine halo glow." },
   { id: "blackhole", name: "🕳️ Black Hole", css: "aura-blackhole", reqType: "masterBotWins", target: 1000, reqText: "Win 1,000 duels against Master bots", desc: "Pitch-black event horizon with a fiery accretion-disk glow." }
 ];
@@ -1733,8 +1733,52 @@ const BANNER_ITEMS = [
   { id: "titan", name: "🌪️ Titan", css: "", icon: "🌪️", reqType: "megaWins", target: 1, reqText: "Win 1st Place in Mega Royale (100P)", template: "{you} crushed {opp}!", desc: "Earned by conquering a 100-player Mega Royale." },
   { id: "boss_slayer", name: "🗡️ Boss Slayer", css: "", icon: "🗡️", reqType: "gauntletsWon", target: 20, reqText: "Conquer 20 Boss Gauntlets", template: "{you} slayed {opp} like a final boss!", desc: "Proof of 20 full 7-boss Gauntlet clears." },
   { id: "untouchable", name: "☠️ Untouchable", css: "banner-shadow", icon: "☠️", reqType: "level", target: 200, reqText: "Reach Level 200", template: "{opp} fell without leaving a mark on {you}!", desc: "Prestige Level 200 knockout banner." },
-  { id: "erased", name: "🌌 Erased from Existence", css: "banner-erased", icon: "🌌", reqType: "veryHardBotWins", target: 1000, reqText: "Win 1,000 duels against Very Hard bots", template: "{you} erased {opp} from existence!", desc: "Crimson cosmic knockout callout." }
+{ id: "erased", name: "🌌 Erased from Existence", css: "banner-erased", icon: "🌌", reqType: "veryHardBotWins", target: 1000, reqText: "Win 1,000 duels against Very Hard bots", template: "{you} erased {opp} from existence!", desc: "Crimson cosmic knockout callout." }
 ];
+
+function rollBotCosmetics(diffKey) {
+  let chance = 0;
+  if (diffKey === "Master") chance = 0.75;
+  else if (diffKey === "Very Hard") chance = 0.10;
+  else if (diffKey === "Hard") chance = 0.05;
+  else if (diffKey === "Medium") chance = 0.005;
+
+  let aura = "default";
+  let banner = "default";
+
+  if (chance > 0) {
+    const nonDefaultAuras = AURA_ITEMS.filter(a => a.id !== "default");
+    const nonDefaultBanners = BANNER_ITEMS.filter(b => b.id !== "default");
+
+    if (Math.random() < chance && nonDefaultAuras.length > 0) {
+      if (diffKey === "Master") {
+        if (Math.random() < 0.5) {
+          aura = "blackhole";
+        } else {
+          const otherAuras = nonDefaultAuras.filter(a => a.id !== "blackhole");
+          aura = otherAuras[Math.floor(Math.random() * otherAuras.length)].id;
+        }
+      } else {
+        aura = nonDefaultAuras[Math.floor(Math.random() * nonDefaultAuras.length)].id;
+      }
+    }
+
+    if (Math.random() < chance && nonDefaultBanners.length > 0) {
+      if (diffKey === "Master") {
+        if (Math.random() < 0.5) {
+          banner = "erased";
+        } else {
+          const otherBanners = nonDefaultBanners.filter(b => b.id !== "erased");
+          banner = otherBanners[Math.floor(Math.random() * otherBanners.length)].id;
+        }
+      } else {
+        banner = nonDefaultBanners[Math.floor(Math.random() * nonDefaultBanners.length)].id;
+      }
+    }
+  }
+
+  return { aura, banner };
+}
 
 let selectedSkinThemeFilter = "ALL";
 
@@ -3312,6 +3356,8 @@ function generateBots(count, modeType) {
       initialUltraPassives.push({ id: randUltraId, level: randUltraLvl });
     }
 
+ const botCosmetics = rollBotCosmetics(diffObj.key);
+
     bots.push({
       id: "bot_" + i + "_" + Math.random().toString(36).slice(2, 6),
       name: shuffledNames[i % shuffledNames.length] + (i >= shuffledNames.length ? i : ""),
@@ -3324,8 +3370,10 @@ function generateBots(count, modeType) {
       hasSpeedBlitz: false,
       passives: initialPassives,
       ultraPassives: initialUltraPassives,
-    phoenixUsed: false,
+      phoenixUsed: false,
       bufferUsed: false,
+      aura: botCosmetics.aura,
+      banner: botCosmetics.banner,
       lastStandStreak: 0,
       bountyElims: 0,
       survivalFastWins: 0,
@@ -3625,6 +3673,8 @@ function generateGauntletBosses() {
       bossUltraPassives.push({ id: randUltraId, level: randUltraLvl });
     }
 
+  const bossCosmetics = rollBotCosmetics(diffObj.key);
+
     bosses.push({
       id: "gauntlet_boss_" + i,
       name: shuffledNames[i % shuffledNames.length],
@@ -3637,8 +3687,10 @@ function generateGauntletBosses() {
       hasSpeedBlitz: false,
       passives,
       ultraPassives: bossUltraPassives,
-     phoenixUsed: false,
+      phoenixUsed: false,
       bufferUsed: false,
+      aura: bossCosmetics.aura,
+      banner: bossCosmetics.banner,
       lastStandStreak: 0,
       bountyElims: 0,
       survivalFastWins: 0,
@@ -3677,6 +3729,8 @@ const masterUltraPassives = [];
     masterUltraPassives.push({ id: randUltraId, level: randUltraLvl });
   }
 
+ const masterCosmetics = rollBotCosmetics("Master");
+
   bosses.push({
     id: "gauntlet_boss_6",
     name: "Grandmaster",
@@ -3689,8 +3743,10 @@ const masterUltraPassives = [];
     hasSpeedBlitz: false,
     passives: masterPassives,
     ultraPassives: masterUltraPassives,
-   phoenixUsed: false,
-      bufferUsed: false,
+    phoenixUsed: false,
+    bufferUsed: false,
+    aura: masterCosmetics.aura,
+    banner: masterCosmetics.banner,
     lastStandStreak: 0,
     bountyElims: 0,
     survivalFastWins: 0,
