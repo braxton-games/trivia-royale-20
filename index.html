@@ -3309,22 +3309,33 @@ function generateBots(count, modeType) {
       }
    } else if (modeType === "online" || modeType === "survival") {
       diffObj = DIFFICULTIES[Math.floor(Math.random() * 5)]; // Never Very Hard
-    } else {
-      const reduction = VERY_HARD_REDUCTION[modeType] || 0;
-      const roll = Math.floor(Math.random() * 6);
-      diffObj = (roll === 5 && Math.random() < reduction)
-        ? DIFFICULTIES[Math.floor(Math.random() * 5)]
-        : DIFFICULTIES[roll];
-    }
-
-    // Chance for bots to spawn with a random Prestige Skin:
-    // Master: 100% (Lv.20+), Very Hard: 30%, Hard: 10%, Medium: 3%
-    let botSkin = "default";
-    if (diffObj.key === "Master") {
-      const masterSkinPool = lv20PlusSkins.length > 0 ? lv20PlusSkins : nonDefaultSkins;
-      if (masterSkinPool.length > 0) {
-        botSkin = masterSkinPool[Math.floor(Math.random() * masterSkinPool.length)].id;
-      }
+ } else if (modeType === "normal" && Math.random() < 1 / 1000) {
+   diffObj = { key: "Master", acc: 1.0, minTime: 1.1, maxTime: 4.1 };
+  } else if (modeType === "mega" && Math.random() < 1 / 3000) {
+   diffObj = { key: "Master", acc: 1.0, minTime: 1.1, maxTime: 4.1 };
+  } else {
+   const reduction = VERY_HARD_REDUCTION[modeType] || 0;
+   const roll = Math.floor(Math.random() * 6);
+   diffObj = (roll === 5 && Math.random() < reduction)
+    ? DIFFICULTIES[Math.floor(Math.random() * 5)]
+    : DIFFICULTIES[roll];
+  }
+  let botSkin = "default";
+  if (diffObj.key === "Master") {
+   const masterSkins = nonDefaultSkins.filter(s => (s.minLevel || 0) >= 20);
+   const pool = masterSkins.length > 0 ? masterSkins : nonDefaultSkins;
+   if (pool.length > 0) {
+    botSkin = pool[Math.floor(Math.random() * pool.length)].id;
+   }
+  } else {
+   let skinChance = 0;
+   if (diffObj.key === "Very Hard") skinChance = 0.30;
+   else if (diffObj.key === "Hard") skinChance = 0.1;
+   else if (diffObj.key === "Medium") skinChance = 0.03;
+   if (skinChance > 0 && nonDefaultSkins.length > 0 && Math.random() < skinChance) {
+    botSkin = nonDefaultSkins[Math.floor(Math.random() * nonDefaultSkins.length)].id;
+   }
+  }
     } else {
       let skinChance = 0;
       if (diffObj.key === "Very Hard") skinChance = 0.30;
@@ -4776,6 +4787,7 @@ function resolveRound() {
   if (gameState.roundResolved) return;
   gameState.roundResolved = true;
   clearAllTimers();
+  if (gameState.round === 1) gameState.masterWins = 0;
 const q = gameState.currentQuestion;
   const duelLogs = {};
   let generalLog = `Correct Answer: <b>${q.opts[q.a]}</b><br>`;
@@ -4949,7 +4961,7 @@ const q = gameState.currentQuestion;
     const beatOppA = rightA && (!rightB || timeA < timeB);
     const beatOppB = rightB && (!rightA || timeB < timeA);
 
-    // Life Leecher Ultra Passive: roll when beating opponent and taking one of their hearts (can overheal)
+   // Life Leecher Ultra Passive: roll when beating opponent and taking one of their hearts (can overheal)
     if (beatOppA && tookHeartB && hasUltraPassive(pA, "lifeLeecher")) {
       const llLvl = getUltraPassiveLevel(pA, "lifeLeecher");
       if (Math.random() < getUltraPassiveValue("lifeLeecher", llLvl)) {
@@ -4958,12 +4970,55 @@ const q = gameState.currentQuestion;
         reason += ` 🩸 <b>${pA.name}</b>'s <b>Life Leecher ${toRoman(llLvl)}</b> stole +1 ❤️!`;
       }
     }
-    if (beatOppB && tookHeartA && hasUltraPassive(pB, "lifeLeecher")) {
+  if (beatOppB && tookHeartA && hasUltraPassive(pB, "lifeLeecher")) {
       const llLvl = getUltraPassiveLevel(pB, "lifeLeecher");
       if (Math.random() < getUltraPassiveValue("lifeLeecher", llLvl)) {
         pB.lives += 1;
         pB.maxLives = Math.max(pB.maxLives || 3, pB.lives);
         reason += ` 🩸 <b>${pB.name}</b>'s <b>Life Leecher ${toRoman(llLvl)}</b> stole +1 ❤️!`;
+      }
+    }
+
+    // Master Bot Beat bonus (outside Boss Gauntlet): +10 coins & +10 XP
+    if (gameState.mode !== "gauntlet") {
+      if (beatOppA && (pB.diff === "Master" || pB.difficulty === "Master")) {
+        pA.masterWins = (pA.masterWins || 0) + 1;
+        reason += ` 👑 <b>${pA.name}</b> defeated a <b>Master</b> bot (+10 🪙 &amp; +10 XP)!`;
+      }
+      if (beatOppB && (pA.diff === "Master" || pA.difficulty === "Master")) {
+        pB.masterWins = (pB.masterWins || 0) + 1;
+        reason += ` 👑 <b>${pB.name}</b> defeated a <b>Master</b> bot (+10 🪙 &amp; +10 XP)!`;
+      }
+    }
+
+    // Survival Mode bonus: +1 coins per question answered correctly and before your opponent
+
+    // Master Bot Beat Bonus (outside Boss Gauntlet): +10 coins & +10 XP
+    if (gameState.mode !== "gauntlet" && !gameState.gauntletMode) {
+      const localId = myPeerOrLocalId();
+      if (beatOppA && pB.diff === "Master") {
+        pA.masterWins = (pA.masterWins || 0) + 1;
+        if (pA.id === localId) {
+          profile.coins = (profile.coins || 0) + 10;
+          if (typeof awardXP === "function") awardXP(10);
+          else if (typeof addXP === "function") addXP(10);
+          else profile.xp = (profile.xp || 0) + 10;
+          saveProfile();
+          if (typeof renderHUD === "function") renderHUD();
+          reason += ` 👑 <b>${pA.name}</b> defeated a <b>Master</b> bot (+10 🪙 &amp; +10 XP)!`;
+        }
+      }
+      if (beatOppB && pA.diff === "Master") {
+        pB.masterWins = (pB.masterWins || 0) + 1;
+        if (pB.id === localId) {
+          profile.coins = (profile.coins || 0) + 10;
+          if (typeof awardXP === "function") awardXP(10);
+          else if (typeof addXP === "function") addXP(10);
+          else profile.xp = (profile.xp || 0) + 10;
+          saveProfile();
+          if (typeof renderHUD === "function") renderHUD();
+          reason += ` 👑 <b>${pB.name}</b> defeated a <b>Master</b> bot (+10 🪙 &amp; +10 XP)!`;
+        }
       }
     }
 
@@ -5404,11 +5459,16 @@ const isGauntlet = gameState.mode === "gauntlet";
   const bountyCoins = hasBountyHunter ? (bountyCount * 3) : 0;
   const bountyXp = hasBountyHunter ? (bountyCount * 3) : 0;
 
-  // Survival Mode bonus: +1 coin per question answered correctly and before your opponent
+// Survival Mode bonus: +1 coin per question answered correctly and before your opponent
   const survivalFastCount = (gameState.survivalMode && me) ? (me.survivalFastWins || 0) : 0;
   const survivalSpeedCoins = survivalFastCount * 1;
 
-  const earned = placementCoins + bountyCoins + survivalSpeedCoins;
+  // Master Bot Beat bonus (outside Boss Gauntlet): +10 coins and +10 XP per duel won against a Master bot
+  const masterWinsCount = (!isGauntlet && me) ? (me.masterWins || 0) : 0;
+  const masterCoins = masterWinsCount * 10;
+  const masterXp = masterWinsCount * 10;
+
+  const earned = placementCoins + bountyCoins + survivalSpeedCoins + masterCoins;
 
 // XP Calculation: +1 XP per correct answer + placement bonus + Bounty Hunter bonus
   const correctCount = me ? (me.correctAnswers || 0) : 0;
@@ -5483,7 +5543,7 @@ const isGauntlet = gameState.mode === "gauntlet";
       placementXpLabel = "Top 10 (+5 XP)";
     }
   }
-  const totalXpEarned = questionXp + placementXp + bountyXp;
+const totalXpEarned = questionXp + placementXp + bountyXp + masterXp;
 
   let levelsGained = 0;
   let levelUpCoins = 0;
@@ -5543,6 +5603,7 @@ const isGauntlet = gameState.mode === "gauntlet";
     breakdownParts.push(`Survival Speed Bonus: ${survivalFastCount} ${survivalFastCount === 1 ? "duel" : "duels"} (+${survivalSpeedCoins} 🪙)`);
   }
   if (hasBountyHunter && bountyCount > 0) breakdownParts.push(`Bounty Hunter: ${bountyCount} KO${bountyCount === 1 ? "" : "s"} (+${bountyCoins} 🪙, +${bountyXp} XP)`);
+  if (masterWinsCount > 0) breakdownParts.push(`Master Bot Wins: ${masterWinsCount} (+${masterCoins} 🪙, +${masterXp} XP)`);
   if (levelUpCoins > 0) breakdownParts.push(`Level Up Bonus: +${levelUpCoins.toLocaleString()} 🪙`);
   document.getElementById("xpBreakdownText").textContent = breakdownParts.join("  •  ");
 
