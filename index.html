@@ -3865,6 +3865,30 @@ function initSpecialistForMatch() {
   return Math.random() < chance;
 }
 
+function shuffleQuestionOptions(questionObj) {
+  if (!questionObj || !Array.isArray(questionObj.opts)) return questionObj;
+  // Keep "All/None of the above" questions in their original order
+  if (questionObj.noShuffle || questionObj.opts.some(o => /of the above/i.test(o))) {
+    return questionObj;
+  }
+
+  const paired = questionObj.opts.map((opt, index) => ({
+    text: opt,
+    isCorrect: index === questionObj.a
+  }));
+
+  for (let i = paired.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [paired[i], paired[j]] = [paired[j], paired[i]];
+  }
+
+  return {
+    ...questionObj,
+    opts: paired.map(item => item.text),
+    a: paired.findIndex(item => item.isCorrect)
+  };
+}
+
 function pickQuestionFromCategoryList(categoryList) {
   if (typeof QUESTIONS === "undefined" || !Array.isArray(QUESTIONS) || !Array.isArray(categoryList) || categoryList.length === 0) {
     return null;
@@ -3879,7 +3903,7 @@ function pickQuestionFromCategoryList(categoryList) {
   if (available.length === 0) available = matching;
   const picked = available[Math.floor(Math.random() * available.length)];
   gameState.usedQuestionIndices.add(picked.idx);
-  return picked.q;
+  return shuffleQuestionOptions(picked.q);
 }
 
 function pickRandomQuestion() {
@@ -3899,7 +3923,7 @@ function pickRandomQuestion() {
       }
       const picked = available[Math.floor(Math.random() * available.length)];
       gameState.usedQuestionIndices.add(picked.idx);
-      return picked.q;
+      return shuffleQuestionOptions(picked.q);
     }
   }
   if (gameState.usedQuestionIndices.size >= QUESTIONS.length) {
@@ -3910,7 +3934,7 @@ function pickRandomQuestion() {
     idx = Math.floor(Math.random() * QUESTIONS.length);
   } while (gameState.usedQuestionIndices.has(idx));
   gameState.usedQuestionIndices.add(idx);
-  return QUESTIONS[idx];
+  return shuffleQuestionOptions(QUESTIONS[idx]);
 }
 
 function buildPairings(alivePlayers) {
