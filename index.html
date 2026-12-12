@@ -3307,35 +3307,36 @@ function generateBots(count, modeType) {
       } else {
         diffObj = Math.random() < 0.35 ? DIFFICULTIES[5] : DIFFICULTIES[4]; // 35% Very Hard, 65% Hard
       }
-   } else if (modeType === "online" || modeType === "survival") {
+ } else if (modeType === "online" || modeType === "survival") {
       diffObj = DIFFICULTIES[Math.floor(Math.random() * 5)]; // Never Very Hard
- } else if (modeType === "normal" && Math.random() < 1 / 1000) {
-   diffObj = { key: "Master", acc: 1.0, minTime: 1.1, maxTime: 4.1 };
-  } else if (modeType === "mega" && Math.random() < 1 / 3000) {
-   diffObj = { key: "Master", acc: 1.0, minTime: 1.1, maxTime: 4.1 };
-  } else {
-   const reduction = VERY_HARD_REDUCTION[modeType] || 0;
-   const roll = Math.floor(Math.random() * 6);
-   diffObj = (roll === 5 && Math.random() < reduction)
-    ? DIFFICULTIES[Math.floor(Math.random() * 5)]
-    : DIFFICULTIES[roll];
-  }
-  let botSkin = "default";
-  if (diffObj.key === "Master") {
-   const masterSkins = nonDefaultSkins.filter(s => (s.minLevel || 0) >= 20);
-   const pool = masterSkins.length > 0 ? masterSkins : nonDefaultSkins;
-   if (pool.length > 0) {
-    botSkin = pool[Math.floor(Math.random() * pool.length)].id;
-   }
-  } else {
-   let skinChance = 0;
-   if (diffObj.key === "Very Hard") skinChance = 0.30;
-   else if (diffObj.key === "Hard") skinChance = 0.1;
-   else if (diffObj.key === "Medium") skinChance = 0.03;
-   if (skinChance > 0 && nonDefaultSkins.length > 0 && Math.random() < skinChance) {
-    botSkin = nonDefaultSkins[Math.floor(Math.random() * nonDefaultSkins.length)].id;
-   }
-  }
+    } else if (modeType === "normal" && Math.random() < 1 / 1000) {
+      diffObj = { key: "Master", accuracy: 1.0, minTime: 1.1, maxTime: 4.1 };
+    } else if (modeType === "mega" && Math.random() < 1 / 3000) {
+      diffObj = { key: "Master", accuracy: 1.0, minTime: 1.1, maxTime: 4.1 };
+    } else {
+      const reduction = VERY_HARD_REDUCTION[modeType] || 0;
+      const roll = Math.floor(Math.random() * 6);
+      diffObj = (roll === 5 && Math.random() < reduction)
+        ? DIFFICULTIES[Math.floor(Math.random() * 5)]
+        : DIFFICULTIES[roll];
+    }
+
+    let botSkin = "default";
+    if (diffObj.key === "Master") {
+      const pool = lv20PlusSkins.length > 0 ? lv20PlusSkins : nonDefaultSkins;
+      if (pool.length > 0) {
+        botSkin = pool[Math.floor(Math.random() * pool.length)].id;
+      }
+    } else {
+      let skinChance = 0;
+      if (diffObj.key === "Very Hard") skinChance = 0.30;
+      else if (diffObj.key === "Hard") skinChance = 0.1;
+      else if (diffObj.key === "Medium") skinChance = 0.03;
+
+      if (skinChance > 0 && nonDefaultSkins.length > 0 && Math.random() < skinChance) {
+        botSkin = nonDefaultSkins[Math.floor(Math.random() * nonDefaultSkins.length)].id;
+      }
+    }
     } else {
       let skinChance = 0;
       if (diffObj.key === "Very Hard") skinChance = 0.30;
@@ -4979,7 +4980,7 @@ const q = gameState.currentQuestion;
       }
     }
 
-    // Master Bot Beat bonus (outside Boss Gauntlet): +10 coins & +10 XP
+// Master Bot Beat bonus (outside Boss Gauntlet): +10 coins & +10 XP
     if (gameState.mode !== "gauntlet") {
       if (beatOppA && (pB.diff === "Master" || pB.difficulty === "Master")) {
         pA.masterWins = (pA.masterWins || 0) + 1;
@@ -4988,37 +4989,6 @@ const q = gameState.currentQuestion;
       if (beatOppB && (pA.diff === "Master" || pA.difficulty === "Master")) {
         pB.masterWins = (pB.masterWins || 0) + 1;
         reason += ` 👑 <b>${pB.name}</b> defeated a <b>Master</b> bot (+10 🪙 &amp; +10 XP)!`;
-      }
-    }
-
-    // Survival Mode bonus: +1 coins per question answered correctly and before your opponent
-
-    // Master Bot Beat Bonus (outside Boss Gauntlet): +10 coins & +10 XP
-    if (gameState.mode !== "gauntlet" && !gameState.gauntletMode) {
-      const localId = myPeerOrLocalId();
-      if (beatOppA && pB.diff === "Master") {
-        pA.masterWins = (pA.masterWins || 0) + 1;
-        if (pA.id === localId) {
-          profile.coins = (profile.coins || 0) + 10;
-          if (typeof awardXP === "function") awardXP(10);
-          else if (typeof addXP === "function") addXP(10);
-          else profile.xp = (profile.xp || 0) + 10;
-          saveProfile();
-          if (typeof renderHUD === "function") renderHUD();
-          reason += ` 👑 <b>${pA.name}</b> defeated a <b>Master</b> bot (+10 🪙 &amp; +10 XP)!`;
-        }
-      }
-      if (beatOppB && pA.diff === "Master") {
-        pB.masterWins = (pB.masterWins || 0) + 1;
-        if (pB.id === localId) {
-          profile.coins = (profile.coins || 0) + 10;
-          if (typeof awardXP === "function") awardXP(10);
-          else if (typeof addXP === "function") addXP(10);
-          else profile.xp = (profile.xp || 0) + 10;
-          saveProfile();
-          if (typeof renderHUD === "function") renderHUD();
-          reason += ` 👑 <b>${pB.name}</b> defeated a <b>Master</b> bot (+10 🪙 &amp; +10 XP)!`;
-        }
       }
     }
 
