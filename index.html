@@ -3307,7 +3307,7 @@ function generateBots(count, modeType) {
       } else {
         diffObj = Math.random() < 0.35 ? DIFFICULTIES[5] : DIFFICULTIES[4]; // 35% Very Hard, 65% Hard
       }
- } else if (modeType === "online" || modeType === "survival") {
+} else if (modeType === "online" || modeType === "survival") {
       diffObj = DIFFICULTIES[Math.floor(Math.random() * 5)]; // Never Very Hard
     } else if (modeType === "normal" && Math.random() < 1 / 1000) {
       diffObj = { key: "Master", accuracy: 1.0, minTime: 1.1, maxTime: 4.1 };
