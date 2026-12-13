@@ -999,6 +999,62 @@
     .sb-list { grid-template-columns: 1fr; max-height: 240px; }
     .card { padding: 13px; }
   }
+/* Animated VS Nameplate Auras */
+  @keyframes auraEmerald {
+    0%, 100% { border-color: #10b981; box-shadow: 0 0 14px rgba(16, 185, 129, 0.45), inset 0 0 10px rgba(16, 185, 129, 0.15); }
+    50% { border-color: #6ee7b7; box-shadow: 0 0 26px rgba(52, 211, 153, 0.85), inset 0 0 16px rgba(52, 211, 153, 0.25); }
+  }
+  @keyframes auraInferno {
+    0%, 100% { border-color: #f97316; box-shadow: 0 0 16px rgba(249, 115, 22, 0.6), 0 0 28px rgba(239, 68, 68, 0.35); }
+    33% { border-color: #ef4444; box-shadow: 0 0 24px rgba(239, 68, 68, 0.85), 0 0 36px rgba(245, 158, 11, 0.45); }
+    66% { border-color: #fbbf24; box-shadow: 0 0 20px rgba(251, 191, 36, 0.75), 0 0 32px rgba(234, 88, 12, 0.5); }
+  }
+  @keyframes auraDiamond {
+    0%, 100% { border-color: #bae6fd; box-shadow: 0 0 16px rgba(186, 230, 253, 0.55), inset 0 0 12px rgba(255, 255, 255, 0.15); }
+    50% { border-color: #ffffff; box-shadow: 0 0 28px rgba(125, 211, 252, 0.95), 0 0 40px rgba(255, 255, 255, 0.5); }
+  }
+  @keyframes auraLightning {
+    0%, 100% { border-color: #38bdf8; box-shadow: 0 0 16px rgba(56, 189, 248, 0.65); }
+    20% { border-color: #e0f2fe; box-shadow: 0 0 30px rgba(125, 211, 252, 1), 0 0 42px rgba(139, 92, 246, 0.7); }
+    40% { border-color: #818cf8; box-shadow: 0 0 14px rgba(129, 140, 248, 0.5); }
+    75% { border-color: #f0f9ff; box-shadow: 0 0 28px rgba(56, 189, 248, 0.95); }
+  }
+  @keyframes auraCrimson {
+    0%, 100% { border-color: #b91c1c; box-shadow: 0 0 14px rgba(185, 28, 28, 0.55); }
+    50% { border-color: #f87171; box-shadow: 0 0 28px rgba(239, 68, 68, 0.9), inset 0 0 14px rgba(220, 38, 38, 0.25); }
+  }
+  @keyframes auraIcy {
+    0%, 100% { border-color: #06b6d4; box-shadow: 0 0 16px rgba(6, 182, 212, 0.55), inset 0 0 12px rgba(165, 243, 252, 0.18); }
+    50% { border-color: #a5f3fc; box-shadow: 0 0 28px rgba(34, 211, 238, 0.9), inset 0 0 18px rgba(207, 250, 254, 0.3); }
+  }
+  @keyframes auraPrismatic {
+    0% { border-color: #ef4444; box-shadow: 0 0 22px rgba(239, 68, 68, 0.75); }
+    20% { border-color: #f59e0b; box-shadow: 0 0 22px rgba(245, 158, 11, 0.75); }
+    40% { border-color: #22c55e; box-shadow: 0 0 22px rgba(34, 197, 94, 0.75); }
+    60% { border-color: #38bdf8; box-shadow: 0 0 22px rgba(56, 189, 248, 0.75); }
+    80% { border-color: #a855f7; box-shadow: 0 0 22px rgba(168, 85, 247, 0.75); }
+    100% { border-color: #ef4444; box-shadow: 0 0 22px rgba(239, 68, 68, 0.75); }
+  }
+  @keyframes auraCelestial {
+    0%, 100% { border-color: #fde047; box-shadow: 0 0 20px rgba(253, 224, 71, 0.7), 0 0 34px rgba(255, 255, 255, 0.35); }
+    50% { border-color: #ffffff; box-shadow: 0 0 32px rgba(251, 191, 36, 0.95), 0 0 46px rgba(254, 249, 195, 0.7); }
+  }
+  @keyframes auraBlackhole {
+    0%, 100% { border-color: #18181b; box-shadow: 0 0 18px rgba(249, 115, 22, 0.85), 0 0 32px rgba(147, 51, 234, 0.65), inset 0 0 18px rgba(0, 0, 0, 0.9); }
+    50% { border-color: #fb923c; box-shadow: 0 0 26px rgba(234, 88, 12, 1), 0 0 42px rgba(168, 85, 247, 0.85), inset 0 0 22px rgba(0, 0, 0, 0.95); }
+  }
+
+  .vs-cards-row { overflow: visible !important; }
+  .vs-fighter-card[class*="aura-"] { border-width: 3px !important; border-style: solid !important; }
+  .aura-emerald { animation: auraEmerald 2.4s infinite ease-in-out !important; }
+  .aura-inferno { animation: auraInferno 1.6s infinite ease-in-out !important; }
+  .aura-diamond { animation: auraDiamond 2.2s infinite ease-in-out !important; }
+  .aura-lightning { animation: auraLightning 1.4s infinite linear !important; }
+  .aura-crimson { animation: auraCrimson 1.8s infinite ease-in-out !important; }
+  .aura-icy { animation: auraIcy 2.5s infinite ease-in-out !important; }
+  .aura-prismatic { animation: auraPrismatic 3.6s infinite linear !important; }
+  .aura-celestial { animation: auraCelestial 2.2s infinite ease-in-out !important; }
+  .aura-blackhole { background: radial-gradient(circle at center, #050508 35%, #181024 100%) !important; animation: auraBlackhole 2.0s infinite ease-in-out !important; }
 </style>
 </head>
 <body>
@@ -4188,8 +4244,8 @@ function showPreRoundVSScreen() {
     rightPlayer = gameState.players.find(p => p.id === firstPair[1]) || null;
   }
 
-const leftCardEl = document.getElementById("vsLeftCard");
-  const rightCardEl = document.getElementById("vsRightCard");
+const leftCardEl = document.getElementById("vsLeftCard") || document.getElementById("vsLeftName")?.closest(".vs-fighter-card");
+  const rightCardEl = document.getElementById("vsRightCard") || document.getElementById("vsRightName")?.closest(".vs-fighter-card");
   if (leftCardEl) {
     leftCardEl.className = "vs-fighter-card me-card" + (leftPlayer && leftPlayer.aura && leftPlayer.aura !== "default" ? ` ${leftPlayer.aura}` : "");
   }
