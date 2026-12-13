@@ -589,8 +589,9 @@
   .aura-crimson { animation: auraCrimson 1.8s infinite ease-in-out; }
   .aura-icy { animation: auraIcy 2.5s infinite ease-in-out; }
   .aura-prismatic { animation: auraPrismatic 3.6s infinite linear; }
-  .aura-celestial { animation: auraCelestial 2.2s infinite ease-in-out; }
+.aura-celestial { animation: auraCelestial 2.2s infinite ease-in-out; }
   .aura-blackhole { background: radial-gradient(circle at center, #050508 35%, #181024 100%) !important; animation: auraBlackhole 2.0s infinite ease-in-out; }
+  .vs-fighter-card[class*="aura-"] { border-width: 3px; border-style: solid; }
 
   .aura-preview-box {
     background: #0f172a;
@@ -4188,8 +4189,8 @@ function showPreRoundVSScreen() {
     rightPlayer = gameState.players.find(p => p.id === firstPair[1]) || null;
   }
 
-const leftCardEl = document.getElementById("vsLeftCard");
-  const rightCardEl = document.getElementById("vsRightCard");
+const leftCardEl = document.getElementById("vsLeftCard") || document.querySelector("#vsScreen .vs-fighter-card.me-card");
+  const rightCardEl = document.getElementById("vsRightCard") || document.querySelector("#vsScreen .vs-fighter-card.opp-card");
   if (leftCardEl) {
     leftCardEl.className = "vs-fighter-card me-card" + (leftPlayer && leftPlayer.aura && leftPlayer.aura !== "default" ? ` ${leftPlayer.aura}` : "");
   }
