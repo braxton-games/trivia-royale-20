@@ -4258,22 +4258,24 @@ function showPreRoundVSScreen() {
     return nameEl.parentElement;
   };
 
-  const leftCardEl = findVSCard("vsLeftName", "vsLeftHearts");
+ const leftCardEl = findVSCard("vsLeftName", "vsLeftHearts");
   const rightCardEl = findVSCard("vsRightName", "vsRightHearts");
   if (leftCardEl) {
     leftCardEl.classList.remove(...allAuraClasses);
     leftCardEl.style.borderColor = "";
     leftCardEl.style.boxShadow = "";
-    if (leftPlayer && leftPlayer.aura && leftPlayer.aura !== "default") {
-      leftCardEl.classList.add(leftPlayer.aura);
+    const leftAuraObj = leftPlayer ? AURA_ITEMS.find(a => a.id === leftPlayer.aura) : null;
+    if (leftAuraObj && leftAuraObj.css) {
+      leftCardEl.classList.add(leftAuraObj.css);
     }
   }
   if (rightCardEl) {
     rightCardEl.classList.remove(...allAuraClasses);
     rightCardEl.style.borderColor = "";
     rightCardEl.style.boxShadow = "";
-    if (rightPlayer && rightPlayer.aura && rightPlayer.aura !== "default") {
-      rightCardEl.classList.add(rightPlayer.aura);
+    const rightAuraObj = rightPlayer ? AURA_ITEMS.find(a => a.id === rightPlayer.aura) : null;
+    if (rightAuraObj && rightAuraObj.css) {
+      rightCardEl.classList.add(rightAuraObj.css);
     }
   }
 
