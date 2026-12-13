@@ -589,9 +589,8 @@
   .aura-crimson { animation: auraCrimson 1.8s infinite ease-in-out; }
   .aura-icy { animation: auraIcy 2.5s infinite ease-in-out; }
   .aura-prismatic { animation: auraPrismatic 3.6s infinite linear; }
-.aura-celestial { animation: auraCelestial 2.2s infinite ease-in-out; }
+  .aura-celestial { animation: auraCelestial 2.2s infinite ease-in-out; }
   .aura-blackhole { background: radial-gradient(circle at center, #050508 35%, #181024 100%) !important; animation: auraBlackhole 2.0s infinite ease-in-out; }
-  .vs-fighter-card[class*="aura-"] { border-width: 3px; border-style: solid; }
 
   .aura-preview-box {
     background: #0f172a;
@@ -3312,7 +3311,7 @@ function generateBots(count, modeType) {
       diffObj = DIFFICULTIES[Math.floor(Math.random() * 5)]; // Never Very Hard
     } else if (modeType === "normal" && Math.random() < 1 / 1000) {
       diffObj = { key: "Master", accuracy: 1.0, minTime: 1.1, maxTime: 4.1 };
-    } else if (modeType === "mega" && Math.random() < 1 / 2) {
+    } else if (modeType === "mega" && Math.random() < 1 / 3000) {
       diffObj = { key: "Master", accuracy: 1.0, minTime: 1.1, maxTime: 4.1 };
     } else {
       const reduction = VERY_HARD_REDUCTION[modeType] || 0;
@@ -4189,8 +4188,8 @@ function showPreRoundVSScreen() {
     rightPlayer = gameState.players.find(p => p.id === firstPair[1]) || null;
   }
 
-const leftCardEl = document.getElementById("vsLeftCard") || document.querySelector("#vsScreen .vs-fighter-card.me-card");
-  const rightCardEl = document.getElementById("vsRightCard") || document.querySelector("#vsScreen .vs-fighter-card.opp-card");
+const leftCardEl = document.getElementById("vsLeftCard");
+  const rightCardEl = document.getElementById("vsRightCard");
   if (leftCardEl) {
     leftCardEl.className = "vs-fighter-card me-card" + (leftPlayer && leftPlayer.aura && leftPlayer.aura !== "default" ? ` ${leftPlayer.aura}` : "");
   }
