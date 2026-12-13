@@ -4244,13 +4244,37 @@ function showPreRoundVSScreen() {
     rightPlayer = gameState.players.find(p => p.id === firstPair[1]) || null;
   }
 
-const leftCardEl = document.getElementById("vsLeftCard") || document.getElementById("vsLeftName")?.closest(".vs-fighter-card");
-  const rightCardEl = document.getElementById("vsRightCard") || document.getElementById("vsRightName")?.closest(".vs-fighter-card");
+
+ const allAuraClasses = AURA_ITEMS.map(a => a.css).filter(Boolean);
+  const findVSCard = (nameId, heartsId) => {
+    const nameEl = document.getElementById(nameId);
+    const heartsEl = document.getElementById(heartsId);
+    if (!nameEl) return null;
+    let el = nameEl.parentElement;
+    while (el && el !== document.body) {
+      if (!heartsEl || el.contains(heartsEl)) return el;
+      el = el.parentElement;
+    }
+    return nameEl.parentElement;
+  };
+
+  const leftCardEl = findVSCard("vsLeftName", "vsLeftHearts");
+  const rightCardEl = findVSCard("vsRightName", "vsRightHearts");
   if (leftCardEl) {
-    leftCardEl.className = "vs-fighter-card me-card" + (leftPlayer && leftPlayer.aura && leftPlayer.aura !== "default" ? ` ${leftPlayer.aura}` : "");
+    leftCardEl.classList.remove(...allAuraClasses);
+    leftCardEl.style.borderColor = "";
+    leftCardEl.style.boxShadow = "";
+    if (leftPlayer && leftPlayer.aura && leftPlayer.aura !== "default") {
+      leftCardEl.classList.add(leftPlayer.aura);
+    }
   }
   if (rightCardEl) {
-    rightCardEl.className = "vs-fighter-card opp-card" + (rightPlayer && rightPlayer.aura && rightPlayer.aura !== "default" ? ` ${rightPlayer.aura}` : "");
+    rightCardEl.classList.remove(...allAuraClasses);
+    rightCardEl.style.borderColor = "";
+    rightCardEl.style.boxShadow = "";
+    if (rightPlayer && rightPlayer.aura && rightPlayer.aura !== "default") {
+      rightCardEl.classList.add(rightPlayer.aura);
+    }
   }
 
   // Populate Left Card
