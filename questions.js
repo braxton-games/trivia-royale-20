@@ -2536,7 +2536,7 @@ const QUESTIONS = [
   {"c": "Animals", "q": "What is the hardest biological substance in a vertebrate's body, covering the crown of teeth?", "opts": ["Dentin", "Ivory", "Chitin", "Enamel"], "a": 3},
   {"c": "Animals", "q": "Which South American camelid is domesticated for its soft fleece and is smaller than a llama?", "opts": ["Alpaca", "Vicuña", "Guanaco", "Dromedary"], "a": 0},
   {"c": "Animals", "q": "Which marine mammal uses flat stones as tools to crack open shellfish while floating on its back?", "opts": ["Harbor seal", "Sea otter", "Beaver", "Mink"], "a": 1},
-  {"c": "Animals", "q": "How many total appendages (8 arms and 2 feeding tentacles) does a standard squid have?", "opts": ["6", "8", "10", "12"], "a": 2},
+  {"c": "Animals", "q": "How many total appendages (arms and feeding tentacles) does a standard squid have?", "opts": ["6", "8", "10", "12"], "a": 2},
   {"c": "Animals", "q": "Which spotted big cat is the largest feline native to the Americas?", "opts": ["Ocelot", "Cougar", "Bobcat", "Jaguar"], "a": 3},
   {"c": "Animals", "q": "Which venomous marine cnidarian with long stinging tentacles is also known as the sea wasp?", "opts": ["Box jellyfish", "Portuguese man o' war", "Sea anemone", "Stingray"], "a": 0},
   {"c": "Animals", "q": "Which bird lays the largest eggs of any living bird species?", "opts": ["Emperor penguin", "Ostrich", "Bald eagle", "Flamingo"], "a": 1},
@@ -4288,5 +4288,6 @@ const QUESTIONS = [
   {"c": "Spot the Fake", "q": "Spot the fake! Which of the following statements is FALSE?", "opts": ["The Cleveland Browns do not put a logo on their helmets.", "The Dallas Cowboys usually wear white jerseys at home.", "Every NFL team places its helmet logo on both sides.", "The Green Bay Packers won the first two Super Bowls."], "a": 2},
   {"c": "Spot the Fake", "q": "Spot the fake! Which of the following statements is FALSE?", "opts": ["Peyton Manning won a record five AP NFL MVP awards.", "Lawrence Taylor won AP NFL MVP as a linebacker in 1986.", "Placekicker Mark Moseley won AP NFL MVP in 1982.", "Only quarterbacks have ever won the AP NFL MVP award."], "a": 3},
   {"c": "Spot the Fake", "q": "Spot the fake! Which of the following statements is FALSE?", "opts": ["The NFL pays Super Bowl halftime headliners a $10 million fee.", "The Buffalo Bills lost four consecutive Super Bowls in the 1990s.", "The Seattle Seahawks defeated the Patriots in Super Bowl LX.", "No NFL franchise has ever won three straight Super Bowls."], "a": 0},
-  {"c": "NFL", "q": "Which quarterback has the most 5,000-yard passing seasons in NFL history?", "opts": ["Drew Brees", "Tom Brady", "Patrick Mahomes", "Peyton Manning"], "a": 0}
+  {"c": "NFL", "q": "Which quarterback has the most 5,000-yard passing seasons in NFL history?", "opts": ["Drew Brees", "Tom Brady", "Patrick Mahomes", "Peyton Manning"], "a": 0},
+  {"c": "General", "q": "When flipping a standard coin, roughly what are the odds it lands on its side?", "opts": ["1 in 6,000", "0", "1 in 100,000", "1 in 1,000,000"], "a": 0},
 ];
