@@ -5758,9 +5758,35 @@ const PEER_CONFIG = {
       { urls: "stun:stun1.l.google.com:19302" },
       { urls: "stun:stun2.l.google.com:19302" },
       { urls: "stun:global.stun.twilio.com:3478" }
+      // Optional TURN relay for cellular / strict campus Wi-Fi NATs:
+      // {
+      //   urls: "turn:a.relay.metered.ca:80",
+      //   username: "YOUR_METERED_USERNAME",
+      //   credential: "YOUR_METERED_PASSWORD"
+      // }
     ]
   }
 };
+
+function attachHostSignalingRecovery(targetPeer) {
+  if (!targetPeer) return;
+  targetPeer.on("disconnected", () => {
+    if (targetPeer && !targetPeer.destroyed) {
+      try { targetPeer.reconnect(); } catch (e) {}
+    }
+  });
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && peer && peer.disconnected && !peer.destroyed) {
+    try { peer.reconnect(); } catch (e) {}
+  }
+});
+
+window.addEventListener("pagehide", () => {
+  if (probePeer) { try { probePeer.destroy(); } catch (e) {} }
+  if (peer) { try { peer.destroy(); } catch (e) {} }
+});
 
 function myPeerOrLocalId() {
   if (gameState.mode === "online_host" || gameState.mode === "online_client") {
@@ -5789,8 +5815,42 @@ function setQuickMatchSearchingUI(active, statusMsg) {
   }
 }
 
+function createProbePeer(onReady) {
+  if (probePeer) {
+    try { probePeer.destroy(); } catch (e) {}
+    probePeer = null;
+  }
+  probePeer = new Peer(PEER_CONFIG);
+  probePeer.on("open", () => {
+    if (!quickMatchSearching) return;
+    gameState.myOnlineId = probePeer.id;
+    onReady();
+  });
+  probePeer.on("error", err => {
+    if (!quickMatchSearching) return;
+    if (err.type === "peer-unavailable" && typeof window._currentProbeSlot === "number") {
+      const freeSlot = window._currentProbeSlot;
+      window._currentProbeSlot = null;
+      if (window._probeTimeout) clearTimeout(window._probeTimeout);
+      if (probePeer) {
+        try { probePeer.destroy(); } catch (e) {}
+        probePeer = null;
+      }
+      claimPublicHostSlot(freeSlot, false, 0);
+    } else if (err.type !== "peer-unavailable") {
+      setQuickMatchSearchingUI(false);
+      showToast("Matchmaking error: " + err.type);
+    }
+  });
+}
+
 function cancelQuickMatchSearch() {
   setQuickMatchSearchingUI(false);
+  window._currentProbeSlot = null;
+  if (window._probeTimeout) {
+    clearTimeout(window._probeTimeout);
+    window._probeTimeout = null;
+  }
   if (probePeer) {
     try { probePeer.destroy(); } catch (e) {}
     probePeer = null;
@@ -5806,29 +5866,7 @@ function startQuickMatch() {
   gameState.myPlacement = null;
   gameState.rewardsAwarded = false;
   setQuickMatchSearchingUI(true, "Connecting to matchmaking network...");
-
-  probePeer = new Peer(PEER_CONFIG);
-  probePeer.on("open", () => {
-    if (!quickMatchSearching) return;
-    gameState.myOnlineId = probePeer.id;
-    probePublicSlot(1);
-  });
-  probePeer.on("error", err => {
-    if (!quickMatchSearching) return;
-    if (err.type === "peer-unavailable" && typeof window._currentProbeSlot === "number") {
-      const freeSlot = window._currentProbeSlot;
-      window._currentProbeSlot = null;
-      if (window._probeTimeout) clearTimeout(window._probeTimeout);
-      if (probePeer) {
-        try { probePeer.destroy(); } catch (e) {}
-        probePeer = null;
-      }
-      claimPublicHostSlot(freeSlot);
-    } else if (err.type !== "peer-unavailable") {
-      setQuickMatchSearchingUI(false);
-      showToast("Matchmaking error: " + err.type);
-    }
-  });
+  createProbePeer(() => probePublicSlot(1));
 }
 
 function probePublicSlot(slotNum) {
@@ -5838,7 +5876,7 @@ function probePublicSlot(slotNum) {
       try { probePeer.destroy(); } catch (e) {}
       probePeer = null;
     }
-    claimPublicHostSlot(Math.floor(100 + Math.random() * 899));
+    claimPublicHostSlot(Math.floor(100 + Math.random() * 899), false, 0);
     return;
   }
 
@@ -5857,8 +5895,8 @@ function probePublicSlot(slotNum) {
       try { probePeer.destroy(); } catch (e) {}
       probePeer = null;
     }
-    claimPublicHostSlot(slotNum);
-  }, 2200);
+    claimPublicHostSlot(slotNum, true, 0);
+  }, 3500);
 
   conn.on("open", () => {
     if (settled || !quickMatchSearching) return;
@@ -5866,7 +5904,7 @@ function probePublicSlot(slotNum) {
     conn.send({
       type: "JOIN_PUBLIC_HELLO",
       id: probePeer.id,
-   name: profile.name || "Player",
+      name: profile.name || "Player",
       skin: profile.equippedSkin,
       aura: profile.equippedAura || "default",
       banner: profile.equippedBanner || "default",
@@ -5911,7 +5949,7 @@ function probePublicSlot(slotNum) {
       renderLobbyHumans(data.humans);
 
       conn.on("data", msg => handleClientReceive(msg));
-     conn.on("close", () => {
+      conn.on("close", () => {
         clearInterval(publicLobbyInterval);
         if (!gameState.rewardsAwarded && gameState.mode === "online_client") {
           showToast("Host disconnected. Awarding current standing...");
@@ -5924,7 +5962,7 @@ function probePublicSlot(slotNum) {
   });
 }
 
-function claimPublicHostSlot(slotNum) {
+function claimPublicHostSlot(slotNum, fromTimeout = false, retryCount = 0) {
   if (!quickMatchSearching) return;
   setQuickMatchSearchingUI(true, `Creating Public Lobby #${slotNum}...`);
 
@@ -5936,7 +5974,8 @@ function claimPublicHostSlot(slotNum) {
   onlineRoomCode = "PUBLIC #" + slotNum;
   clientConns = [];
 
-const candidatePeer = new Peer("TR20_PUB_" + slotNum, PEER_CONFIG);
+  const candidatePeer = new Peer("TR20_PUB_" + slotNum, PEER_CONFIG);
+  attachHostSignalingRecovery(candidatePeer);
 
   candidatePeer.on("open", () => {
     if (!quickMatchSearching) {
@@ -5963,11 +6002,14 @@ const candidatePeer = new Peer("TR20_PUB_" + slotNum, PEER_CONFIG);
     try { candidatePeer.destroy(); } catch (e) {}
     if (!quickMatchSearching) return;
     if (err.type === "unavailable-id") {
-      setQuickMatchSearchingUI(true, `Lobby #${slotNum} just opened! Joining...`);
-      probePeer = new Peer();
-      probePeer.on("open", () => {
-        if (quickMatchSearching) probePublicSlot(slotNum);
-      });
+      if (fromTimeout || retryCount >= 1) {
+        const nextSlot = slotNum + 1;
+        setQuickMatchSearchingUI(true, `Lobby #${slotNum} busy, checking #${nextSlot}...`);
+        createProbePeer(() => probePublicSlot(nextSlot));
+      } else {
+        setQuickMatchSearchingUI(true, `Lobby #${slotNum} just opened! Joining...`);
+        createProbePeer(() => probePublicSlot(slotNum));
+      }
     } else {
       setQuickMatchSearchingUI(false);
       showToast("Could not create public lobby: " + err.type);
@@ -6085,6 +6127,8 @@ function createOnlineRoom() {
   showToast("Creating room...");
 
   peer = new Peer("TR20_PRIV_" + code, PEER_CONFIG);
+  attachHostSignalingRecovery(peer);
+
   peer.on("open", () => {
     gameState.myOnlineId = peer.id;
     document.getElementById("onlineSetupView").style.display = "none";
@@ -6141,16 +6185,23 @@ function joinOnlineRoom() {
   showToast("Connecting to room " + code + "...");
 
   let connected = false;
-  const connectTimer = setTimeout(() => {
-    if (!connected) {
-      showToast("Connection timed out. Check the room code or try off restricted Wi-Fi.");
-    }
-  }, 8000);
+  let connectTimer = null;
 
   peer = new Peer(PEER_CONFIG);
   peer.on("open", () => {
     gameState.myOnlineId = peer.id;
     hostConn = peer.connect("TR20_PRIV_" + code, { reliable: true });
+
+    connectTimer = setTimeout(() => {
+      if (!connected) {
+        showToast("Connection timed out. Check the room code or try off restricted Wi-Fi.");
+        if (peer) {
+          try { peer.destroy(); } catch (e) {}
+          peer = null;
+        }
+      }
+    }, 10000);
+
     hostConn.on("open", () => {
       connected = true;
       clearTimeout(connectTimer);
@@ -6166,15 +6217,21 @@ function joinOnlineRoom() {
       hostConn.send({
         type: "JOIN_HELLO",
         id: peer.id,
- name: profile.name || "Player",
-      skin: profile.equippedSkin,
-      aura: profile.equippedAura || "default",
-      banner: profile.equippedBanner || "default",
-      passives: [...(profile.equippedPassives || [])],
-      ultraPassives: getPlayerEquippedUltraObjects(),
-      streak: profile.currentStreak || 0
+        name: profile.name || "Player",
+        skin: profile.equippedSkin,
+        aura: profile.equippedAura || "default",
+        banner: profile.equippedBanner || "default",
+        passives: [...(profile.equippedPassives || [])],
+        ultraPassives: getPlayerEquippedUltraObjects(),
+        streak: profile.currentStreak || 0
       });
     });
+
+    hostConn.on("error", err => {
+      clearTimeout(connectTimer);
+      showToast("Connection error: " + (err && err.type ? err.type : "failed"));
+    });
+
     hostConn.on("data", data => handleClientReceive(data));
     hostConn.on("close", () => {
       clearTimeout(connectTimer);
