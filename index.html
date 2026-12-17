@@ -733,7 +733,8 @@
     white-space: nowrap;
   }
 
-  .timer-bar-wrap {
+ .timer-bar-wrap {
+    position: relative;
     width: 100%;
     height: 11px;
     background: #0d1322;
@@ -743,10 +744,30 @@
     margin-bottom: 14px;
   }
   .timer-bar {
+    position: relative;
+    z-index: 1;
     height: 100%;
     width: 100%;
     background: linear-gradient(90deg, var(--green), var(--gold), var(--red));
     transition: width 0.08s linear;
+  }
+  .crosshair-zone-overlay {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: rgba(251, 191, 36, 0.38);
+    border-left: 2px solid #fde047;
+    border-right: 2px solid #fde047;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.75), inset 0 0 6px rgba(254, 240, 138, 0.45);
+    transition: background 0.08s ease, box-shadow 0.08s ease, border-color 0.08s ease;
+  }
+  .crosshair-zone-overlay.in-zone {
+    background: rgba(34, 197, 94, 0.62);
+    border-left-color: #86efac;
+    border-right-color: #86efac;
+    box-shadow: 0 0 14px rgba(74, 222, 128, 1), inset 0 0 8px rgba(255, 255, 255, 0.6);
   }
 
   .question-box {
@@ -1216,7 +1237,7 @@
             <li><b>Winning a Duel (Standard):</b> Fastest <b>correct</b> answer wins. The loser loses 1 life (or 2 lives with <b>Double Jeopardy</b> or <b>Buzzer Beater</b>).</li>
             <li><b>Survival Mode (🛡️):</b> Available in Single Player and Private Online Rooms. Players and bots <b>only lose a heart if they get the question wrong or run out of time</b>—if both answer right, neither loses a life! Plus, answering correctly <b>before your opponent</b> awards <b>+1 🪙</b> per question.</li>
          <li><b>Passive Abilities (🔮):</b> Permanent non-consumable perks bought in the Shop. Equip 1 at a time (or 2 with <b>Dual Wielding</b>). Bots also have a 7% independent chance each to spawn with <i>Ironclad</i>, <i>Buzzer Beater</i>, <i>Last Stand</i>, <i>Lucky Draw</i>, <i>Buffer</i>, <i>Vampire</i>, or <i>Mulligan</i> (max 1 bot per ability).</li>
-            <li><b>Ultra Passives (🌟):</b> Unlockable after owning all 10 normal passives + <b>30,000 🪙</b>. Equip 1 (or 2 with <b>True Master</b>) alongside normal passives and upgrade each from <b>Level I to V</b>: <i>Specialist</i>, <i>Phoenix</i>, <i>Streak Master</i>, and <i>Life Leecher</i>. Hard &amp; Very Hard bots have a 0.1% chance and Master bots have a 5% chance to spawn with a random Level I–V Ultra Passive.</li>
+         <li><b>Ultra Passives (🌟):</b> Unlockable after owning all 10 normal passives + <b>30,000 🪙</b>. Equip 1 (or 2 with <b>True Master</b>) alongside normal passives and upgrade each from <b>Level I to V</b>: <i>Specialist</i>, <i>Phoenix</i>, <i>Streak Master</i>, <i>Crosshair</i>, and <i>Life Leecher</i>. Hard &amp; Very Hard bots have a 0.1% chance and Master bots have a 5% chance to spawn with a random Level I–V Ultra Passive.</li>
             <li><b>Bot Prestige Skins:</b> Bots have a chance to spawn wearing random Prestige Skins based on difficulty: <b>Very Hard (30%)</b>, <b>Hard (10%)</b>, and <b>Medium (3%)</b>.</li>
             <li><b>Answer Streaks (🔥):</b> Players who answer 3+ questions in a row right and before their opponent earn a flame badge showing their live streak, which carries across games.</li>
             <li><b>Ties &amp; Double Misses:</b> If both answer wrong (or time out), <b>both lose 1 life</b>. If both answer right in the exact same time, <b>neither loses a life</b> (and <b>Lucky Draw</b> grants +1 ❤️!).</li>
@@ -1414,8 +1435,9 @@
         </div>
       </div>
 
-      <div class="timer-bar-wrap">
+    <div class="timer-bar-wrap">
         <div id="timerBar" class="timer-bar"></div>
+        <div id="crosshairZoneOverlay" class="crosshair-zone-overlay" style="display:none;"></div>
       </div>
       <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:var(--muted); margin-top:-8px; margin-bottom:10px;">
         <span id="aliveCounter">Alive: 20/20</span>
@@ -1629,7 +1651,7 @@ const PASSIVE_ITEMS = [
 const ULTRA_TAB_UNLOCK_COST = 30000;
 const ULTRA_TRUE_MASTER_COST = 500000;
 const ROMAN_NUMERALS = ["", "I", "II", "III", "IV", "V"];
-const BOT_ULTRA_PASSIVE_POOL = ["phoenix", "lifeLeecher", "streakMaster"];
+const BOT_ULTRA_PASSIVE_POOL = ["phoenix", "lifeLeecher", "streakMaster", "crosshair"];
 
 const ULTRA_PASSIVE_ITEMS = [
   {
@@ -1650,7 +1672,7 @@ const ULTRA_PASSIVE_ITEMS = [
     valueLabels: ["20%", "30%", "40%", "45%", "50%"],
     desc: "Chance to survive a lethal blow at 1 ❤️ instead of being eliminated. Can only trigger once per match."
   },
-  {
+ {
     id: "streakMaster",
     name: "🔥🛡️ Streak Master",
     shortName: "Streak Master",
@@ -1658,6 +1680,15 @@ const ULTRA_PASSIVE_ITEMS = [
     values: [0.75, 0.85, 0.90, 0.95, 1.00],
     valueLabels: ["75%", "85%", "90%", "95%", "100%"],
     desc: "While on a duel win streak of 5 or more, rolls every round until you lose your streak to automatically gain a free Aegis Life Shield."
+  },
+  {
+    id: "crosshair",
+    name: "🎯 Crosshair",
+    shortName: "Crosshair",
+    costs: [40000, 40000, 50000, 60000, 75000],
+    values: [1.5, 2.0, 2.5, 2.75, 3.0],
+    valueLabels: ["1.5s", "2.0s", "2.5s", "2.75s", "3.0s"],
+    desc: "Each duel (disabled in Survival Mode), spawns a target zone on the timer bar (0.5s steps from 3.5s–13.5s elapsed, capped to fit shorter clocks). Answer correctly inside the zone and win the duel to deal 2 ❤️ damage (Buffer blocks both hearts)."
   },
   {
     id: "lifeLeecher",
@@ -1972,6 +2003,44 @@ function formatUltraPassivesText(ultraArr) {
     })
     .filter(Boolean)
     .join(" • ");
+}
+
+function rollCrosshairZone(level, duelClock) {
+  const width = getUltraPassiveValue("crosshair", level);
+  const halfWidth = width / 2;
+  const minCenter = 3.5;
+  const maxCenter = Math.min(13.5, Math.floor((duelClock - halfWidth) * 2) / 2);
+  let center;
+  if (maxCenter < minCenter) {
+    center = Math.max(halfWidth, Math.round((duelClock / 2) * 2) / 2);
+  } else {
+    const steps = Math.floor((maxCenter - minCenter) * 2) + 1;
+    center = minCenter + Math.floor(Math.random() * steps) * 0.5;
+  }
+  return {
+    center,
+    width,
+    start: Math.max(0, Math.round((center - halfWidth) * 1000) / 1000),
+    end: Math.min(duelClock, Math.round((center + halfWidth) * 1000) / 1000),
+    level,
+    duelClock
+  };
+}
+
+function assignCrosshairZonesForRound() {
+  if (gameState.survivalMode) return;
+  (gameState.currentPairings || []).forEach(([idA, idB]) => {
+    if (!idB) return; // Skip Bye rounds
+    const duelClock = isPairingSuddenDeath(idA) ? 10.0 : 20.0;
+    [idA, idB].forEach(pid => {
+      const p = gameState.players.find(pl => pl.id === pid);
+      if (p && p.lives > 0 && hasUltraPassive(p, "crosshair")) {
+        const chLvl = getUltraPassiveLevel(p, "crosshair");
+        if (!gameState.preRoundBuffs[pid]) gameState.preRoundBuffs[pid] = {};
+        gameState.preRoundBuffs[pid].crosshairZone = rollCrosshairZone(chLvl, duelClock);
+      }
+    });
+  });
 }
 
 function syncLevelUnlockedSkins() {
@@ -3409,12 +3478,16 @@ function generateBots(count, modeType) {
     if (diffObj.key === "Master") ultraSpawnChance = 0.25;
     else if (diffObj.key === "Hard" || diffObj.key === "Very Hard") ultraSpawnChance = 0.002;
 
-    if (ultraSpawnChance > 0 && Math.random() < ultraSpawnChance) {
-      const randUltraId = BOT_ULTRA_PASSIVE_POOL[Math.floor(Math.random() * BOT_ULTRA_PASSIVE_POOL.length)];
-      const randUltraLvl = Math.floor(Math.random() * 5) + 1;
-      initialUltraPassives.push({ id: randUltraId, level: randUltraLvl });
+  if (ultraSpawnChance > 0 && Math.random() < ultraSpawnChance) {
+      const ultraPool = modeType === "survival"
+        ? BOT_ULTRA_PASSIVE_POOL.filter(id => id !== "crosshair")
+        : BOT_ULTRA_PASSIVE_POOL;
+      if (ultraPool.length > 0) {
+        const randUltraId = ultraPool[Math.floor(Math.random() * ultraPool.length)];
+        const randUltraLvl = Math.floor(Math.random() * 5) + 1;
+        initialUltraPassives.push({ id: randUltraId, level: randUltraLvl });
+      }
     }
-
     const botCosmetics = rollBotCosmetics(diffObj.key);
 
     bots.push({
@@ -4424,9 +4497,10 @@ function showPreRoundVSScreen() {
     document.getElementById("vsTimerBar").style.width = ((rem / vsDuration) * 100) + "%";
     document.getElementById("vsCountdownText").textContent = `Question starts in ${rem.toFixed(1)}s...`;
 
-    if (rem <= 0) {
+  if (rem <= 0) {
       clearInterval(gameState.vsInterval);
       if (gameState.mode === "online_host") {
+        assignCrosshairZonesForRound();
         broadcastOnline({
           type: "ROUND_START",
           round: gameState.round,
@@ -4438,6 +4512,7 @@ function showPreRoundVSScreen() {
         });
         setupRoundUI();
       } else if (gameState.mode !== "online_client") {
+        assignCrosshairZonesForRound();
         setupRoundUI();
       }
     }
@@ -4675,9 +4750,26 @@ if (isSpectating && (gameState.mode === "single" || gameState.mode === "superhar
     optGrid.appendChild(btn);
   });
 
-  const oppBuffObj = rightFighter ? (gameState.preRoundBuffs?.[rightFighter.id] || {}) : {};
+ const oppBuffObj = rightFighter ? (gameState.preRoundBuffs?.[rightFighter.id] || {}) : {};
   const isMySuddenDeath = !isSpectating && !!(gameState.roundBuffs.suddenDeath || oppBuffObj.suddenDeath);
   const duelDuration = isMySuddenDeath ? 10.0 : 20.0;
+
+  const crosshairEl = document.getElementById("crosshairZoneOverlay");
+  const myCrosshairZone = (!isSpectating && !gameState.survivalMode && rightFighter)
+    ? (gameState.preRoundBuffs?.[myId]?.crosshairZone || null)
+    : null;
+  if (crosshairEl) {
+    crosshairEl.classList.remove("in-zone");
+    if (myCrosshairZone) {
+      const leftPct = Math.max(0, ((duelDuration - myCrosshairZone.end) / duelDuration) * 100);
+      const widthPct = Math.min(100 - leftPct, ((myCrosshairZone.end - myCrosshairZone.start) / duelDuration) * 100);
+      crosshairEl.style.left = leftPct + "%";
+      crosshairEl.style.width = widthPct + "%";
+      crosshairEl.style.display = "block";
+    } else {
+      crosshairEl.style.display = "none";
+    }
+  }
 
   if (!isSpectating) {
     if (gameState.roundBuffs.fiftyFiftyUsed) {
@@ -4693,6 +4785,11 @@ if (isSpectating && (gameState.mode === "single" || gameState.mode === "superhar
     }
 
     const myTags = formatBuffLabels(gameState.roundBuffs, me);
+    if (myCrosshairZone) {
+      const remLow = Math.max(0, duelDuration - myCrosshairZone.end).toFixed(2);
+      const remHigh = Math.max(0, duelDuration - myCrosshairZone.start).toFixed(2);
+      myTags.push(`🎯 Crosshair ${toRoman(myCrosshairZone.level)} (${remLow}s–${remHigh}s left)`);
+    }
     const oppTags = formatBuffLabels(oppBuffObj, rightFighter);
 
     document.getElementById("arenaMyBuffsList").textContent = myTags.length ? myTags.join(", ") : "None";
@@ -4700,6 +4797,7 @@ if (isSpectating && (gameState.mode === "single" || gameState.mode === "superhar
 
     const modeNotices = [];
     if (gameState.survivalMode) modeNotices.push("🛡️ SURVIVAL MODE (+1 🪙 faster correct)");
+    if (gameState.survivalMode && me && hasUltraPassive(me, "crosshair")) modeNotices.push("🎯 Crosshair disabled in Survival");
     if (isMySuddenDeath) modeNotices.push("⏱️ SUDDEN DEATH: 10s CLOCK!");
     const noticeEl = document.getElementById("activeBuffNotice");
     noticeEl.textContent = modeNotices.join(" • ");
@@ -4719,9 +4817,14 @@ if (isSpectating && (gameState.mode === "single" || gameState.mode === "superhar
   gameState.roundStartTime = performance.now();
   gameState.timerInterval = setInterval(() => {
     const elapsed = (performance.now() - gameState.roundStartTime) / 1000;
-    const remaining = Math.max(0, duelDuration - elapsed);
+  const remaining = Math.max(0, duelDuration - elapsed);
     document.getElementById("timerText").textContent = remaining.toFixed(1) + "s";
     document.getElementById("timerBar").style.width = ((remaining / duelDuration) * 100) + "%";
+
+    if (crosshairEl && myCrosshairZone) {
+      const inZoneNow = gameState.myAnswer === null && elapsed >= myCrosshairZone.start - 0.0001 && elapsed <= myCrosshairZone.end + 0.0001;
+      crosshairEl.classList.toggle("in-zone", inZoneNow);
+    }
 
 if ((gameState.mode === "single" || gameState.mode === "superhard" || gameState.mode === "survival" || gameState.mode === "mega" || gameState.mode === "gauntlet") && gameState.myAnswer !== null) {
       const oppSub = gameState.myOpponentId ? gameState.roundSubmissions[gameState.myOpponentId] : { timeSec: 0 };
@@ -4813,12 +4916,21 @@ function simulateBotsForRound() {
       }
     }
 
-    if (inSuddenDeath) {
+   if (inSuddenDeath) {
       rawTime = rawTime * 0.65;
     }
 
+    let aimedCrosshair = false;
+    const chZone = !gameState.survivalMode ? (gameState.preRoundBuffs?.[p.id]?.crosshairZone || null) : null;
+    if (chZone && isCorrect && chZone.center <= spec.maxTime + 1.5 && Math.random() < 0.35) {
+      const innerStart = chZone.start + 0.02;
+      const innerEnd = chZone.end - 0.02;
+      rawTime = innerStart + Math.random() * Math.max(0, innerEnd - innerStart);
+      aimedCrosshair = true;
+    }
+
     const buzzerThreshold = maxClock - 3.0;
-    if (hasPassive(p, "buzzerBeater") && isCorrect && rawTime <= buzzerThreshold && Math.random() < 0.25) {
+    if (!aimedCrosshair && hasPassive(p, "buzzerBeater") && isCorrect && rawTime <= buzzerThreshold && Math.random() < 0.25) {
       rawTime = (maxClock - 2.8) + Math.random() * 2.2;
     }
 
@@ -4931,16 +5043,24 @@ const q = gameState.currentQuestion;
     const buzzerA = hasPassive(pA, "buzzerBeater") && rightA && !rightB && timeLeftA < 3.0 && timeLeftA >= 0;
     const buzzerB = hasPassive(pB, "buzzerBeater") && rightB && !rightA && timeLeftB < 3.0 && timeLeftB >= 0;
 
-  // Buffer check: once per match, answered correctly < 1.5s after opponent also answered correctly (Standard modes)
+// Buffer check: once per match, answered correctly < 1.5s after opponent also answered correctly (Standard modes)
     const diffA = Math.round((timeA - timeB) * 100) / 100;
     const diffB = Math.round((timeB - timeA) * 100) / 100;
     const bufferA = !gameState.survivalMode && rightA && rightB && timeB < timeA && hasPassive(pA, "buffer") && !pA.bufferUsed && diffA < 1.5;
     const bufferB = !gameState.survivalMode && rightA && rightB && timeA < timeB && hasPassive(pB, "buffer") && !pB.bufferUsed && diffB < 1.5;
 
+    // Crosshair check (disabled in Survival Mode): click inside target window on clock & win duel -> 2 ❤️ damage
+    const chZoneA = (!gameState.survivalMode && buffsA.crosshairZone) ? buffsA.crosshairZone : null;
+    const chZoneB = (!gameState.survivalMode && buffsB.crosshairZone) ? buffsB.crosshairZone : null;
+    const chHitA = !!(chZoneA && rightA && subA.timeSec >= chZoneA.start - 0.0001 && subA.timeSec <= chZoneA.end + 0.0001);
+    const chHitB = !!(chZoneB && rightB && subB.timeSec >= chZoneB.start - 0.0001 && subB.timeSec <= chZoneB.end + 0.0001);
+    const crosshairA = chHitA && (!rightB || timeA < timeB);
+    const crosshairB = chHitB && (!rightA || timeB < timeA);
+
     const isDoubleJeopardy = !!(buffsA.doubleJeopardy || buffsB.doubleJeopardy);
     const basePenalty = isDoubleJeopardy ? 2 : 1;
-    const damageToA = Math.max(basePenalty, buzzerB ? 2 : 1);
-    const damageToB = Math.max(basePenalty, buzzerA ? 2 : 1);
+    const damageToA = Math.max(basePenalty, (buzzerB || crosshairB) ? 2 : 1);
+    const damageToB = Math.max(basePenalty, (buzzerA || crosshairA) ? 2 : 1);
 
     let loseA = false;
     let loseB = false;
@@ -4956,7 +5076,11 @@ const q = gameState.currentQuestion;
     } else if (rightA && !rightB) {
       loseB = true;
       reason = `<b>${pA.name}</b> answered correctly (${timeA.toFixed(2)}s) while <b>${pB.name}</b> missed!`;
-      if (buzzerA) {
+      if (crosshairA && buzzerA) {
+        reason += ` 🎯 <b>Crosshair ${toRoman(chZoneA.level)}!</b> (clicked at ${subA.timeSec.toFixed(2)}s) &amp; ⏱️ <b>Buzzer Beater!</b> (${timeLeftA.toFixed(2)}s left) deal 2 ❤️ damage!`;
+      } else if (crosshairA) {
+        reason += ` 🎯 <b>Crosshair ${toRoman(chZoneA.level)}!</b> (clicked at ${subA.timeSec.toFixed(2)}s inside ${chZoneA.start.toFixed(2)}s–${chZoneA.end.toFixed(2)}s) deals 2 ❤️ damage!`;
+      } else if (buzzerA) {
         reason += ` ⏱️ <b>Buzzer Beater!</b> (${timeLeftA.toFixed(2)}s left) deals 2 ❤️ damage!`;
       } else if (isDoubleJeopardy) {
         reason += " ⚡ <b>Double Jeopardy</b> raises the loss to 2 lives!";
@@ -4964,7 +5088,11 @@ const q = gameState.currentQuestion;
     } else if (!rightA && rightB) {
       loseA = true;
       reason = `<b>${pB.name}</b> answered correctly (${timeB.toFixed(2)}s) while <b>${pA.name}</b> missed!`;
-      if (buzzerB) {
+      if (crosshairB && buzzerB) {
+        reason += ` 🎯 <b>Crosshair ${toRoman(chZoneB.level)}!</b> (clicked at ${subB.timeSec.toFixed(2)}s) &amp; ⏱️ <b>Buzzer Beater!</b> (${timeLeftB.toFixed(2)}s left) deal 2 ❤️ damage!`;
+      } else if (crosshairB) {
+        reason += ` 🎯 <b>Crosshair ${toRoman(chZoneB.level)}!</b> (clicked at ${subB.timeSec.toFixed(2)}s inside ${chZoneB.start.toFixed(2)}s–${chZoneB.end.toFixed(2)}s) deals 2 ❤️ damage!`;
+      } else if (buzzerB) {
         reason += ` ⏱️ <b>Buzzer Beater!</b> (${timeLeftB.toFixed(2)}s left) deals 2 ❤️ damage!`;
       } else if (isDoubleJeopardy) {
         reason += " ⚡ <b>Double Jeopardy</b> raises the loss to 2 lives!";
@@ -4982,10 +5110,20 @@ const q = gameState.currentQuestion;
     } else {
       if (timeA < timeB) {
         loseB = true;
-        reason = `Both got it right, but <b>${pA.name}</b> was faster (${timeA.toFixed(2)}s vs ${timeB.toFixed(2)}s)!${isDoubleJeopardy && !bufferB ? " ⚡ <b>Double Jeopardy</b> raises the loss to 2 lives!" : ""}`;
+        reason = `Both got it right, but <b>${pA.name}</b> was faster (${timeA.toFixed(2)}s vs ${timeB.toFixed(2)}s)!`;
+        if (crosshairA && !bufferB) {
+          reason += ` 🎯 <b>Crosshair ${toRoman(chZoneA.level)}!</b> (clicked at ${subA.timeSec.toFixed(2)}s inside ${chZoneA.start.toFixed(2)}s–${chZoneA.end.toFixed(2)}s) deals 2 ❤️ damage!`;
+        } else if (isDoubleJeopardy && !bufferB) {
+          reason += " ⚡ <b>Double Jeopardy</b> raises the loss to 2 lives!";
+        }
       } else if (timeB < timeA) {
         loseA = true;
-        reason = `Both got it right, but <b>${pB.name}</b> was faster (${timeB.toFixed(2)}s vs ${timeA.toFixed(2)}s)!${isDoubleJeopardy && !bufferA ? " ⚡ <b>Double Jeopardy</b> raises the loss to 2 lives!" : ""}`;
+        reason = `Both got it right, but <b>${pB.name}</b> was faster (${timeB.toFixed(2)}s vs ${timeA.toFixed(2)}s)!`;
+        if (crosshairB && !bufferA) {
+          reason += ` 🎯 <b>Crosshair ${toRoman(chZoneB.level)}!</b> (clicked at ${subB.timeSec.toFixed(2)}s inside ${chZoneB.start.toFixed(2)}s–${chZoneB.end.toFixed(2)}s) deals 2 ❤️ damage!`;
+        } else if (isDoubleJeopardy && !bufferA) {
+          reason += " ⚡ <b>Double Jeopardy</b> raises the loss to 2 lives!";
+        }
       } else {
         isExactTie = true;
         reason = `Exact tie! Both answered correctly in <b>${timeA.toFixed(2)}s</b> — neither loses a life!`;
@@ -4995,15 +5133,18 @@ const q = gameState.currentQuestion;
     const prevLivesA = pA.lives;
     const prevLivesB = pB.lives;
 
- let tookHeartA = false;
+    let tookHeartA = false;
     let tookHeartB = false;
 
- if (loseA) {
+    if (loseA) {
       if (buffsA.shield) {
         reason += ` (<b>${pA.name}</b>'s Life Shield blocked the damage!)`;
       } else if (bufferA) {
         pA.bufferUsed = true;
-        reason += ` (⏳ <b>${pA.name}</b>'s <b>Buffer</b> triggered within ${diffA.toFixed(2)}s — no life lost!)`;
+        const blockedNoteA = crosshairB
+          ? `blocked 🎯 Crosshair ${toRoman(chZoneB.level)} (both hearts saved!)`
+          : (damageToA > 1 ? "blocked both hearts!" : "no life lost!");
+        reason += ` (⏳ <b>${pA.name}</b>'s <b>Buffer</b> triggered within ${diffA.toFixed(2)}s — ${blockedNoteA})`;
       } else {
         tookHeartA = true;
         pA.lives = Math.max(0, pA.lives - damageToA);
@@ -5024,7 +5165,10 @@ const q = gameState.currentQuestion;
         reason += ` (<b>${pB.name}</b>'s Life Shield blocked the damage!)`;
       } else if (bufferB) {
         pB.bufferUsed = true;
-        reason += ` (⏳ <b>${pB.name}</b>'s <b>Buffer</b> triggered within ${diffB.toFixed(2)}s — no life lost!)`;
+        const blockedNoteB = crosshairA
+          ? `blocked 🎯 Crosshair ${toRoman(chZoneA.level)} (both hearts saved!)`
+          : (damageToB > 1 ? "blocked both hearts!" : "no life lost!");
+        reason += ` (⏳ <b>${pB.name}</b>'s <b>Buffer</b> triggered within ${diffB.toFixed(2)}s — ${blockedNoteB})`;
       } else {
         tookHeartB = true;
         pB.lives = Math.max(0, pB.lives - damageToB);
@@ -6456,8 +6600,12 @@ function handleClientReceive(data) {
     gameState.players = data.players;
     gameState.currentQuestion = data.question;
     gameState.currentPairings = data.pairings;
-    if (data.preRoundBuffs) {
-      gameState.preRoundBuffs = { ...data.preRoundBuffs, ...gameState.preRoundBuffs };
+  if (data.preRoundBuffs) {
+      const merged = { ...data.preRoundBuffs };
+      Object.keys(gameState.preRoundBuffs || {}).forEach(pid => {
+        merged[pid] = { ...(merged[pid] || {}), ...gameState.preRoundBuffs[pid] };
+      });
+      gameState.preRoundBuffs = merged;
     }
     setupRoundUI();
  } else if (data.type === "ROUND_RESULT") {
