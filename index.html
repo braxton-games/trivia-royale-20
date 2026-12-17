@@ -1237,7 +1237,7 @@
             <li><b>Winning a Duel (Standard):</b> Fastest <b>correct</b> answer wins. The loser loses 1 life (or 2 lives with <b>Double Jeopardy</b> or <b>Buzzer Beater</b>).</li>
             <li><b>Survival Mode (🛡️):</b> Available in Single Player and Private Online Rooms. Players and bots <b>only lose a heart if they get the question wrong or run out of time</b>—if both answer right, neither loses a life! Plus, answering correctly <b>before your opponent</b> awards <b>+1 🪙</b> per question.</li>
          <li><b>Passive Abilities (🔮):</b> Permanent non-consumable perks bought in the Shop. Equip 1 at a time (or 2 with <b>Dual Wielding</b>). Bots also have a 7% independent chance each to spawn with <i>Ironclad</i>, <i>Buzzer Beater</i>, <i>Last Stand</i>, <i>Lucky Draw</i>, <i>Buffer</i>, <i>Vampire</i>, or <i>Mulligan</i> (max 1 bot per ability).</li>
-         <li><b>Ultra Passives (🌟):</b> Unlockable after owning all 10 normal passives + <b>30,000 🪙</b>. Equip 1 (or 2 with <b>True Master</b>) alongside normal passives and upgrade each from <b>Level I to V</b>: <i>Specialist</i>, <i>Phoenix</i>, <i>Streak Master</i>, <i>Crosshair</i>, and <i>Life Leecher</i>. Hard &amp; Very Hard bots have a 0.1% chance and Master bots have a 5% chance to spawn with a random Level I–V Ultra Passive.</li>
+         <li><b>Ultra Passives (🌟):</b> Unlockable after owning all 11 normal passives + <b>25,000 🪙</b>. Equip 1 (or 2 with <b>True Master</b>) alongside normal passives and upgrade each from <b>Level I to V</b>: <i>Specialist</i>, <i>Phoenix</i>, <i>Streak Master</i>, <i>Crosshair</i>, and <i>Life Leecher</i>. Hard &amp; Very Hard bots have a 0.1% chance and Master bots have a 5% chance to spawn with a random Level I–V Ultra Passive.</li>
             <li><b>Bot Prestige Skins:</b> Bots have a chance to spawn wearing random Prestige Skins based on difficulty: <b>Very Hard (30%)</b>, <b>Hard (10%)</b>, and <b>Medium (3%)</b>.</li>
             <li><b>Answer Streaks (🔥):</b> Players who answer 3+ questions in a row right and before their opponent earn a flame badge showing their live streak, which carries across games.</li>
             <li><b>Ties &amp; Double Misses:</b> If both answer wrong (or time out), <b>both lose 1 life</b>. If both answer right in the exact same time, <b>neither loses a life</b> (and <b>Lucky Draw</b> grants +1 ❤️!).</li>
@@ -1582,12 +1582,19 @@ const PASSIVE_ITEMS = [
     cost: 500,
     desc: "If you and your opponent both answer a question correctly at the exact same time, you gain +1 ❤️ (works even at 3 hearts)."
   },
-  {
+ {
     id: "buzzerBeater",
     name: "⏱️ Buzzer Beater",
     shortName: "Buzzer Beater",
     cost: 1500,
     desc: "Answering correctly with under 3.0 seconds left on the clock deals 2 ❤️ of damage if your opponent misses."
+  },
+  {
+    id: "scholar",
+    name: "🎓 Scholar",
+    shortName: "Scholar",
+    cost: 2500,
+    desc: "Earn +25% bonus XP from all match XP earned (correct answers, placements, Bounty Hunter, and Master bot wins)."
   },
   {
     id: "mulligan",
@@ -1648,7 +1655,7 @@ const PASSIVE_ITEMS = [
   }
 ];
 
-const ULTRA_TAB_UNLOCK_COST = 30000;
+const ULTRA_TAB_UNLOCK_COST = 25000;
 const ULTRA_TRUE_MASTER_COST = 500000;
 const ROMAN_NUMERALS = ["", "I", "II", "III", "IV", "V"];
 const BOT_ULTRA_PASSIVE_POOL = ["phoenix", "lifeLeecher", "streakMaster", "crosshair"];
@@ -5753,7 +5760,10 @@ const isGauntlet = gameState.mode === "gauntlet";
       placementXpLabel = "Top 10 (+5 XP)";
     }
   }
-const totalXpEarned = questionXp + placementXp + bountyXp + masterXp;
+const baseTotalXp = questionXp + placementXp + bountyXp + masterXp;
+  const hasScholar = hasPassive(me, "scholar");
+  const totalXpEarned = hasScholar ? Math.round(baseTotalXp * 1.25) : baseTotalXp;
+  const scholarBonusXp = totalXpEarned - baseTotalXp;
 
   let levelsGained = 0;
   let levelUpCoins = 0;
@@ -5813,7 +5823,8 @@ const totalXpEarned = questionXp + placementXp + bountyXp + masterXp;
     breakdownParts.push(`Survival Speed Bonus: ${survivalFastCount} ${survivalFastCount === 1 ? "duel" : "duels"} (+${survivalSpeedCoins} 🪙)`);
   }
   if (hasBountyHunter && bountyCount > 0) breakdownParts.push(`Bounty Hunter: ${bountyCount} KO${bountyCount === 1 ? "" : "s"} (+${bountyCoins} 🪙, +${bountyXp} XP)`);
-  if (masterWinsCount > 0) breakdownParts.push(`Master Bot Wins: ${masterWinsCount} (+${masterCoins} 🪙, +${masterXp} XP)`);
+ if (masterWinsCount > 0) breakdownParts.push(`Master Bot Wins: ${masterWinsCount} (+${masterCoins} 🪙, +${masterXp} XP)`);
+  if (hasScholar && scholarBonusXp > 0) breakdownParts.push(`Scholar (+25%: +${scholarBonusXp} XP)`);
   if (levelUpCoins > 0) breakdownParts.push(`Level Up Bonus: +${levelUpCoins.toLocaleString()} 🪙`);
   document.getElementById("xpBreakdownText").textContent = breakdownParts.join("  •  ");
 
