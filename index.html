@@ -1236,8 +1236,8 @@
             <li><b>1v1 Pairings:</b> Each round, surviving players face off with a <b>20-second timer</b> (or <b>10 seconds</b> if either player activates <b>Sudden Death</b>). If an odd number remain, one player receives a Bye.</li>
             <li><b>Winning a Duel (Standard):</b> Fastest <b>correct</b> answer wins. The loser loses 1 life (or 2 lives with <b>Double Jeopardy</b> or <b>Buzzer Beater</b>).</li>
             <li><b>Survival Mode (🛡️):</b> Available in Single Player and Private Online Rooms. Players and bots <b>only lose a heart if they get the question wrong or run out of time</b>—if both answer right, neither loses a life! Plus, answering correctly <b>before your opponent</b> awards <b>+1 🪙</b> per question.</li>
-         <li><b>Passive Abilities (🔮):</b> Permanent non-consumable perks bought in the Shop. Equip 1 at a time (or 2 with <b>Dual Wielding</b>). Bots also have a 7% independent chance each to spawn with <i>Ironclad</i>, <i>Buzzer Beater</i>, <i>Last Stand</i>, <i>Lucky Draw</i>, <i>Buffer</i>, <i>Vampire</i>, <i>Mulligan</i>, or <i>WildCard</i> (max 1 bot per ability).</li>
-         <li><b>Ultra Passives (🌟):</b> Unlockable after owning all 12 normal passives + <b>20,000 🪙</b>. Equip 1 (or 2 with <b>True Master</b>) alongside normal passives and upgrade each from <b>Level I to V</b>: <i>Specialist</i>, <i>Phoenix</i>, <i>Streak Master</i>, <i>Crosshair</i>, and <i>Life Leecher</i>. Hard &amp; Very Hard bots have a 0.1% chance and Master bots have a 5% chance to spawn with a random Level I–V Ultra Passive.</li>
+        <li><b>Passive Abilities (🔮):</b> Permanent non-consumable perks bought in the Shop. Equip 1 at a time (or 2 with <b>Dual Wielding</b>). Bots also have a 7% independent chance each to spawn with <i>Ironclad</i>, <i>Buzzer Beater</i>, <i>Last Stand</i>, <i>Lucky Draw</i>, <i>Buffer</i>, <i>Vampire</i>, <i>Mulligan</i>, <i>WildCard</i>, or <i>Glass Cannon</i> (excluded from Boss Gauntlet bosses; max 1 bot per ability).</li>
+         <li><b>Ultra Passives (🌟):</b> Unlockable after owning all 13 normal passives + <b>20,000 🪙</b>. Equip 1 (or 2 with <b>True Master</b>) alongside normal passives and upgrade each from <b>Level I to V</b>: <i>Specialist</i>, <i>Phoenix</i>, <i>Streak Master</i>, <i>Crosshair</i>, and <i>Life Leecher</i>. Hard &amp; Very Hard bots have a 0.1% chance and Master bots have a 5% chance to spawn with a random Level I–V Ultra Passive.</li>
             <li><b>Answer Streaks (🔥):</b> Players who answer 3+ questions in a row right and before their opponent earn a flame badge showing their live streak, which carries across games.</li>
             <li><b>Ties &amp; Double Misses:</b> If both answer wrong (or time out), <b>both lose 1 life</b>. If both answer right in the exact same time, <b>neither loses a life</b> (and <b>Lucky Draw</b> grants +1 ❤️!).</li>
            <li><b>XP, Levels &amp; Skin Unlocks:</b> Everyone starts at <b>Level 0 (0 XP)</b>. Earn <b>+1 XP</b> per correct answer plus placement bonuses: <b>Top 10 (+5 XP)</b>, <b>Top 7 (+10 XP)</b>, <b>Top 5 (+20 XP)</b>, <b>Top 3 (+40 XP)</b>, <b>2nd (+60 XP)</b>, <b>1st (+80 XP)</b>, or <b>Undefeated 1st (+150 XP)</b>. Leveling requires <b>250 XP</b> (Lv 0→1), <b>500 XP</b> per level (Lv 1–5), <b>750 XP</b> per level (Lv 5–10), and <b>1,000 XP</b> per level from Lv 10 onward, and awards <b>+100 🪙</b> every time you level up.</li>
@@ -1589,12 +1589,19 @@ const PASSIVE_ITEMS = [
     cost: 1500,
     desc: "Answering correctly with under 3.0 seconds left on the clock deals 2 ❤️ of damage if your opponent misses."
   },
-  {
+ {
     id: "scholar",
     name: "🎓 Scholar",
     shortName: "Scholar",
     cost: 2500,
     desc: "Earn +25% bonus XP from all match XP earned."
+  },
+  {
+    id: "glassCannon",
+    name: "🔫 Glass Cannon",
+    shortName: "Glass Cannon",
+    cost: 2500,
+    desc: "Start with 1 less max ❤️ (2 ❤️, or 4 ❤️ with Juggernaut), but deal 2 ❤️ of damage."
   },
   {
     id: "mulligan",
@@ -1919,7 +1926,7 @@ currentStreak: 0,
   stats: null
 };
 
-const BOT_PASSIVE_POOL = ["ironclad", "buzzerBeater", "lastStand", "luckyDraw", "buffer", "vampire", "mulligan", "wildCard"];
+const BOT_PASSIVE_POOL = ["ironclad", "buzzerBeater", "lastStand", "luckyDraw", "buffer", "vampire", "mulligan", "wildCard", "glassCannon"];
 
 const WILDCARD_EFFECTS = [
   { id: "shield",          name: "Life Shield" },
@@ -2047,6 +2054,10 @@ function getXpForNextLevel(level) {
 
 function hasPassive(player, passiveId) {
   return !!(player && Array.isArray(player.passives) && player.passives.includes(passiveId));
+}
+
+function getStartingLives(passivesArr) {
+  return (Array.isArray(passivesArr) && passivesArr.includes("glassCannon")) ? 2 : 3;
 }
 
 function getDisplayPassives(passivesArr) {
@@ -3651,7 +3662,7 @@ function generateBots(count, modeType) {
       }
     }
 
-    BOT_PASSIVE_POOL.forEach(passiveId => {
+  BOT_PASSIVE_POOL.forEach(passiveId => {
       for (let r = 0; r < abilityRolls; r++) {
         if (Math.random() < 0.07) {
           const candidates = bots.filter(b => !b.passives.includes("dualWielding") && !b.passives.includes(passiveId));
@@ -3664,6 +3675,13 @@ function generateBots(count, modeType) {
     });
   }
 
+  bots.forEach(b => {
+    if (hasPassive(b, "glassCannon")) {
+      b.maxLives = Math.max(1, (b.maxLives || 3) - 1);
+      b.lives = Math.min(b.maxLives, Math.max(1, (b.lives || 3) - 1));
+    }
+  });
+
   return bots;
 }
 
@@ -3674,16 +3692,18 @@ function startSinglePlayer(isSuperHard) {
     return;
   }
   clearAllTimers();
+ const equippedP = [...(profile.equippedPassives || [])];
+  const startLives = getStartingLives(equippedP);
   const me = {
     id: "human_me",
     name: profile.name || "Player",
     isBot: false,
     difficulty: "Human",
-    lives: 3,
-    maxLives: 3,
+    lives: startLives,
+    maxLives: startLives,
     hasJuggernaut: false,
-   hasSpeedBlitz: false,
-    passives: [...(profile.equippedPassives || [])],
+    hasSpeedBlitz: false,
+    passives: equippedP,
     ultraPassives: getPlayerEquippedUltraObjects(),
    phoenixUsed: false,
       bufferUsed: false,
@@ -3742,16 +3762,18 @@ function startSinglePlayer(isSuperHard) {
 
 function startSurvivalMode() {
   clearAllTimers();
+const equippedP = [...(profile.equippedPassives || [])];
+  const startLives = getStartingLives(equippedP);
   const me = {
     id: "human_me",
     name: profile.name || "Player",
     isBot: false,
     difficulty: "Human",
-    lives: 3,
-    maxLives: 3,
+    lives: startLives,
+    maxLives: startLives,
     hasJuggernaut: false,
-  hasSpeedBlitz: false,
-    passives: [...(profile.equippedPassives || [])],
+    hasSpeedBlitz: false,
+    passives: equippedP,
     ultraPassives: getPlayerEquippedUltraObjects(),
    phoenixUsed: false,
       bufferUsed: false,
@@ -3810,16 +3832,18 @@ preRoundBuffs: {},
 
 function startMegaRoyale() {
   clearAllTimers();
+ const equippedP = [...(profile.equippedPassives || [])];
+  const startLives = getStartingLives(equippedP);
   const me = {
     id: "human_me",
     name: profile.name || "Player",
     isBot: false,
     difficulty: "Human",
-    lives: 3,
-    maxLives: 3,
+    lives: startLives,
+    maxLives: startLives,
     hasJuggernaut: false,
-  hasSpeedBlitz: false,
-    passives: [...(profile.equippedPassives || [])],
+    hasSpeedBlitz: false,
+    passives: equippedP,
     ultraPassives: getPlayerEquippedUltraObjects(),
    phoenixUsed: false,
       bufferUsed: false,
@@ -3894,16 +3918,17 @@ function generateGauntletBosses() {
       botSkin = nonDefaultSkins[Math.floor(Math.random() * nonDefaultSkins.length)].id;
     }
 
- const passives = [];
-    if (Math.random() < 0.005) {
-      // ~0.5% chance per bot for Dual Wielding (2 passives)
-      const shuffledPool = [...BOT_PASSIVE_POOL].sort(() => Math.random() - 0.5);
-      passives.push("dualWielding", shuffledPool[0], shuffledPool[1]);
-    } else if (Math.random() < 0.030) {
-      // ~3% chance per bot for 1 random passive (capped at 1)
-      const randomPid = BOT_PASSIVE_POOL[Math.floor(Math.random() * BOT_PASSIVE_POOL.length)];
-      passives.push(randomPid);
-    }
+const bossPassivePool = BOT_PASSIVE_POOL.filter(id => id !== "glassCannon");
+  const passives = [];
+  if (Math.random() < 0.005) {
+    // ~0.5% chance per bot for Dual Wielding (2 passives)
+    const shuffledPool = [...bossPassivePool].sort(() => Math.random() - 0.5);
+    passives.push("dualWielding", shuffledPool[0], shuffledPool[1]);
+  } else if (Math.random() < 0.030) {
+    // ~3% chance per bot for 1 random passive (capped at 1)
+    const randomPid = bossPassivePool[Math.floor(Math.random() * bossPassivePool.length)];
+    passives.push(randomPid);
+  }
 
  const bossUltraPassives = [];
     const bossUltraChance = (diffObj.key === "Hard" || diffObj.key === "Very Hard") ? 0.002 : 0;
@@ -3949,8 +3974,8 @@ function generateGauntletBosses() {
   if (Math.random() < 0.95) {
     masterPassives.push("buffer");
   }
-  if (Math.random() < 0.75) {
-    const otherPool = BOT_PASSIVE_POOL.filter(id => id !== "buffer");
+ if (Math.random() < 0.75) {
+    const otherPool = BOT_PASSIVE_POOL.filter(id => id !== "buffer" && id !== "glassCannon");
     masterPassives.push(otherPool[Math.floor(Math.random() * otherPool.length)]);
   }
   if (masterPassives.length >= 2) {
@@ -4026,16 +4051,18 @@ function startBossGauntlet() {
 
   clearAllTimers();
   const dailyCat = getDailyGauntletCategory();
+ const equippedP = [...(profile.equippedPassives || [])];
+  const startLives = getStartingLives(equippedP);
   const me = {
     id: "human_me",
     name: profile.name || "Player",
     isBot: false,
     difficulty: "Human",
-    lives: 3,
-    maxLives: 3,
+    lives: startLives,
+    maxLives: startLives,
     hasJuggernaut: false,
-  hasSpeedBlitz: false,
-    passives: [...(profile.equippedPassives || [])],
+    hasSpeedBlitz: false,
+    passives: equippedP,
     ultraPassives: getPlayerEquippedUltraObjects(),
   phoenixUsed: false,
       bufferUsed: false,
@@ -4337,7 +4364,9 @@ function formatBuffLabels(buffObj, playerObj) {
     if (buffObj.wcGenerousBargain) tags.push("🎁 Generous Bargain");
    if (buffObj.wcDud) tags.push("💣 Dud (0 DMG when opponent is correct)");
     if (buffObj.wcUncertainty) tags.push("🌀 Uncertainty (+1.5s)");
-    if (buffObj.juggernaut) tags.push("🦾 Juggernaut (5 ❤️)");
+   if (buffObj.juggernaut) {
+      tags.push(hasPassive(playerObj, "glassCannon") ? "🦾 Juggernaut (4 ❤️)" : "🦾 Juggernaut (5 ❤️)");
+    }
   }
   if ((buffObj && buffObj.speedBlitz) || (playerObj && playerObj.hasSpeedBlitz)) {
     tags.push("💨 Speed Blitz (-0.5s)");
@@ -4348,7 +4377,7 @@ function formatBuffLabels(buffObj, playerObj) {
   return tags;
 }
 
-function triggerOpponentPowerupNotification(oppName, powerupType) {
+function triggerOpponentPowerupNotification(oppName, powerupType, oppPlayer = null) {
   const alertBox = document.getElementById("vsOpponentPowerupAlert");
   const descMap = {
     suddenDeath: "⏱️ Sudden Death (Both players only get 10.0 seconds to answer!)",
@@ -4360,7 +4389,9 @@ function triggerOpponentPowerupNotification(oppName, powerupType) {
     streakMaster: "🔥🛡️ Streak Master (5+ duel win streak triggered a free Aegis Life Shield!)",
     fiftyFifty: "✂️ 50/50 Sabotage (Eliminated 2 wrong choices for themselves!)",
     speedBlitz: "💨 Speed Blitz (-0.5s subtracted from their answer time all match!)",
-    juggernaut: "🦾 Juggernaut (Started the match with 5 ❤️!)"
+ juggernaut: (oppPlayer && hasPassive(oppPlayer, "glassCannon"))
+      ? "🦾 Juggernaut (Started the match with 4 ❤️ due to Glass Cannon!)"
+      : "🦾 Juggernaut (Started the match with 5 ❤️!)"
   };
   const label = descMap[powerupType] || powerupType;
   const msg = `⚠️ OPPONENT POWER-UP: ${oppName} activated ${label}`;
@@ -4625,7 +4656,7 @@ const oppAlertEl = document.getElementById("vsOpponentPowerupAlert");
     } else if (rightPlayer.isBot) {
       if (gameState.round === 1 && rightPlayer.hasJuggernaut) {
         gameState.botPuTimeout = setTimeout(() => {
-          triggerOpponentPowerupNotification(rightPlayer.name, "juggernaut");
+         triggerOpponentPowerupNotification(rightPlayer.name, "juggernaut", rightPlayer);
         }, 700);
       } else if (Math.random() < 0.04) {
         const maxBotLives = rightPlayer.maxLives || 3;
@@ -4792,16 +4823,19 @@ function usePowerup(type) {
     me.hasSpeedBlitz = true;
     activated = true;
     showToast("💨 Speed Blitz activated! -0.5s on all your answers this match!");
-  } else if (type === "juggernaut" && gameState.round === 1 && !gameState.roundBuffs.juggernaut) {
+ } else if (type === "juggernaut" && gameState.round === 1 && !gameState.roundBuffs.juggernaut) {
     profile.inventory.juggernaut--;
     gameState.roundBuffs.juggernaut = true;
-    me.lives = 5;
-    me.maxLives = 5;
+    const jugLives = hasPassive(me, "glassCannon") ? 4 : 5;
+    me.lives = jugLives;
+    me.maxLives = jugLives;
     me.hasJuggernaut = true;
     activated = true;
-    document.getElementById("vsLeftHearts").textContent = renderHearts(me.lives, 5);
-    document.getElementById("vsLeftLivesText").textContent = "5 Lives Left";
-    showToast("🦾 Juggernaut activated! You start with 5 ❤️!");
+    document.getElementById("vsLeftHearts").textContent = renderHearts(me.lives, jugLives);
+    document.getElementById("vsLeftLivesText").textContent = `${jugLives} Lives Left`;
+    showToast(hasPassive(me, "glassCannon")
+      ? "🦾 Juggernaut activated! (Glass Cannon: 4 ❤️ max)"
+      : "🦾 Juggernaut activated! You start with 5 ❤️!");
   }
 
   if (!activated) return;
@@ -5253,8 +5287,10 @@ const q = gameState.currentQuestion;
     const crosshairA = chHitA && (!rightB || timeA < timeB);
     const crosshairB = chHitB && (!rightA || timeB < timeA);
 
-  const critA = !!(buffsA.wcCritStrike && rightA);
+ const critA = !!(buffsA.wcCritStrike && rightA);
     const critB = !!(buffsB.wcCritStrike && rightB);
+    const glassCannonA = hasPassive(pA, "glassCannon") && rightA;
+    const glassCannonB = hasPassive(pB, "glassCannon") && rightB;
     const exposedA = !!buffsA.wcExposed;
     const exposedB = !!buffsB.wcExposed;
     const dudA = !!buffsA.wcDud;
@@ -5262,8 +5298,8 @@ const q = gameState.currentQuestion;
 
     const isDoubleJeopardy = !!(buffsA.doubleJeopardy || buffsB.doubleJeopardy);
     const basePenalty = isDoubleJeopardy ? 2 : 1;
-    let damageToA = Math.max(basePenalty, (buzzerB || crosshairB || critB || exposedA) ? 2 : 1);
-    let damageToB = Math.max(basePenalty, (buzzerA || crosshairA || critA || exposedB) ? 2 : 1);
+    let damageToA = Math.max(basePenalty, (buzzerB || crosshairB || critB || glassCannonB || exposedA) ? 2 : 1);
+    let damageToB = Math.max(basePenalty, (buzzerA || crosshairA || critA || glassCannonA || exposedB) ? 2 : 1);
 
     let loseA = false;
     let loseB = false;
@@ -5293,8 +5329,10 @@ const q = gameState.currentQuestion;
         reason += ` 🎯 <b>Crosshair ${toRoman(chZoneA.level)}!</b> (clicked at ${subA.timeSec.toFixed(2)}s inside ${chZoneA.start.toFixed(2)}s–${chZoneA.end.toFixed(2)}s) deals 2 ❤️ damage!`;
       } else if (buzzerA) {
         reason += ` ⏱️ <b>Buzzer Beater!</b> (${timeLeftA.toFixed(2)}s left) deals 2 ❤️ damage!`;
-      } else if (critA) {
+     } else if (critA) {
         reason += ` 💥 <b>Crit Strike!</b> Deals 2 ❤️ damage!`;
+      } else if (glassCannonA) {
+        reason += ` 🔫 <b>Glass Cannon!</b> Deals 2 ❤️ damage!`;
       } else if (exposedB) {
         reason += ` 💔 <b>${pB.name}</b> is <b>Exposed</b> and takes 2 ❤️ damage!`;
       } else if (isDoubleJeopardy) {
@@ -5309,8 +5347,10 @@ const q = gameState.currentQuestion;
         reason += ` 🎯 <b>Crosshair ${toRoman(chZoneB.level)}!</b> (clicked at ${subB.timeSec.toFixed(2)}s inside ${chZoneB.start.toFixed(2)}s–${chZoneB.end.toFixed(2)}s) deals 2 ❤️ damage!`;
       } else if (buzzerB) {
         reason += ` ⏱️ <b>Buzzer Beater!</b> (${timeLeftB.toFixed(2)}s left) deals 2 ❤️ damage!`;
-      } else if (critB) {
+     } else if (critB) {
         reason += ` 💥 <b>Crit Strike!</b> Deals 2 ❤️ damage!`;
+      } else if (glassCannonB) {
+        reason += ` 🔫 <b>Glass Cannon!</b> Deals 2 ❤️ damage!`;
       } else if (exposedA) {
         reason += ` 💔 <b>${pA.name}</b> is <b>Exposed</b> and takes 2 ❤️ damage!`;
       } else if (isDoubleJeopardy) {
@@ -5335,8 +5375,10 @@ const q = gameState.currentQuestion;
           reason += ` 💣 <b>${pA.name}</b>'s <b>Dud</b> cancels the damage (0 ❤️)!`;
         } else if (crosshairA && !bufferB) {
           reason += ` 🎯 <b>Crosshair ${toRoman(chZoneA.level)}!</b> (clicked at ${subA.timeSec.toFixed(2)}s inside ${chZoneA.start.toFixed(2)}s–${chZoneA.end.toFixed(2)}s) deals 2 ❤️ damage!`;
-        } else if (critA && !bufferB) {
+       } else if (critA && !bufferB) {
           reason += ` 💥 <b>Crit Strike!</b> Deals 2 ❤️ damage!`;
+        } else if (glassCannonA && !bufferB) {
+          reason += ` 🔫 <b>Glass Cannon!</b> Deals 2 ❤️ damage!`;
         } else if (exposedB && !bufferB) {
           reason += ` 💔 <b>${pB.name}</b> is <b>Exposed</b> and takes 2 ❤️ damage!`;
         } else if (isDoubleJeopardy && !bufferB) {
@@ -5350,8 +5392,10 @@ const q = gameState.currentQuestion;
           reason += ` 💣 <b>${pB.name}</b>'s <b>Dud</b> cancels the damage (0 ❤️)!`;
         } else if (crosshairB && !bufferA) {
           reason += ` 🎯 <b>Crosshair ${toRoman(chZoneB.level)}!</b> (clicked at ${subB.timeSec.toFixed(2)}s inside ${chZoneB.start.toFixed(2)}s–${chZoneB.end.toFixed(2)}s) deals 2 ❤️ damage!`;
-        } else if (critB && !bufferA) {
+       } else if (critB && !bufferA) {
           reason += ` 💥 <b>Crit Strike!</b> Deals 2 ❤️ damage!`;
+        } else if (glassCannonB && !bufferA) {
+          reason += ` 🔫 <b>Glass Cannon!</b> Deals 2 ❤️ damage!`;
         } else if (exposedA && !bufferA) {
           reason += ` 💔 <b>${pA.name}</b> is <b>Exposed</b> and takes 2 ❤️ damage!`;
         } else if (isDoubleJeopardy && !bufferA) {
@@ -6751,10 +6795,11 @@ function handleHostReceive(conn, data) {
       gameState.preRoundBuffs[data.playerId],
       data.buffs || { [data.powerup]: true }
     );
-    const sender = gameState.players.find(p => p.id === data.playerId);
+   const sender = gameState.players.find(p => p.id === data.playerId);
     if (sender && data.powerup === "juggernaut" && gameState.round === 1) {
-      sender.lives = 5;
-      sender.maxLives = 5;
+      const jugLives = hasPassive(sender, "glassCannon") ? 4 : 5;
+      sender.lives = jugLives;
+      sender.maxLives = jugLives;
       sender.hasJuggernaut = true;
     }
     if (sender && data.powerup === "speedBlitz" && gameState.round === 1) {
@@ -6762,7 +6807,7 @@ function handleHostReceive(conn, data) {
     }
     const senderName = sender ? sender.name : "Opponent";
     if (data.targetId === myPeerOrLocalId()) {
-      triggerOpponentPowerupNotification(senderName, data.powerup);
+      triggerOpponentPowerupNotification(senderName, data.powerup, sender);
     } else if (data.targetId) {
       const targetConnObj = clientConns.find(c => c.id === data.targetId);
       if (targetConnObj && targetConnObj.conn && targetConnObj.conn.open) {
@@ -6846,26 +6891,28 @@ function handleClientReceive(data) {
     };
     gameState.preRoundBuffs = data.preRoundBuffs || {};
     showPreRoundVSScreen();
-  } else if (data.type === "OPPONENT_USED_POWERUP") {
+ } else if (data.type === "OPPONENT_USED_POWERUP") {
+    let senderPlayer = null;
     if (data.fromId) {
-     gameState.preRoundBuffs[data.fromId] = mergeRoundBuffs(
+      gameState.preRoundBuffs[data.fromId] = mergeRoundBuffs(
         gameState.preRoundBuffs[data.fromId],
         data.buffs || { [data.powerup]: true }
       );
-      const senderPlayer = gameState.players.find(p => p.id === data.fromId);
+      senderPlayer = gameState.players.find(p => p.id === data.fromId) || null;
       if (senderPlayer) {
         if (data.powerup === "juggernaut") {
-          senderPlayer.lives = 5;
-          senderPlayer.maxLives = 5;
+          const jugLives = hasPassive(senderPlayer, "glassCannon") ? 4 : 5;
+          senderPlayer.lives = jugLives;
+          senderPlayer.maxLives = jugLives;
           senderPlayer.hasJuggernaut = true;
-          document.getElementById("vsRightHearts").textContent = renderHearts(5, 5);
-          document.getElementById("vsRightLivesText").textContent = "5 Lives Left";
+          document.getElementById("vsRightHearts").textContent = renderHearts(jugLives, jugLives);
+          document.getElementById("vsRightLivesText").textContent = `${jugLives} Lives Left`;
         } else if (data.powerup === "speedBlitz") {
           senderPlayer.hasSpeedBlitz = true;
         }
       }
     }
-    triggerOpponentPowerupNotification(data.fromName || "Opponent", data.powerup);
+    triggerOpponentPowerupNotification(data.fromName || "Opponent", data.powerup, senderPlayer);
   } else if (data.type === "ROUND_START") {
     gameState.mode = "online_client";
     gameState.survivalMode = !!data.survivalMode;
@@ -7026,33 +7073,37 @@ function hostStartOnlineMatch() {
   clearInterval(publicLobbyInterval);
   publicRoomLocked = true;
 
-  const humans = getLobbyHumansList().map((h, i) => ({
-    id: h.id,
-    name: h.name,
-    isBot: false,
-    difficulty: "Human",
-    lives: 3,
-    maxLives: 3,
-    hasJuggernaut: false,
-   hasSpeedBlitz: false,
-    passives: Array.isArray(h.passives) ? [...h.passives] : [],
-    ultraPassives: Array.isArray(h.ultraPassives) ? [...h.ultraPassives] : [],
-   phoenixUsed: false,
+ const humans = getLobbyHumansList().map((h, i) => {
+    const playerPassives = Array.isArray(h.passives) ? [...h.passives] : [];
+    const startLives = getStartingLives(playerPassives);
+    return {
+      id: h.id,
+      name: h.name,
+      isBot: false,
+      difficulty: "Human",
+      lives: startLives,
+      maxLives: startLives,
+      hasJuggernaut: false,
+      hasSpeedBlitz: false,
+      passives: playerPassives,
+      ultraPassives: Array.isArray(h.ultraPassives) ? [...h.ultraPassives] : [],
+      phoenixUsed: false,
       bufferUsed: false,
-    _specialistArmed: i === 0 ? initSpecialistForMatch() : false,
-    _specialistUsedThisMatch: false,
-    lastStandStreak: 0,
-    bountyElims: 0,
-    survivalFastWins: 0,
-   eliminatedRound: null,
-    skin: h.skin,
-    aura: i === 0 ? (profile.equippedAura || "default") : (h.aura || "default"),
-    banner: i === 0 ? (profile.equippedBanner || "default") : (h.banner || "default"),
-    streak: i === 0 ? (profile.currentStreak || 0) : (h.streak || 0),
-    correctAnswers: 0,
-    lostAnyHeart: false,
-    isMe: i === 0
-  }));
+      _specialistArmed: i === 0 ? initSpecialistForMatch() : false,
+      _specialistUsedThisMatch: false,
+      lastStandStreak: 0,
+      bountyElims: 0,
+      survivalFastWins: 0,
+      eliminatedRound: null,
+      skin: h.skin,
+      aura: i === 0 ? (profile.equippedAura || "default") : (h.aura || "default"),
+      banner: i === 0 ? (profile.equippedBanner || "default") : (h.banner || "default"),
+      streak: i === 0 ? (profile.currentStreak || 0) : (h.streak || 0),
+      correctAnswers: 0,
+      lostAnyHeart: false,
+      isMe: i === 0
+    };
+  });
 
   const neededBots = Math.max(0, 20 - humans.length);
   const bots = generateBots(neededBots, "online");
