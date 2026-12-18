@@ -5134,7 +5134,7 @@ function simulateBotsForRound() {
     }
 
    if (inSuddenDeath) {
-      rawTime = rawTime * 0.65;
+      rawTime = Math.max(spec.minTime, rawTime * 0.70);
     }
 
     let aimedCrosshair = false;
