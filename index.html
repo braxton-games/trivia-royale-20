@@ -3664,7 +3664,7 @@ function generateBots(count, modeType) {
 
   BOT_PASSIVE_POOL.forEach(passiveId => {
       for (let r = 0; r < abilityRolls; r++) {
-        if (Math.random() < 0.97) {
+        if (Math.random() < 0.07) {
           const candidates = bots.filter(b => !b.passives.includes("dualWielding") && !b.passives.includes(passiveId));
           if (candidates.length > 0) {
             const chosenBot = candidates[Math.floor(Math.random() * candidates.length)];
