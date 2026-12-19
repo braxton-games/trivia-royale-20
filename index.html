@@ -940,6 +940,56 @@
   .bounty-banner.completed .bounty-bar-fill {
     background: linear-gradient(90deg, #4ade80, #16a34a);
   }
+  .weekly-quests-panel {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(56, 189, 248, 0.08));
+    border: 1px solid rgba(129, 140, 248, 0.45);
+    border-radius: 12px;
+    padding: 13px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .weekly-quests-panel.locked {
+    background: rgba(15, 23, 42, 0.72);
+    border-color: var(--border);
+  }
+  .weekly-quest-row {
+    background: rgba(11, 15, 25, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .weekly-quest-row.completed {
+    border-color: rgba(34, 197, 94, 0.6);
+    background: rgba(20, 83, 45, 0.22);
+  }
+  .weekly-quest-row.completed .bounty-bar-fill {
+    background: linear-gradient(90deg, #4ade80, #16a34a);
+  }
+  .weekly-bonus-row {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px dashed rgba(251, 191, 36, 0.55);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--gold);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .weekly-bonus-row.claimed {
+    border-style: solid;
+    border-color: var(--green);
+    color: #86efac;
+    background: rgba(20, 83, 45, 0.28);
+  }
   .stat-kpi-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
@@ -1115,9 +1165,10 @@
         <button class="tab-btn" onclick="switchHomeTab('rulesTab', this)">📜 Rules &amp; Rewards</button>
       </div>
 
-      <!-- PLAY TAB -->
+     <!-- PLAY TAB -->
       <div id="playTab" class="home-tab">
         <div id="dailyBountyContainer"></div>
+        <div id="weeklyQuestsContainer"></div>
         <div class="grid-2">
          <div class="card highlight">
             <div>
@@ -1522,6 +1573,7 @@
         <div id="xpBreakdownText" style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;"></div>
       <div id="levelUpBanner" class="level-up-banner" style="display:none;"></div>
         <div id="dailyBountyEndBanner" class="level-up-banner" style="display:none; border-color:var(--gold); color:#fef08a; background:rgba(251,191,36,0.16);"></div>
+        <div id="weeklyQuestsEndBanner" class="level-up-banner" style="display:none; border-color:#818cf8; color:#e0e7ff; background:rgba(99,102,241,0.18);"></div>
         <div class="xp-progress-wrap">
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.86rem; font-weight:800;">
             <span style="color:#c084fc;">Level <span id="endLevelNum">0</span></span>
@@ -1922,6 +1974,7 @@ unlockedSkins: ["default"],
 currentStreak: 0,
   longestStreak: 0,
   dailyBounty: null,
+  weeklyQuests: null,
   gauntletDaily: null,
   stats: null
 };
@@ -2442,10 +2495,12 @@ if (typeof profile.stats.duelsPlayed !== "number") {
   syncLevelUnlockedSkins();
   syncUnlockedCosmetics(false);
   ensureDailyBounty();
+  ensureWeeklyQuests();
   ensureDailyGauntlet();
   document.getElementById("playerNameInput").value = profile.name;
 updateHeaderHUD();
   renderDailyBounty();
+  renderWeeklyQuests();
   updateSuperHardCardUI();
   updateBossGauntletCardUI();
   renderShop();
@@ -2944,6 +2999,8 @@ function switchHomeTab(tabId, btnEl) {
 if (tabId === "playTab") {
     ensureDailyBounty();
     renderDailyBounty();
+    ensureWeeklyQuests();
+    renderWeeklyQuests();
     updateSuperHardCardUI();
     updateBossGauntletCardUI();
  } else if (tabId === "shopTab") {
@@ -3205,6 +3262,315 @@ let delta = 0;
   renderDailyBounty();
 }
 
+function getLocalMondayKey() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  const diffToMonday = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - diffToMonday);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function getWeeklyResetCountdownText() {
+  const now = new Date();
+  const nextMon = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const dayOfWeek = now.getDay();
+  const daysUntilMonday = dayOfWeek === 1 ? 7 : (8 - dayOfWeek) % 7;
+  nextMon.setDate(nextMon.getDate() + daysUntilMonday);
+  nextMon.setHours(0, 0, 0, 0);
+  const diffMs = Math.max(0, nextMon - now);
+  const totalMins = Math.floor(diffMs / 60000);
+  const days = Math.floor(totalMins / 1440);
+  const hours = Math.floor((totalMins % 1440) / 60);
+  const mins = totalMins % 60;
+  if (days > 0) return `Resets in ${days}d ${hours}h`;
+  if (hours > 0) return `Resets in ${hours}h ${mins}m`;
+  return `Resets in ${Math.max(1, mins)}m`;
+}
+
+function grantDirectXp(amount) {
+  const xpGain = Math.max(0, Number(amount) || 0);
+  const startLevel = profile.level || 0;
+  profile.xp = (profile.xp || 0) + xpGain;
+  while (profile.xp >= getXpForNextLevel(profile.level || 0)) {
+    profile.xp -= getXpForNextLevel(profile.level || 0);
+    profile.level = (profile.level || 0) + 1;
+  }
+  const levelsGained = (profile.level || 0) - startLevel;
+  const levelUpCoins = levelsGained * 100;
+  if (levelUpCoins > 0) {
+    profile.coins += levelUpCoins;
+  }
+  const unlockedSkins = syncLevelUnlockedSkins();
+  syncUnlockedCosmetics(true);
+  return { levelsGained, levelUpCoins, unlockedSkins };
+}
+
+function generateNewWeeklyQuests(excludeTaskIds = []) {
+  const excludeSet = new Set(Array.isArray(excludeTaskIds) ? excludeTaskIds : []);
+  const qualCats = getCategoriesWithMinQuestions(50);
+  const randCatObj = qualCats.length > 0 ? qualCats[Math.floor(Math.random() * qualCats.length)] : null;
+
+  const easyPool = [
+    { id: "wk_e_online_duel_5", name: "Online Duelist", diff: "Easy", title: "Win 5 duels against real players", type: "online_human_duels", target: 5, coinReward: 150, xpReward: 100 },
+    { id: "wk_e_ans_75", name: "Trivia Warm-Up", diff: "Easy", title: "Answer 75 trivia questions correctly", type: "correct", target: 75, coinReward: 150, xpReward: 100 },
+    { id: "wk_e_top5_4", name: "Regular Competitor", diff: "Easy", title: "Finish in the Top 5 4 times in any mode", type: "top5", target: 4, coinReward: 150, xpReward: 100 },
+    { id: "wk_e_duel_40", name: "Duelist I", diff: "Easy", title: "Win 40 1v1 duels", type: "duel_wins", target: 40, coinReward: 175, xpReward: 125 },
+    { id: "wk_e_elim_20", name: "Elimination I", diff: "Easy", title: "Eliminate 20 opponents", type: "eliminations", target: 20, coinReward: 175, xpReward: 125 },
+    { id: "wk_e_ramp_15", name: "Ramping Up", diff: "Easy", title: "Win duels against 15 Medium bots", type: "beat_medium_bot", target: 15, coinReward: 150, xpReward: 100 },
+    { id: "wk_e_qd1_20", name: "Quick Draw I", diff: "Easy", title: "Answer 20 questions correctly in under 5 seconds", type: "fast_correct_5s", target: 20, coinReward: 150, xpReward: 100 },
+    { id: "wk_e_surv_top10_5", name: "Survival Rookie", diff: "Easy", title: "Finish in the Top 10 in Survival Mode 5 times", type: "survival_top10", target: 5, coinReward: 175, xpReward: 125 },
+    { id: "wk_e_sp_top8_6", name: "Competitor", diff: "Easy", title: "Finish in the Top 8 in Single Player Royale 6 times", type: "single_top8", target: 6, coinReward: 150, xpReward: 100 }
+  ];
+  if (randCatObj) {
+    easyPool.push({
+      id: "wk_e_cat_4_" + randCatObj.category,
+      name: "Weekly Specialist",
+      diff: "Easy",
+      title: `Answer 4 questions correctly in ${randCatObj.category}`,
+      type: "category_correct",
+      category: randCatObj.category,
+      target: 4,
+      coinReward: 200,
+      xpReward: 150
+    });
+  }
+
+  const mediumPool = [
+    { id: "wk_m_dynasty1", name: "Dynasty I", diff: "Medium", title: "Win 1st Place 3 times in any mode", type: "wins", target: 3, coinReward: 300, xpReward: 250 },
+    { id: "wk_m_ans_150", name: "Trivia Grind", diff: "Medium", title: "Answer 150 trivia questions correctly", type: "correct", target: 150, coinReward: 250, xpReward: 200 },
+    { id: "wk_m_top3_6", name: "Podium Regular", diff: "Medium", title: "Finish Top 3 in 6 matches", type: "top3", target: 6, coinReward: 275, xpReward: 225 },
+    { id: "wk_m_qd2_30", name: "Quick Draw II", diff: "Medium", title: "Answer 30 questions correctly in under 4 seconds", type: "fast_correct_4s", target: 30, coinReward: 275, xpReward: 225 },
+    { id: "wk_m_surv_top5_5", name: "Survivor", diff: "Medium", title: "Finish in the Top 5 in Survival Mode 5 times", type: "survival_top5", target: 5, coinReward: 250, xpReward: 200 },
+    { id: "wk_m_mega_top10_5", name: "Mega Contender I", diff: "Medium", title: "Finish Top 10 in Mega Royale (100P) 5 times", type: "mega_top10", target: 5, coinReward: 275, xpReward: 225 },
+    { id: "wk_m_elim_40", name: "Elimination II", diff: "Medium", title: "Eliminate 40 opponents", type: "eliminations", target: 40, coinReward: 300, xpReward: 250 },
+    { id: "wk_m_streak5_3", name: "Hot Hand", diff: "Medium", title: "Reach a 5-duel win streak 3 times", type: "streak_5", target: 3, coinReward: 300, xpReward: 250 },
+    { id: "wk_m_master_1", name: "Boss Hunter I", diff: "Medium", title: "Defeat a Master bot", type: "beat_master_bot", target: 1, coinReward: 275, xpReward: 225 },
+    { id: "wk_m_online_top5_7", name: "Online Merchant", diff: "Medium", title: "Finish in the Top 5 in Online mode 7 times (2+ human players)", type: "online_top5", target: 7, coinReward: 275, xpReward: 225 },
+    { id: "wk_m_sh_top5_5", name: "True Contender", diff: "Medium", title: "Finish in the Top 5 in Super Hard Mode 5 times", type: "superhard_top5", target: 5, coinReward: 275, xpReward: 225 },
+    { id: "wk_m_top8_20", name: "Consistent", diff: "Medium", title: "Finish in the Top 8 in any mode 20 times", type: "top8", target: 20, coinReward: 250, xpReward: 200 }
+  ];
+
+  const hardPool = [
+    { id: "wk_h_win_6", name: "Serial Champion", diff: "Hard", title: "Win 1st Place 6 times in any mode", type: "wins", target: 6, coinReward: 450, xpReward: 350 },
+    { id: "wk_h_qd3_60", name: "Quick Draw III", diff: "Hard", title: "Answer 60 questions correctly in under 4 seconds", type: "fast_correct_4s", target: 60, coinReward: 425, xpReward: 350 },
+    { id: "wk_h_elim_hp_30", name: "Heavy Hitter", diff: "Hard", title: "Eliminate 30 Hard or Very Hard bots", type: "elim_hard_plus", target: 30, coinReward: 450, xpReward: 400 },
+    { id: "wk_h_surv_top3_8", name: "Survivalist", diff: "Hard", title: "Finish in the Top 3 in Survival Mode 8 times", type: "survival_top3", target: 8, coinReward: 400, xpReward: 350 },
+    { id: "wk_h_sh_top5_8", name: "Super Hard Juggernaut", diff: "Hard", title: "Finish Top 5 in Super Hard Mode 8 times", type: "superhard_top5", target: 8, coinReward: 450, xpReward: 400 },
+    { id: "wk_h_mega_top5_4", name: "Mega Finalist", diff: "Hard", title: "Finish Top 5 in Mega Royale (100P) 4 times", type: "mega_top5", target: 4, coinReward: 475, xpReward: 400 },
+    { id: "wk_h_streak_10", name: "Unstoppable", diff: "Hard", title: "Reach a 10-duel win streak", type: "streak_10", target: 1, coinReward: 500, xpReward: 400 },
+    { id: "wk_h_master_3", name: "Boss Hunter II", diff: "Hard", title: "Defeat 3 Master bots", type: "beat_master_bot", target: 3, coinReward: 500, xpReward: 400 },
+    { id: "wk_h_dynasty2", name: "Dynasty II", diff: "Hard", title: "Win 1st Place 8 times in any mode", type: "wins", target: 8, coinReward: 650, xpReward: 550 },
+    { id: "wk_h_untouchable", name: "Untouchable", diff: "Hard", title: "Win 1st Place in any mode without losing a single heart", type: "flawless_win", target: 1, coinReward: 650, xpReward: 550 },
+    { id: "wk_h_sh_top3_7", name: "Super Hard Conqueror", diff: "Hard", title: "Finish in the Top 3 in Super Hard Mode 7 times", type: "superhard_top3", target: 7, coinReward: 700, xpReward: 600 },
+    { id: "wk_h_mega_top4_7", name: "Mega Contender II", diff: "Hard", title: "Finish in the Top 4 in Mega Royale (100P) 7 times", type: "mega_top4", target: 7, coinReward: 700, xpReward: 600 },
+    { id: "wk_h_elim_100", name: "Executioner", diff: "Hard", title: "Eliminate 100 opponents in one week", type: "eliminations", target: 100, coinReward: 600, xpReward: 500 },
+    { id: "wk_h_gauntlet_4", name: "Multi-Gauntlet", diff: "Hard", title: "Clear 4 full Boss Gauntlets in one week", type: "gauntlets_won", target: 4, coinReward: 700, xpReward: 600 }
+  ];
+
+  const pickOne = (pool) => {
+    const filtered = pool.filter(t => !excludeSet.has(t.id));
+    const source = filtered.length > 0 ? filtered : pool;
+    const chosen = source[Math.floor(Math.random() * source.length)];
+    return {
+      taskId: chosen.id,
+      name: chosen.name,
+      difficulty: chosen.diff,
+      title: chosen.title,
+      type: chosen.type,
+      category: chosen.category || null,
+      target: chosen.target,
+      progress: 0,
+      coinReward: chosen.coinReward,
+      xpReward: chosen.xpReward,
+      completed: false
+    };
+  };
+
+  return {
+    weekKey: getLocalMondayKey(),
+    tasks: [pickOne(easyPool), pickOne(mediumPool), pickOne(hardPool)],
+    bonusClaimed: false,
+    bonusConsumableId: null,
+    bonusConsumableName: null
+  };
+}
+
+function ensureWeeklyQuests() {
+  if ((profile.level || 0) < 5) return;
+  const thisWeek = getLocalMondayKey();
+  const wq = profile.weeklyQuests;
+  if (!wq || wq.weekKey !== thisWeek || !Array.isArray(wq.tasks) || wq.tasks.length !== 3) {
+    const prevIds = (wq && Array.isArray(wq.tasks)) ? wq.tasks.map(t => t.taskId) : [];
+    profile.weeklyQuests = generateNewWeeklyQuests(prevIds);
+    saveProfile();
+  }
+}
+
+function renderWeeklyQuests() {
+  const container = document.getElementById("weeklyQuestsContainer");
+  if (!container) return;
+
+  const currentLvl = profile.level || 0;
+  if (currentLvl < 5) {
+    const pct = Math.min(100, Math.round((currentLvl / 5) * 100));
+    container.innerHTML = `
+      <div class="weekly-quests-panel locked">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span style="font-weight:900; font-size:0.95rem; color:var(--muted);">🔒 WEEKLY QUESTS</span>
+          <span class="pill" style="font-size:0.74rem; padding:2px 9px; color:var(--muted);">Locked • Unlocks at Level 5</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.86rem; color:var(--muted);">
+          <span>Weekly Quests locked — reach Level 5 to unlock 3 rotating quests every Monday + a free random consumable bonus!</span>
+          <span style="font-weight:800; white-space:nowrap;">Lv. ${currentLvl} / 5</span>
+        </div>
+        <div class="bounty-bar-track" style="height:6px;">
+          <div class="bounty-bar-fill" style="width:${pct}%; background:linear-gradient(90deg, #818cf8, #38bdf8);"></div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  ensureWeeklyQuests();
+  const wq = profile.weeklyQuests;
+  const doneCount = wq.tasks.filter(t => t.completed).length;
+
+  const rowsHtml = wq.tasks.map(t => {
+    const pct = Math.min(100, Math.round((t.progress / t.target) * 100));
+    const diffColor = t.difficulty === "Hard" ? "#f87171" : (t.difficulty === "Medium" ? "#38bdf8" : "#4ade80");
+    return `
+      <div class="weekly-quest-row ${t.completed ? "completed" : ""}">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+            <span class="pill" style="font-size:0.72rem; padding:2px 8px; color:${diffColor}; border-color:${diffColor};">${t.difficulty}</span>
+            <span style="font-weight:800; font-size:0.9rem;">${escapeHtml(t.name)}</span>
+          </div>
+          <span class="pill coins" style="font-size:0.78rem; padding:2px 9px;">
+            ${t.completed ? `✅ Claimed +${t.coinReward} 🪙 • +${t.xpReward} XP` : `+${t.coinReward} 🪙 • +${t.xpReward} XP`}
+          </span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.86rem;">
+          <span style="color:var(--muted);">${escapeHtml(t.title)}</span>
+          <span style="font-weight:800; color:${t.completed ? "var(--green)" : "var(--gold)"}; white-space:nowrap;">${t.progress} / ${t.target}</span>
+        </div>
+        <div class="bounty-bar-track" style="height:6px;">
+          <div class="bounty-bar-fill" style="width:${pct}%;"></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const bonusHtml = wq.bonusClaimed
+    ? `<div class="weekly-bonus-row claimed"><span>✅ All 3 Clear Bonus Claimed</span><span>+1 ${escapeHtml(wq.bonusConsumableName || "Consumable")}</span></div>`
+    : `<div class="weekly-bonus-row"><span>🎁 Clear all 3 Weekly Quests for <b>1 random Consumable Power-Up</b></span><span>${doneCount} / 3</span></div>`;
+
+  container.innerHTML = `
+    <div class="weekly-quests-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-weight:900; font-size:0.95rem;">📅 WEEKLY QUESTS</span>
+          <span class="pill" style="font-size:0.74rem; padding:2px 9px; color:#c7d2fe; border-color:rgba(129,140,248,0.6);">${doneCount} / 3 Done</span>
+        </div>
+        <span style="font-size:0.78rem; color:var(--muted); font-weight:700;">${getWeeklyResetCountdownText()}</span>
+      </div>
+      ${rowsHtml}
+      ${bonusHtml}
+    </div>
+  `;
+}
+
+function advanceWeeklyQuests(eventType, amount = 1, meta = {}) {
+  if ((profile.level || 0) < 5) return;
+  ensureWeeklyQuests();
+  const wq = profile.weeklyQuests;
+  if (!wq || !Array.isArray(wq.tasks)) return;
+
+  let changed = false;
+
+  wq.tasks.forEach(t => {
+    if (!t || t.completed) return;
+    let delta = 0;
+
+    if (eventType === "correct_answer") {
+      if (t.type === "correct") delta = amount;
+      else if (t.type === "category_correct" && meta.category === t.category) delta = amount;
+      else if (t.type === "fast_correct_5s" && typeof meta.timeSec === "number" && meta.timeSec < 5.0) delta = amount;
+      else if (t.type === "fast_correct_4s" && typeof meta.timeSec === "number" && meta.timeSec < 4.0) delta = amount;
+    } else if (eventType === "duel_win") {
+      if (t.type === "duel_wins") delta = amount;
+      else if (t.type === "online_human_duels" && meta.isOnline && meta.oppIsHuman) delta = amount;
+      else if (t.type === "beat_medium_bot" && !meta.oppIsHuman && meta.oppDifficulty === "Medium") delta = amount;
+      else if (t.type === "beat_master_bot" && !meta.oppIsHuman && meta.oppDifficulty === "Master") delta = amount;
+      else if (t.type === "streak_5" && (meta.streak || 0) === 5) delta = 1;
+      else if (t.type === "streak_10" && (meta.streak || 0) >= 10) delta = 1;
+    } else if (eventType === "elimination") {
+      if (t.type === "eliminations") delta = amount;
+      else if (t.type === "elim_hard_plus" && (meta.oppDifficulty === "Hard" || meta.oppDifficulty === "Very Hard")) delta = amount;
+    } else if (eventType === "match_complete") {
+      if (t.type === "top8" && meta.placement <= 8) delta = 1;
+      else if (t.type === "top5" && meta.placement <= 5) delta = 1;
+      else if (t.type === "top3" && meta.placement <= 3) delta = 1;
+      else if (t.type === "wins" && meta.placement === 1) delta = 1;
+      else if (t.type === "flawless_win" && meta.placement === 1 && meta.flawless) delta = 1;
+      else if (t.type === "single_top8" && meta.mode === "single" && meta.placement <= 8) delta = 1;
+      else if (t.type === "survival_top10" && meta.mode === "survival" && meta.placement <= 10) delta = 1;
+      else if (t.type === "survival_top5" && meta.mode === "survival" && meta.placement <= 5) delta = 1;
+      else if (t.type === "survival_top3" && meta.mode === "survival" && meta.placement <= 3) delta = 1;
+      else if (t.type === "superhard_top5" && meta.mode === "superhard" && meta.placement <= 5) delta = 1;
+      else if (t.type === "superhard_top3" && meta.mode === "superhard" && meta.placement <= 3) delta = 1;
+      else if (t.type === "mega_top10" && meta.mode === "mega" && meta.placement <= 10) delta = 1;
+      else if (t.type === "mega_top5" && meta.mode === "mega" && meta.placement <= 5) delta = 1;
+      else if (t.type === "mega_top4" && meta.mode === "mega" && meta.placement <= 4) delta = 1;
+      else if (t.type === "online_top5" && meta.isOnlineWithHumans && meta.placement <= 5) delta = 1;
+    } else if (eventType === "gauntlet_win") {
+      if (t.type === "gauntlets_won") delta = amount;
+    }
+
+    if (delta <= 0) return;
+
+    changed = true;
+    t.progress = Math.min(t.target, t.progress + delta);
+    if (t.progress >= t.target && !t.completed) {
+      t.completed = true;
+      profile.coins += t.coinReward;
+      const xpRes = grantDirectXp(t.xpReward);
+      if (typeof gameState === "object" && gameState) {
+        if (!Array.isArray(gameState.weeklyQuestsCompletedThisMatch)) {
+          gameState.weeklyQuestsCompletedThisMatch = [];
+        }
+        gameState.weeklyQuestsCompletedThisMatch.push({
+          name: t.name,
+          coinReward: t.coinReward,
+          xpReward: t.xpReward
+        });
+      }
+      const lvlNote = xpRes.levelsGained > 0 ? ` • Level ${profile.level}! (+${xpRes.levelUpCoins} 🪙)` : "";
+      showToast(`📅 Weekly Quest Complete: ${t.name}! (+${t.coinReward} 🪙, +${t.xpReward} XP${lvlNote})`);
+    }
+  });
+
+  if (wq.tasks.every(t => t.completed) && !wq.bonusClaimed) {
+    wq.bonusClaimed = true;
+    changed = true;
+    const picked = POWERUP_ITEMS[Math.floor(Math.random() * POWERUP_ITEMS.length)];
+    profile.inventory[picked.id] = (profile.inventory[picked.id] || 0) + 1;
+    wq.bonusConsumableId = picked.id;
+    wq.bonusConsumableName = picked.name;
+    if (typeof gameState === "object" && gameState) {
+      gameState.weeklyBonusConsumableThisMatch = picked.name;
+    }
+    showToast(`🎁 All 3 Weekly Quests Cleared! Free Power-Up: +1 ${picked.name}!`);
+  }
+
+  if (changed) {
+    saveProfile();
+    renderWeeklyQuests();
+  }
+}
+
 function recordDuelMatchupResult(me, opp) {
   if (!me || !opp || me.isBot) return;
   if (!profile.stats) profile.stats = getDefaultStats();
@@ -3246,9 +3612,18 @@ function recordQuestionStatsAndBounty({ isCorrect, category, wonDuel, eliminated
     if (isCorrect) profile.stats.categories[category].right += 1;
   }
 
-  if (isCorrect) advanceDailyBounty("correct_answer", 1, { category, timeSec });
-  if (wonDuel) advanceDailyBounty("duel_win", 1, { isSurvival, streak, isOnline, oppIsHuman });
-  if (eliminatedOpp) advanceDailyBounty("elimination", 1, { oppDifficulty });
+ if (isCorrect) {
+    advanceDailyBounty("correct_answer", 1, { category, timeSec });
+    advanceWeeklyQuests("correct_answer", 1, { category, timeSec });
+  }
+  if (wonDuel) {
+    advanceDailyBounty("duel_win", 1, { isSurvival, streak, isOnline, oppIsHuman });
+    advanceWeeklyQuests("duel_win", 1, { isSurvival, streak, isOnline, oppIsHuman, oppDifficulty });
+  }
+  if (eliminatedOpp) {
+    advanceDailyBounty("elimination", 1, { oppDifficulty });
+    advanceWeeklyQuests("elimination", 1, { oppDifficulty });
+  }
 }
 
 function recordMatchStatsAndBounty(placement, me) {
@@ -3275,12 +3650,14 @@ function recordMatchStatsAndBounty(placement, me) {
     if (placement === 1) s.modeStats[modeKey].wins += 1;
   }
 
-  advanceDailyBounty("match_complete", 1, {
+ const matchMeta = {
     placement,
     mode: gameState.mode,
     flawless: !!(me && !me.lostAnyHeart),
     isOnlineWithHumans
-  });
+  };
+  advanceDailyBounty("match_complete", 1, matchMeta);
+  advanceWeeklyQuests("match_complete", 1, matchMeta);
 }
 
 function getPlayerTopAndBottomCategories() {
@@ -4241,8 +4618,13 @@ function startNextRound() {
     return;
   }
 
- gameState.round += 1;
+gameState.round += 1;
   gameState.roundResolved = false;
+  if (gameState.round === 1) {
+    gameState.bountyCompletedThisMatch = false;
+    gameState.weeklyQuestsCompletedThisMatch = [];
+    gameState.weeklyBonusConsumableThisMatch = null;
+  }
   gameState.myAnswer = null;
   gameState.mulliganUsedThisRound = false;
   gameState.pocketMulliganUsedThisRound = false;
@@ -6089,10 +6471,12 @@ const baseTotalXp = questionXp + placementXp + bountyXp + masterXp;
         profile.stats.gauntletsWon = (profile.stats.gauntletsWon || 0) + 1;
         ensureDailyGauntlet();
         profile.gauntletDaily.wonToday = true;
+        advanceWeeklyQuests("gauntlet_win", 1);
       }
     } else {
       recordMatchStatsAndBounty(placement, me);
     }
+    ensureWeeklyQuests();
     saveProfile();
   }
 
@@ -6151,6 +6535,20 @@ const baseTotalXp = questionXp + placementXp + bountyXp + masterXp;
     }
   }
 
+  const endWeeklyEl = document.getElementById("weeklyQuestsEndBanner");
+  if (endWeeklyEl) {
+    const completedList = Array.isArray(gameState.weeklyQuestsCompletedThisMatch) ? gameState.weeklyQuestsCompletedThisMatch : [];
+    const bonusName = gameState.weeklyBonusConsumableThisMatch;
+    if (completedList.length > 0 || bonusName) {
+      const parts = completedList.map(q => `📅 ${q.name} (+${q.coinReward} 🪙, +${q.xpReward} XP)`);
+      if (bonusName) parts.push(`🎁 All 3 Clear Bonus: +1 ${bonusName}`);
+      endWeeklyEl.textContent = `WEEKLY QUEST COMPLETE: ${parts.join("  •  ")}`;
+      endWeeklyEl.style.display = "inline-block";
+    } else {
+      endWeeklyEl.style.display = "none";
+    }
+  }
+
   const currentLvl = profile.level || 0;
   const reqXp = getXpForNextLevel(currentLvl);
   document.getElementById("endLevelNum").textContent = currentLvl.toLocaleString();
@@ -6177,6 +6575,7 @@ function returnAfterMatchOver(openShop) {
     showScreen("menuScreen");
   }
 renderDailyBounty();
+  renderWeeklyQuests();
   updateSuperHardCardUI();
   updateBossGauntletCardUI();
   if (openShop) {
@@ -6867,6 +7266,8 @@ function handleClientReceive(data) {
       gameState.myPlacement = null;
       gameState.rewardsAwarded = false;
       gameState.bountyCompletedThisMatch = false;
+      gameState.weeklyQuestsCompletedThisMatch = [];
+      gameState.weeklyBonusConsumableThisMatch = null;
     }
     gameState.mode = "online_client";
     gameState.superHard = false;
