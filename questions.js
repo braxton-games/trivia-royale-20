@@ -4289,5 +4289,5 @@ const QUESTIONS = [
   {"c": "Spot the Fake", "q": "Spot the fake! Which of the following statements is FALSE?", "opts": ["Peyton Manning won a record five AP NFL MVP awards.", "Lawrence Taylor won AP NFL MVP as a linebacker in 1986.", "Placekicker Mark Moseley won AP NFL MVP in 1982.", "Only quarterbacks have ever won the AP NFL MVP award."], "a": 3},
   {"c": "Spot the Fake", "q": "Spot the fake! Which of the following statements is FALSE?", "opts": ["The NFL pays Super Bowl halftime headliners a $10 million fee.", "The Buffalo Bills lost four consecutive Super Bowls in the 1990s.", "The Seattle Seahawks defeated the Patriots in Super Bowl LX.", "No NFL franchise has ever won three straight Super Bowls."], "a": 0},
   {"c": "NFL", "q": "Which quarterback has the most 5,000-yard passing seasons in NFL history?", "opts": ["Drew Brees", "Tom Brady", "Patrick Mahomes", "Peyton Manning"], "a": 0},
-  {"c": "General", "q": "When flipping a standard coin, roughly what are the odds it lands on its side?", "opts": ["1 in 6,000", "0", "1 in 100,000", "1 in 1,000,000"], "a": 0},
+  {"c": "General", "q": "When flipping a Nickel, roughly what are the odds it lands on its side?", "opts": ["1 in 6,000", "0", "1 in 100,000", "1 in 1,000,000"], "a": 0},
 ];
