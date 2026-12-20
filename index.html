@@ -2503,17 +2503,32 @@ if (typeof profile.stats.duelsPlayed !== "number") {
   }
 
   const todayKey = getLocalDateKey();
+  const wonToday = Boolean(profile.gauntletDaily && profile.gauntletDaily.dateKey === todayKey && profile.gauntletDaily.wonToday);
+  const hasAnyGauntletWin = (profile.stats.gauntletsWon || 0) > 0 || wonToday;
+
   if (hasExistingSave && !(parsedSave && typeof parsedSave.gauntletCurrentStreak === "number")) {
-    profile.gauntletCurrentStreak = 1;
-    profile.gauntletLongestStreak = Math.max(1, Number(parsedSave && parsedSave.gauntletLongestStreak) || 0);
-    profile.gauntletLastWinDate = (profile.gauntletDaily && profile.gauntletDaily.dateKey === todayKey && profile.gauntletDaily.wonToday)
-      ? todayKey
-      : getYesterdayDateKey();
+    if (hasAnyGauntletWin) {
+      profile.gauntletCurrentStreak = 1;
+      profile.gauntletLongestStreak = Math.max(1, Number(parsedSave && parsedSave.gauntletLongestStreak) || 0);
+      profile.gauntletLastWinDate = wonToday ? todayKey : getYesterdayDateKey();
+    } else {
+      profile.gauntletCurrentStreak = 0;
+      profile.gauntletLongestStreak = 0;
+      profile.gauntletLastWinDate = null;
+    }
     needsProfileSave = true;
   } else {
     if (typeof profile.gauntletCurrentStreak !== "number") profile.gauntletCurrentStreak = 0;
     if (typeof profile.gauntletLongestStreak !== "number") profile.gauntletLongestStreak = 0;
     if (typeof profile.gauntletLastWinDate !== "string") profile.gauntletLastWinDate = null;
+  }
+
+  // Clear the erroneous seeded streak on saves that have already persisted it with 0 wins
+  if (!hasAnyGauntletWin && (profile.gauntletCurrentStreak > 0 || profile.gauntletLongestStreak > 0 || profile.gauntletLastWinDate !== null)) {
+    profile.gauntletCurrentStreak = 0;
+    profile.gauntletLongestStreak = 0;
+    profile.gauntletLastWinDate = null;
+    needsProfileSave = true;
   }
 
   if (!Array.isArray(profile.unlockedAuras)) profile.unlockedAuras = ["default"];
