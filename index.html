@@ -1208,9 +1208,12 @@
          <div class="card gauntlet">
             <div>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-                <h3>🗡️ Boss Gauntlet (7 Bosses)</h3>
-                <span id="gauntletAttemptsBadge" class="pill gauntlet" style="font-size:0.75rem; padding:3px 9px;">3/3 Tries Today</span>
-              </div>
+  <h3>🗡️ Boss Gauntlet (7 Bosses)</h3>
+  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+    <span id="gauntletStreakBadge" class="pill gauntlet" style="font-size:0.75rem; padding:3px 9px;">🔥 Streak: 0 days</span>
+    <span id="gauntletAttemptsBadge" class="pill gauntlet" style="font-size:0.75rem; padding:3px 9px;">3/3 Tries Today</span>
+  </div>
+</div>
               <p class="sub" style="margin-top:6px;">Climb a 7-boss 1v1 ladder from <b>Very Very Easy</b> up to the 100%-accurate <b>Master</b> final boss (1 ❤️ each) in today's featured category: <b id="gauntletDailyCategoryText" style="color:var(--accent);">Loading...</b>.</p>
               <p style="font-size:0.84rem; color:var(--gold);">Rewards: Clear All 7 = 300 🪙 &amp; 300 XP | Reach Master = 20 🪙 &amp; 20 XP | Reach Very Hard = 10 🪙 &amp; 10 XP</p>
             </div>
@@ -1976,6 +1979,9 @@ currentStreak: 0,
   dailyBounty: null,
   weeklyQuests: null,
   gauntletDaily: null,
+  gauntletCurrentStreak: null,
+  gauntletLongestStreak: null,
+  gauntletLastWinDate: null,
   stats: null
 };
 
@@ -2072,6 +2078,7 @@ function getDefaultStats() {
     wins: 0,
     top3: 0,
     gauntletsWon: 0,
+    gauntletsPlayed: 0,
     duelsWon: 0,
     duelsPlayed: 0,
     eliminations: 0,
@@ -2420,20 +2427,23 @@ const streak = (typeof player?.streak === "number") ? player.streak : 0;
 }
 
 function loadProfile() {
+  let hasExistingSave = false;
+  let parsedSave = null;
   try {
     const raw = localStorage.getItem("triviaRoyale20_save");
     if (raw) {
-      const parsed = JSON.parse(raw);
+      hasExistingSave = true;
+      parsedSave = JSON.parse(raw);
       profile = {
         ...profile,
-        ...parsed,
-        xp: Math.max(0, Number(parsed.xp) || 0),
-        level: Math.max(0, Number(parsed.level) || 0),
-        inventory: { ...profile.inventory, ...(parsed.inventory || {}) },
-        unlockedPassives: Array.isArray(parsed.unlockedPassives) ? parsed.unlockedPassives : [],
-        equippedPassives: Array.isArray(parsed.equippedPassives) ? parsed.equippedPassives : [],
-        currentStreak: Number(parsed.currentStreak) || 0,
-        longestStreak: Number(parsed.longestStreak) || 0
+        ...parsedSave,
+        xp: Math.max(0, Number(parsedSave.xp) || 0),
+        level: Math.max(0, Number(parsedSave.level) || 0),
+        inventory: { ...profile.inventory, ...(parsedSave.inventory || {}) },
+        unlockedPassives: Array.isArray(parsedSave.unlockedPassives) ? parsedSave.unlockedPassives : [],
+        equippedPassives: Array.isArray(parsedSave.equippedPassives) ? parsedSave.equippedPassives : [],
+        currentStreak: Number(parsedSave.currentStreak) || 0,
+        longestStreak: Number(parsedSave.longestStreak) || 0
       };
     }
   } catch (e) {}
@@ -2483,11 +2493,30 @@ function loadProfile() {
 if (typeof profile.stats.duelsPlayed !== "number") {
     profile.stats.duelsPlayed = profile.stats.totalAnswered || 0;
   }
+ let needsProfileSave = false;
   if (typeof profile.stats.gauntletsWon !== "number") {
     profile.stats.gauntletsWon = 0;
   }
+  if (!(parsedSave && parsedSave.stats && typeof parsedSave.stats.gauntletsPlayed === "number")) {
+    profile.stats.gauntletsPlayed = profile.stats.gauntletsWon || 0;
+    needsProfileSave = true;
+  }
 
- if (!Array.isArray(profile.unlockedAuras)) profile.unlockedAuras = ["default"];
+  const todayKey = getLocalDateKey();
+  if (hasExistingSave && !(parsedSave && typeof parsedSave.gauntletCurrentStreak === "number")) {
+    profile.gauntletCurrentStreak = 1;
+    profile.gauntletLongestStreak = Math.max(1, Number(parsedSave && parsedSave.gauntletLongestStreak) || 0);
+    profile.gauntletLastWinDate = (profile.gauntletDaily && profile.gauntletDaily.dateKey === todayKey && profile.gauntletDaily.wonToday)
+      ? todayKey
+      : getYesterdayDateKey();
+    needsProfileSave = true;
+  } else {
+    if (typeof profile.gauntletCurrentStreak !== "number") profile.gauntletCurrentStreak = 0;
+    if (typeof profile.gauntletLongestStreak !== "number") profile.gauntletLongestStreak = 0;
+    if (typeof profile.gauntletLastWinDate !== "string") profile.gauntletLastWinDate = null;
+  }
+
+  if (!Array.isArray(profile.unlockedAuras)) profile.unlockedAuras = ["default"];
   if (!Array.isArray(profile.unlockedBanners)) profile.unlockedBanners = ["default"];
   if (!profile.equippedAura) profile.equippedAura = "default";
   if (!profile.equippedBanner) profile.equippedBanner = "default";
@@ -2497,6 +2526,7 @@ if (typeof profile.stats.duelsPlayed !== "number") {
   ensureDailyBounty();
   ensureWeeklyQuests();
   ensureDailyGauntlet();
+  if (needsProfileSave) saveProfile();
   document.getElementById("playerNameInput").value = profile.name;
 updateHeaderHUD();
   renderDailyBounty();
@@ -2988,7 +3018,14 @@ function returnHomeConfirm() {
     leaveOnlineRoom();
     return;
   }
+  const meG = gameState.players.find(p => p.id === "human_me");
+  if (gameState.mode === "gauntlet" && !gameState.rewardsAwarded && meG && meG.lives === 0) {
+    profile.gauntletCurrentStreak = 0;
+    profile.gauntletLastWinDate = null;
+    saveProfile();
+  }
   showScreen("menuScreen");
+  updateBossGauntletCardUI();
 }
 
 function switchHomeTab(tabId, btnEl) {
@@ -3049,16 +3086,40 @@ function getDailyGauntletCategory() {
   return pool[idx].category;
 }
 
+function getYesterdayDateKey() {
+  const d = new Date();
+  const yest = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+  const y = yest.getFullYear();
+  const m = String(yest.getMonth() + 1).padStart(2, "0");
+  const day = String(yest.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
 function ensureDailyGauntlet() {
   const today = getLocalDateKey();
+  const yesterday = getYesterdayDateKey();
+  let changed = false;
+
   if (!profile.gauntletDaily || profile.gauntletDaily.dateKey !== today) {
     profile.gauntletDaily = {
       dateKey: today,
       attemptsUsed: 0,
       wonToday: false
     };
-    saveProfile();
+    changed = true;
   }
+
+  if (
+    (profile.gauntletCurrentStreak || 0) > 0 &&
+    profile.gauntletLastWinDate !== today &&
+    profile.gauntletLastWinDate !== yesterday
+  ) {
+    profile.gauntletCurrentStreak = 0;
+    profile.gauntletLastWinDate = null;
+    changed = true;
+  }
+
+  if (changed) saveProfile();
 }
 
 function updateSuperHardCardUI() {
@@ -3084,9 +3145,11 @@ function updateBossGauntletCardUI() {
   const dailyCat = getDailyGauntletCategory();
   if (catEl) catEl.textContent = dailyCat;
 
-  const gd = profile.gauntletDaily;
-  const remaining = Math.max(0, 3 - (gd.attemptsUsed || 0));
-  const unlocked = (profile.level || 0) >= 5;
+ const streakEl = document.getElementById("gauntletStreakBadge");
+  if (streakEl) {
+    const curGStreak = profile.gauntletCurrentStreak || 0;
+    streakEl.textContent = `🔥 Streak: ${curGStreak} ${curGStreak === 1 ? "day" : "days"}`;
+  }
 
   if (badgeEl) {
     if (!unlocked) {
@@ -3707,6 +3770,7 @@ function renderStatsTab() {
  const accuracy = s.totalAnswered > 0 ? ((s.totalCorrect / s.totalAnswered) * 100).toFixed(1) : "0.0";
   const winRate = s.gamesPlayed > 0 ? ((s.wins / s.gamesPlayed) * 100).toFixed(1) : "0.0";
   const top3Rate = s.gamesPlayed > 0 ? ((s.top3 / s.gamesPlayed) * 100).toFixed(1) : "0.0";
+  const gauntletWinRate = (s.gauntletsPlayed || 0) > 0 ? (((s.gauntletsWon || 0) / s.gauntletsPlayed) * 100).toFixed(1) : "0.0";
   const duelDenominator = Math.max(s.duelsPlayed || 0, s.duelsWon || 0);
   const duelWinRate = duelDenominator > 0 ? ((s.duelsWon / duelDenominator) * 100).toFixed(1) : "0.0";
  const { bestCats, worstCats } = getPlayerTopAndBottomCategories();
@@ -3802,7 +3866,7 @@ const modeRowsHtml = modes.map(m => {
       </div>
       <div class="stat-kpi-card">
         <div class="stat-kpi-val" style="color:#fde047;">🗡️ ${s.gauntletsWon || 0}</div>
-        <div class="stat-kpi-label">Gauntlets Won</div>
+        <div class="stat-kpi-label">Gauntlets Won (${gauntletWinRate}%)</div>
       </div>
       <div class="stat-kpi-card">
         <div class="stat-kpi-val" style="color:var(--green);">🎯 ${accuracy}%</div>
@@ -3820,6 +3884,11 @@ const modeRowsHtml = modes.map(m => {
         <div class="stat-kpi-val" style="color:#fdba74;">🔥 ${profile.longestStreak || 0}</div>
         <div class="stat-kpi-label">Longest Duel Win Streak</div>
       </div>
+      <div class="stat-kpi-card">
+        <div class="stat-kpi-val" style="color:#fde047;">🗡️ ${profile.gauntletLongestStreak || 0}</div>
+        <div class="stat-kpi-label">Longest Gauntlet Streak</div>
+      </div>
+    </div>
     </div>
 
     <div class="grid-2" style="margin-bottom:14px;">
@@ -4421,11 +4490,12 @@ function startBossGauntlet() {
     return;
   }
 
-  // Consume 1 of today's 3 attempts immediately upon entry
+  // Consume 1 of today's 3 attempts and increment gauntlets played immediately upon entry
   profile.gauntletDaily.attemptsUsed = (profile.gauntletDaily.attemptsUsed || 0) + 1;
+  if (!profile.stats) profile.stats = getDefaultStats();
+  profile.stats.gauntletsPlayed = (profile.stats.gauntletsPlayed || 0) + 1;
   saveProfile();
   updateBossGauntletCardUI();
-
   clearAllTimers();
   const dailyCat = getDailyGauntletCategory();
  const equippedP = [...(profile.equippedPassives || [])];
@@ -6466,12 +6536,28 @@ const baseTotalXp = questionXp + placementXp + bountyXp + masterXp;
     syncUnlockedCosmetics(true);
     gameState.rewardsAwarded = true;
     if (isGauntlet) {
+      ensureDailyGauntlet();
       if (gauntletCleared) {
         if (!profile.stats) profile.stats = getDefaultStats();
         profile.stats.gauntletsWon = (profile.stats.gauntletsWon || 0) + 1;
-        ensureDailyGauntlet();
         profile.gauntletDaily.wonToday = true;
+
+        const today = getLocalDateKey();
+        const yesterday = getYesterdayDateKey();
+        if (profile.gauntletLastWinDate !== today) {
+          profile.gauntletCurrentStreak = (profile.gauntletLastWinDate === yesterday)
+            ? (profile.gauntletCurrentStreak || 0) + 1
+            : 1;
+          profile.gauntletLastWinDate = today;
+        }
+        if (profile.gauntletCurrentStreak > (profile.gauntletLongestStreak || 0)) {
+          profile.gauntletLongestStreak = profile.gauntletCurrentStreak;
+        }
+
         advanceWeeklyQuests("gauntlet_win", 1);
+      } else {
+        profile.gauntletCurrentStreak = 0;
+        profile.gauntletLastWinDate = null;
       }
     } else {
       recordMatchStatsAndBounty(placement, me);
