@@ -6859,32 +6859,47 @@ function probePublicSlot(slotNum) {
   let settled = false;
   const conn = probePeer.connect("TR20_PUB_" + slotNum, { reliable: true });
 
-  window._probeTimeout = setTimeout(() => {
+  let opened = false;
+  const onProbeTimeout = () => {
     if (settled || !quickMatchSearching) return;
     settled = true;
     window._currentProbeSlot = null;
+    window._probeFailReason = opened ? "host didn't reply" : "connect timeout/NAT";
     try { conn.close(); } catch (e) {}
     if (probePeer) {
       try { probePeer.destroy(); } catch (e) {}
       probePeer = null;
     }
     claimPublicHostSlot(slotNum, true, 0);
-  }, 3500);
+  };
+  window._probeTimeout = setTimeout(onProbeTimeout, 9000);
+
+  conn.on("error", err => {
+    console.warn("Lobby probe error:", err);
+  });
 
   conn.on("open", () => {
     if (settled || !quickMatchSearching) return;
+    opened = true;
+    clearTimeout(window._probeTimeout);
+    window._probeTimeout = setTimeout(onProbeTimeout, 4500);
     setQuickMatchSearchingUI(true, `Found Lobby #${slotNum}, checking availability...`);
-    conn.send({
-      type: "JOIN_PUBLIC_HELLO",
-      id: probePeer.id,
-      name: profile.name || "Player",
-      skin: profile.equippedSkin,
-      aura: profile.equippedAura || "default",
-      banner: profile.equippedBanner || "default",
-      passives: [...(profile.equippedPassives || [])],
-      ultraPassives: getPlayerEquippedUltraObjects(),
-      streak: profile.currentStreak || 0
-    });
+    try {
+      conn.send({
+        type: "JOIN_PUBLIC_HELLO",
+        id: probePeer.id,
+        name: profile.name || "Player",
+        skin: profile.equippedSkin,
+        aura: profile.equippedAura || "default",
+        banner: profile.equippedBanner || "default",
+        passives: [...(profile.equippedPassives || [])],
+        ultraPassives: typeof getPlayerEquippedUltraObjects === "function" ? getPlayerEquippedUltraObjects() : [],
+        streak: profile.currentStreak || 0
+      });
+    } catch (err) {
+      console.error("JOIN_PUBLIC_HELLO send failed:", err);
+      showToast("Join failed: " + err.message);
+    }
   });
 
   conn.on("data", data => {
@@ -6977,7 +6992,9 @@ function claimPublicHostSlot(slotNum, fromTimeout = false, retryCount = 0) {
     if (err.type === "unavailable-id") {
       if (fromTimeout || retryCount >= 1) {
         const nextSlot = slotNum + 1;
-        setQuickMatchSearchingUI(true, `Lobby #${slotNum} busy, checking #${nextSlot}...`);
+        const reason = window._probeFailReason || "busy";
+        window._probeFailReason = null;
+        setQuickMatchSearchingUI(true, `Lobby #${slotNum} (${reason}), checking #${nextSlot}...`);
         createProbePeer(() => probePublicSlot(nextSlot));
       } else {
         setQuickMatchSearchingUI(true, `Lobby #${slotNum} just opened! Joining...`);
