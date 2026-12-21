@@ -2541,6 +2541,13 @@ if (typeof profile.stats.duelsPlayed !== "number") {
   ensureDailyBounty();
   ensureWeeklyQuests();
  ensureDailyGauntlet();
+  if (!profile.gauntletStreakFixDec21 && profile.gauntletDaily && profile.gauntletDaily.dateKey === "2026-12-21" && profile.gauntletDaily.wonToday) {
+    profile.gauntletCurrentStreak = Math.max(profile.gauntletCurrentStreak || 0, 2);
+    profile.gauntletLongestStreak = Math.max(profile.gauntletLongestStreak || 0, 2);
+    profile.gauntletLastWinDate = "2026-12-21";
+    profile.gauntletStreakFixDec21 = true;
+    needsProfileSave = true;
+  }
   if (needsProfileSave) saveProfile();
   document.getElementById("playerNameInput").value = profile.name;
 updateHeaderHUD();
@@ -3034,7 +3041,15 @@ function returnHomeConfirm() {
     return;
   }
   const meG = gameState.players.find(p => p.id === "human_me");
-  if (gameState.mode === "gauntlet" && !gameState.rewardsAwarded && meG && meG.lives === 0) {
+  if (
+    gameState.mode === "gauntlet" &&
+    !gameState.rewardsAwarded &&
+    meG &&
+    meG.lives === 0 &&
+    profile.gauntletDaily &&
+    (profile.gauntletDaily.attemptsUsed || 0) >= 3 &&
+    !profile.gauntletDaily.wonToday
+  ) {
     profile.gauntletCurrentStreak = 0;
     profile.gauntletLastWinDate = null;
     saveProfile();
@@ -4509,13 +4524,8 @@ function startBossGauntlet() {
     return;
   }
 
-  // Consume 1 of today's 3 attempts and increment gauntlets played immediately upon entry
-  profile.gauntletDaily.attemptsUsed = (profile.gauntletDaily.attemptsUsed || 0) + 1;
-  if (!profile.stats) profile.stats = getDefaultStats();
-  profile.stats.gauntletsPlayed = (profile.stats.gauntletsPlayed || 0) + 1;
-  saveProfile();
-  updateBossGauntletCardUI();
-  clearAllTimers();
+ try {
+    clearAllTimers();
   const dailyCat = getDailyGauntletCategory();
  const equippedP = [...(profile.equippedPassives || [])];
   const startLives = getStartingLives(equippedP);
@@ -4587,6 +4597,16 @@ function startBossGauntlet() {
     rewardsAwarded: false
   };
   startNextRound();
+
+  profile.gauntletDaily.attemptsUsed = (profile.gauntletDaily.attemptsUsed || 0) + 1;
+  if (!profile.stats) profile.stats = getDefaultStats();
+  profile.stats.gauntletsPlayed = (profile.stats.gauntletsPlayed || 0) + 1;
+  saveProfile();
+  updateBossGauntletCardUI();
+  } catch (err) {
+    console.error("startBossGauntlet failed:", err);
+    showToast("Gauntlet failed to start: " + err.message);
+  }
 }
 
 function initSpecialistForMatch() {
@@ -6573,8 +6593,8 @@ const baseTotalXp = questionXp + placementXp + bountyXp + masterXp;
           profile.gauntletLongestStreak = profile.gauntletCurrentStreak;
         }
 
-        advanceWeeklyQuests("gauntlet_win", 1);
-      } else {
+       advanceWeeklyQuests("gauntlet_win", 1);
+      } else if ((profile.gauntletDaily.attemptsUsed || 0) >= 3 && !profile.gauntletDaily.wonToday) {
         profile.gauntletCurrentStreak = 0;
         profile.gauntletLastWinDate = null;
       }
