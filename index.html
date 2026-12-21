@@ -2541,13 +2541,6 @@ if (typeof profile.stats.duelsPlayed !== "number") {
   ensureDailyBounty();
   ensureWeeklyQuests();
  ensureDailyGauntlet();
-  if (!profile.gauntletStreakFixDec21 && profile.gauntletDaily && profile.gauntletDaily.dateKey === "2026-12-21" && profile.gauntletDaily.wonToday) {
-    profile.gauntletCurrentStreak = Math.max(profile.gauntletCurrentStreak || 0, 2);
-    profile.gauntletLongestStreak = Math.max(profile.gauntletLongestStreak || 0, 2);
-    profile.gauntletLastWinDate = "2026-12-21";
-    profile.gauntletStreakFixDec21 = true;
-    needsProfileSave = true;
-  }
   if (needsProfileSave) saveProfile();
   document.getElementById("playerNameInput").value = profile.name;
 updateHeaderHUD();
