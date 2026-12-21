@@ -3160,7 +3160,11 @@ function updateBossGauntletCardUI() {
   const dailyCat = getDailyGauntletCategory();
   if (catEl) catEl.textContent = dailyCat;
 
- const streakEl = document.getElementById("gauntletStreakBadge");
+  const gd = profile.gauntletDaily;
+  const remaining = Math.max(0, 3 - (gd.attemptsUsed || 0));
+  const unlocked = (profile.level || 0) >= 5;
+
+  const streakEl = document.getElementById("gauntletStreakBadge");
   if (streakEl) {
     const curGStreak = profile.gauntletCurrentStreak || 0;
     streakEl.textContent = `🔥 Streak: ${curGStreak} ${curGStreak === 1 ? "day" : "days"}`;
