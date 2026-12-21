@@ -2540,7 +2540,18 @@ if (typeof profile.stats.duelsPlayed !== "number") {
   syncUnlockedCosmetics(false);
   ensureDailyBounty();
   ensureWeeklyQuests();
-  ensureDailyGauntlet();
+ ensureDailyGauntlet();
+  if (!profile.gauntletBugRefundDec21 && profile.gauntletDaily && profile.gauntletDaily.dateKey === "2026-12-21" && !profile.gauntletDaily.wonToday) {
+    const burned = profile.gauntletDaily.attemptsUsed || 0;
+    if (burned > 0) {
+      profile.gauntletDaily.attemptsUsed = 0;
+      if (profile.stats) {
+        profile.stats.gauntletsPlayed = Math.max(profile.stats.gauntletsWon || 0, (profile.stats.gauntletsPlayed || 0) - burned);
+      }
+    }
+    profile.gauntletBugRefundDec21 = true;
+    needsProfileSave = true;
+  }
   if (needsProfileSave) saveProfile();
   document.getElementById("playerNameInput").value = profile.name;
 updateHeaderHUD();
