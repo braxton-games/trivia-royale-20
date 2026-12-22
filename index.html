@@ -6398,6 +6398,14 @@ function proceedAfterScoreboard() {
 
 function clientClaimAndExitEarly() {
   concludeMatch();
+  if (hostConn) {
+    try { hostConn.close(); } catch (e) {}
+    hostConn = null;
+  }
+  if (peer) {
+    try { peer.destroy(); } catch (e) {}
+    peer = null;
+  }
 }
 
 function concludeMatch() {
@@ -6730,14 +6738,7 @@ const PEER_CONFIG = {
       { urls: "stun:stun.l.google.com:19302" },
       { urls: "stun:stun1.l.google.com:19302" },
       { urls: "stun:stun2.l.google.com:19302" },
-      { urls: "stun:global.stun.twilio.com:3478" },
-      {
-        urls: "YOUR_TURN_URL",
-        username: "YOUR_TURN_USERNAME",
-        credential: "YOUR_TURN_CREDENTIAL"
-      }
-      // If your provider gives you multiple URLs (such as ?transport=tcp
-      // or a turns:...:443 entry), include them too so strict firewalls work.
+      { urls: "stun:global.stun.twilio.com:3478" }
     ]
   }
 };
@@ -6746,7 +6747,11 @@ function attachHostSignalingRecovery(targetPeer) {
   if (!targetPeer) return;
   targetPeer.on("disconnected", () => {
     if (targetPeer && !targetPeer.destroyed) {
-      try { targetPeer.reconnect(); } catch (e) {}
+      setTimeout(() => {
+        if (targetPeer && !targetPeer.destroyed && targetPeer.disconnected) {
+          try { targetPeer.reconnect(); } catch (e) {}
+        }
+      }, 1500);
     }
   });
 }
@@ -6812,7 +6817,7 @@ function createProbePeer(onReady) {
       }
       claimPublicHostSlot(freeSlot, false, 0);
     } else if (err.type !== "peer-unavailable") {
-      setQuickMatchSearchingUI(false);
+      cancelQuickMatchSearch();
       showToast("Matchmaking error: " + err.type);
     }
   });
@@ -6837,6 +6842,15 @@ function startQuickMatch() {
     return;
   }
   cancelQuickMatchSearch();
+  clearInterval(publicLobbyInterval);
+  if (peer) {
+    try { peer.destroy(); } catch (e) {}
+    peer = null;
+  }
+  hostConn = null;
+  clientConns = [];
+  publicRoomLocked = false;
+  gameState.mode = "single";
   gameState.myPlacement = null;
   gameState.rewardsAwarded = false;
   setQuickMatchSearchingUI(true, "Connecting to matchmaking network...");
@@ -6858,7 +6872,19 @@ function probePublicSlot(slotNum) {
   setQuickMatchSearchingUI(true, `Checking Public Lobby #${slotNum}...`);
 
   let settled = false;
-  const conn = probePeer.connect("TR20_PUB_" + slotNum, { reliable: true });
+  let conn;
+  try {
+    conn = probePeer.connect("TR20_PUB_" + slotNum, { reliable: true });
+  } catch (err) {
+    console.error("Probe connect failed:", err);
+    cancelQuickMatchSearch();
+    showToast("WebRTC failed: " + (err && err.message ? err.message : "blocked"));
+    return;
+  }
+  if (!conn) {
+    probePublicSlot(slotNum + 1);
+    return;
+  }
 
   let opened = false;
   const onProbeTimeout = () => {
@@ -6877,6 +6903,14 @@ function probePublicSlot(slotNum) {
 
   conn.on("error", err => {
     console.warn("Lobby probe error:", err);
+  });
+
+  conn.on("close", () => {
+    if (settled || !quickMatchSearching) return;
+    settled = true;
+    window._currentProbeSlot = null;
+    clearTimeout(window._probeTimeout);
+    probePublicSlot(slotNum + 1);
   });
 
   conn.on("open", () => {
@@ -6899,11 +6933,17 @@ function probePublicSlot(slotNum) {
       });
     } catch (err) {
       console.error("JOIN_PUBLIC_HELLO send failed:", err);
-      showToast("Join failed: " + err.message);
+      if (settled) return;
+      settled = true;
+      window._currentProbeSlot = null;
+      clearTimeout(window._probeTimeout);
+      try { conn.close(); } catch (e) {}
+      probePublicSlot(slotNum + 1);
     }
   });
 
-  conn.on("data", data => {
+ conn.on("data", data => {
+    if (!data || typeof data !== "object") return;
     if (data.type === "ROOM_LOCKED") {
       if (settled) return;
       settled = true;
@@ -6933,6 +6973,7 @@ function probePublicSlot(slotNum) {
       peer.on("error", err => {
         showToast("Connection warning: " + err.type);
       });
+      attachHostSignalingRecovery(peer);
 
       enterPublicWaitingRoom(false, data.slotNum, data.remainingSec);
       renderLobbyHumans(data.humans);
@@ -6977,17 +7018,14 @@ function claimPublicHostSlot(slotNum, fromTimeout = false, retryCount = 0) {
     enterPublicWaitingRoom(true, slotNum, PUBLIC_LOBBY_SECONDS);
     updateOnlineWaitingList();
 
-    peer.on("connection", conn => {
-      conn.on("data", data => handleHostReceive(conn, data));
-      conn.on("close", () => {
-        clientConns = clientConns.filter(c => c.conn !== conn);
-        updateOnlineWaitingList();
-        broadcastLobbyState();
-      });
-    });
+    peer.on("connection", attachHostConnectionHandlers);
   });
 
   candidatePeer.on("error", err => {
+    if (peer === candidatePeer) {
+      showToast("Multiplayer warning: " + err.type);
+      return;
+    }
     try { candidatePeer.destroy(); } catch (e) {}
     if (!quickMatchSearching) return;
     if (err.type === "unavailable-id") {
@@ -7002,7 +7040,7 @@ function claimPublicHostSlot(slotNum, fromTimeout = false, retryCount = 0) {
         createProbePeer(() => probePublicSlot(slotNum));
       }
     } else {
-      setQuickMatchSearchingUI(false);
+      cancelQuickMatchSearch();
       showToast("Could not create public lobby: " + err.type);
     }
   });
@@ -7095,6 +7133,27 @@ function updateClientPrivateModeBanner(isSurvival) {
   }
 }
 
+  function attachHostConnectionHandlers(conn) {
+  conn.on("data", data => handleHostReceive(conn, data));
+  conn.on("close", () => {
+    const closedEntry = clientConns.find(c => c.conn === conn);
+    clientConns = clientConns.filter(c => c.conn !== conn);
+    if (gameState.mode === "online_host") {
+      if (closedEntry && closedEntry.id) {
+        const p = gameState.players.find(pl => pl.id === closedEntry.id);
+        if (p && !p.isBot && p.lives > 0) {
+          p.disconnected = true;
+          p.lives = 0;
+          if (p.eliminatedRound === null) p.eliminatedRound = gameState.round;
+        }
+      }
+      checkAllHumansSubmittedOnline();
+    } else {
+      updateOnlineWaitingList();
+      broadcastLobbyState();
+    }
+  });
+}
 function createOnlineRoom() {
   if (typeof Peer === "undefined") {
     showToast("Multiplayer script blocked or offline. Disable ad blockers or refresh.");
@@ -7106,13 +7165,16 @@ function createOnlineRoom() {
     peer = null;
   }
   const code = generateRoomCode();
+  clearInterval(publicLobbyInterval);
   onlineRoomCode = code;
   isRoomHost = true;
   isPublicLobby = false;
   privateRoomSurvivalMode = false;
   publicSlotNum = null;
   publicRoomLocked = false;
+  hostConn = null;
   clientConns = [];
+  gameState.mode = "single";
   gameState.myPlacement = null;
   gameState.rewardsAwarded = false;
   showToast("Creating room...");
@@ -7137,14 +7199,7 @@ function createOnlineRoom() {
     updateOnlineWaitingList();
   });
 
-  peer.on("connection", conn => {
-    conn.on("data", data => handleHostReceive(conn, data));
-    conn.on("close", () => {
-      clientConns = clientConns.filter(c => c.conn !== conn);
-      updateOnlineWaitingList();
-      broadcastLobbyState();
-    });
-  });
+  peer.on("connection", attachHostConnectionHandlers);
 
   peer.on("error", err => {
     const msg = (err.type === "network" || err.type === "server-error")
@@ -7166,11 +7221,15 @@ function joinOnlineRoom() {
     try { peer.destroy(); } catch (e) {}
     peer = null;
   }
+  clearInterval(publicLobbyInterval);
   onlineRoomCode = code;
   isRoomHost = false;
   isPublicLobby = false;
   privateRoomSurvivalMode = false;
   publicSlotNum = null;
+  hostConn = null;
+  clientConns = [];
+  gameState.mode = "single";
   gameState.myPlacement = null;
   gameState.rewardsAwarded = false;
   showToast("Connecting to room " + code + "...");
@@ -7179,9 +7238,19 @@ function joinOnlineRoom() {
   let connectTimer = null;
 
   peer = new Peer(PEER_CONFIG);
+  attachHostSignalingRecovery(peer);
   peer.on("open", () => {
     gameState.myOnlineId = peer.id;
-    hostConn = peer.connect("TR20_PRIV_" + code, { reliable: true });
+    try {
+      hostConn = peer.connect("TR20_PRIV_" + code, { reliable: true });
+    } catch (err) {
+      showToast("WebRTC failed: " + (err && err.message ? err.message : "blocked"));
+      if (peer) {
+        try { peer.destroy(); } catch (e) {}
+        peer = null;
+      }
+      return;
+    }
 
     connectTimer = setTimeout(() => {
       if (!connected) {
@@ -7237,6 +7306,10 @@ function joinOnlineRoom() {
 
   peer.on("error", err => {
     clearTimeout(connectTimer);
+    if (err.type === "peer-unavailable" && peer) {
+      try { peer.destroy(); } catch (e) {}
+      peer = null;
+    }
     const msg = err.type === "peer-unavailable"
       ? "Room " + code + " not found."
       : (err.type === "network" || err.type === "server-error")
@@ -7247,6 +7320,7 @@ function joinOnlineRoom() {
 }
 
 function handleHostReceive(conn, data) {
+  if (!data || typeof data !== "object") return;
   if (data.type === "JOIN_PUBLIC_HELLO") {
     if (publicRoomLocked || gameState.mode === "online_host") {
       conn.send({ type: "ROOM_LOCKED" });
@@ -7298,7 +7372,11 @@ function handleHostReceive(conn, data) {
       setTimeout(() => hostStartOnlineMatch(), 600);
     }
   } else if (data.type === "JOIN_HELLO") {
-    if (gameState.mode === "online_host") return;
+    if (gameState.mode === "online_host") {
+      try { conn.send({ type: "ROOM_LOCKED" }); } catch (e) {}
+      setTimeout(() => { try { conn.close(); } catch (e) {} }, 250);
+      return;
+    }
     if (!data.id || (peer && data.id === peer.id)) return;
 
     const existingIdx = clientConns.findIndex(c => c.id === data.id);
@@ -7310,7 +7388,11 @@ function handleHostReceive(conn, data) {
       }
     }
 
-    if (clientConns.length >= 19) return;
+    if (clientConns.length >= 19) {
+      try { conn.send({ type: "ROOM_LOCKED" }); } catch (e) {}
+      setTimeout(() => { try { conn.close(); } catch (e) {} }, 250);
+      return;
+    }
 
   clientConns.push({
       conn,
@@ -7331,11 +7413,17 @@ function handleHostReceive(conn, data) {
       data.buffs || { [data.powerup]: true }
     );
    const sender = gameState.players.find(p => p.id === data.playerId);
-    if (sender && data.powerup === "juggernaut" && gameState.round === 1) {
+   if (sender && data.powerup === "juggernaut" && gameState.round === 1) {
       const jugLives = hasPassive(sender, "glassCannon") ? 4 : 5;
       sender.lives = jugLives;
       sender.maxLives = jugLives;
       sender.hasJuggernaut = true;
+      if (sender.id === gameState.myOpponentId) {
+        const rh = document.getElementById("vsRightHearts");
+        const rl = document.getElementById("vsRightLivesText");
+        if (rh) rh.textContent = renderHearts(jugLives, jugLives);
+        if (rl) rl.textContent = `${jugLives} Lives Left`;
+      }
     }
     if (sender && data.powerup === "speedBlitz" && gameState.round === 1) {
       sender.hasSpeedBlitz = true;
@@ -7346,16 +7434,20 @@ function handleHostReceive(conn, data) {
     } else if (data.targetId) {
       const targetConnObj = clientConns.find(c => c.id === data.targetId);
       if (targetConnObj && targetConnObj.conn && targetConnObj.conn.open) {
-        targetConnObj.conn.send({
-          type: "OPPONENT_USED_POWERUP",
-          fromId: data.playerId,
-          fromName: senderName,
-          powerup: data.powerup,
-          buffs: data.buffs
-        });
+        try {
+          targetConnObj.conn.send({
+            type: "OPPONENT_USED_POWERUP",
+            fromId: data.playerId,
+            fromName: senderName,
+            powerup: data.powerup,
+            buffs: data.buffs || { [data.powerup]: true }
+          });
+        } catch (e) {}
       }
     }
   } else if (data.type === "SUBMIT_ANSWER") {
+    if (gameState.mode !== "online_host" || gameState.roundResolved) return;
+    if (gameState.roundSubmissions[data.playerId] !== undefined) return;
     gameState.roundSubmissions[data.playerId] = {
       choice: data.choice,
       timeSec: data.timeSec,
@@ -7373,12 +7465,18 @@ function handleHostReceive(conn, data) {
 
 function checkAllHumansSubmittedOnline() {
   if (gameState.mode !== "online_host" || gameState.roundResolved) return;
-  const aliveHumans = gameState.players.filter(p => !p.isBot && p.lives > 0);
+  const aliveHumans = gameState.players.filter(p => !p.isBot && p.lives > 0 && !p.disconnected);
   const elapsed = (performance.now() - gameState.roundStartTime) / 1000;
   const allDone = aliveHumans.every(h => {
     const sub = gameState.roundSubmissions[h.id];
     if (sub === undefined) return false;
-    if (sub.choice === -1 && elapsed < 19.9) return false;
+    const pair = (gameState.currentPairings || []).find(([a, b]) => a === h.id || b === h.id);
+    const oppId = pair ? (pair[0] === h.id ? pair[1] : pair[0]) : null;
+    const hPre = gameState.preRoundBuffs?.[h.id] || {};
+    const oPre = oppId ? (gameState.preRoundBuffs?.[oppId] || {}) : {};
+    const hBuffs = sub.buffs || {};
+    const expectedLimit = (hPre.suddenDeath || oPre.suddenDeath || hBuffs.suddenDeath) ? 10.0 : 20.0;
+    if (sub.choice === -1 && (sub.timeSec || 0) < expectedLimit - 0.2 && elapsed < expectedLimit - 0.2) return false;
     return true;
   });
   if (allDone) {
@@ -7387,6 +7485,12 @@ function checkAllHumansSubmittedOnline() {
   }
 }
 function handleClientReceive(data) {
+  if (!data || typeof data !== "object") return;
+  if (data.type === "ROOM_LOCKED") {
+    showToast("Room is full or already in progress.");
+    leaveOnlineRoom();
+    return;
+  }
   if (data.type === "LOBBY_STATE") {
     renderLobbyHumans(data.humans);
     if (isPublicLobby && typeof data.remainingSec === "number") {
@@ -7413,7 +7517,8 @@ function handleClientReceive(data) {
     gameState.nextQuestionCategory = data.category || "Trivia";
     gameState.players = data.players;
     gameState.currentPairings = data.pairings;
-   gameState.myAnswer = null;
+    gameState.roundResolved = false;
+    gameState.myAnswer = null;
     gameState.mulliganUsedThisRound = false;
     gameState.pocketMulliganUsedThisRound = false;
     gameState.roundBuffs = {
@@ -7527,12 +7632,18 @@ const me = (data.players || []).find(p => p.id === myId);
 
 function broadcastOnline(payload) {
   clientConns.forEach(c => {
-    if (c.conn && c.conn.open) c.conn.send(payload);
+    if (c.conn && c.conn.open) {
+      try { c.conn.send(payload); } catch (e) {}
+    }
   });
 }
 
 function sendToHost(payload) {
-  if (hostConn && hostConn.open) hostConn.send(payload);
+  if (hostConn && hostConn.open) {
+    try { hostConn.send(payload); } catch (e) {}
+  } else {
+    showToast("Connection to host lost.");
+  }
 }
 
 function getLobbyHumansList() {
@@ -7697,9 +7808,11 @@ function leaveOnlineRoom() {
   isRoomHost = false;
   isPublicLobby = false;
   privateRoomSurvivalMode = false;
+  onlineRoomCode = null;
+  window._probeFailReason = null;
   publicSlotNum = null;
   publicRoomLocked = false;
-gameState.mode = "single";
+  gameState.mode = "single";
   gameState.survivalMode = false;
   gameState.myOnlineId = null;
   gameState.myPlacement = null;
