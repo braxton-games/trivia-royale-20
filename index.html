@@ -6732,7 +6732,36 @@ let publicLobbyInterval = null;
 let quickMatchSearching = false;
 let probePeer = null;
 
-const PEER_CONFIG = { debug: 2 };
+const PEER_CONFIG = {
+  debug: 2,
+  config: {
+    iceServers: [
+      {
+        urls: "stun:stun.relay.metered.ca:80",
+      },
+      {
+        urls: "turn:global.relay.metered.ca:80",
+        username: "19bec72195efa1f69bafa44f",
+        credential: "+w12vgEO6RH92gA5",
+      },
+      {
+        urls: "turn:global.relay.metered.ca:80?transport=tcp",
+        username: "19bec72195efa1f69bafa44f",
+        credential: "+w12vgEO6RH92gA5",
+      },
+      {
+        urls: "turn:global.relay.metered.ca:443",
+        username: "19bec72195efa1f69bafa44f",
+        credential: "+w12vgEO6RH92gA5",
+      },
+      {
+        urls: "turns:global.relay.metered.ca:443?transport=tcp",
+        username: "19bec72195efa1f69bafa44f",
+        credential: "+w12vgEO6RH92gA5",
+      },
+    ],
+  },
+};
 
 function attachHostSignalingRecovery(targetPeer) {
   if (!targetPeer) return;
