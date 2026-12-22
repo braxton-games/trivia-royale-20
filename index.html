@@ -6732,16 +6732,7 @@ let publicLobbyInterval = null;
 let quickMatchSearching = false;
 let probePeer = null;
 
-const PEER_CONFIG = {
-  config: {
-    iceServers: [
-      { urls: "stun:stun.l.google.com:19302" },
-      { urls: "stun:stun1.l.google.com:19302" },
-      { urls: "stun:stun2.l.google.com:19302" },
-      { urls: "stun:global.stun.twilio.com:3478" }
-    ]
-  }
-};
+const PEER_CONFIG = { debug: 2 };
 
 function attachHostSignalingRecovery(targetPeer) {
   if (!targetPeer) return;
@@ -6906,7 +6897,7 @@ function probePublicSlot(slotNum) {
   });
 
   conn.on("close", () => {
-    if (settled || !quickMatchSearching) return;
+    if (settled || !quickMatchSearching || !opened) return;
     settled = true;
     window._currentProbeSlot = null;
     clearTimeout(window._probeTimeout);
