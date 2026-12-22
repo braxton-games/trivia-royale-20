@@ -6730,13 +6730,14 @@ const PEER_CONFIG = {
       { urls: "stun:stun.l.google.com:19302" },
       { urls: "stun:stun1.l.google.com:19302" },
       { urls: "stun:stun2.l.google.com:19302" },
-      { urls: "stun:global.stun.twilio.com:3478" }
-      // Optional TURN relay for cellular / strict campus Wi-Fi NATs:
-      // {
-      //   urls: "turn:a.relay.metered.ca:80",
-      //   username: "YOUR_METERED_USERNAME",
-      //   credential: "YOUR_METERED_PASSWORD"
-      // }
+      { urls: "stun:global.stun.twilio.com:3478" },
+      {
+        urls: "YOUR_TURN_URL",
+        username: "YOUR_TURN_USERNAME",
+        credential: "YOUR_TURN_CREDENTIAL"
+      }
+      // If your provider gives you multiple URLs (such as ?transport=tcp
+      // or a turns:...:443 entry), include them too so strict firewalls work.
     ]
   }
 };
